@@ -1,0 +1,8 @@
+/build/
+/results/
+__pycache__/
+*.pyc
+*.msi
+*.tsv
+/实验*-*.json
+/m1-mount-truth.json
