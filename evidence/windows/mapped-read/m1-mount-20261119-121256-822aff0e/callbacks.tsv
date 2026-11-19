@@ -1,0 +1,57 @@
+op	file_id	open_id	offset	length	version	sequence	opener_pid	evidence	old_path	new_path	replaced_file_id
+open	1	1	0	0		0	39832	opening_process		\sample.bin	
+close	1	1	0	0		0	39832	opening_process			
+open	2	2	0	0		0	33428	opening_process		\	
+close	2	2	0	0		0	33428	opening_process			
+open	2	3	0	0		0	33428	opening_process		\	
+close	2	3	0	0		0	33428	opening_process			
+create	3	4	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx	
+close	3	4	0	0		0	33428	opening_process			
+open	3	5	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx	
+close	3	5	0	0		0	33428	opening_process			
+open	3	6	0	0		0	33428	opening_process		\MAPPED-READ-2MBI5MFX	
+close	3	6	0	0		0	33428	opening_process			
+create	4	7	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+write	4	7	0	4096	v2	1	33428	opening_process			
+close	4	7	0	0		0	33428	opening_process			
+open	4	8	0	0		0	27112	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+read	4	8	0	4096	v2	2	27112	opening_process			
+open	4	9	0	0		0	27112	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+read	4	9	65	2	v2	3	27112	opening_process			
+close	4	9	0	0		0	27112	opening_process			
+open	3	10	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx	
+close	3	10	0	0		0	33428	opening_process			
+open	3	11	0	0		0	33428	opening_process		\MAPPED-READ-2MBI5MFX	
+close	3	11	0	0		0	33428	opening_process			
+open	4	12	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+close	4	8	0	0		0	27112	opening_process			
+write	4	12	0	4096	v3	4	33428	opening_process			
+close	4	12	0	0		0	33428	opening_process			
+open	4	13	0	0		0	37708	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+read	4	13	0	4096	v3	5	37708	opening_process			
+open	4	14	0	0		0	37708	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+read	4	14	65	2	v3	6	37708	opening_process			
+close	4	14	0	0		0	37708	opening_process			
+open	3	15	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx	
+close	3	15	0	0		0	33428	opening_process			
+open	3	16	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx	
+close	3	16	0	0		0	33428	opening_process			
+open	4	17	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+close	4	17	0	0		0	33428	opening_process			
+open	3	18	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx	
+close	3	18	0	0		0	33428	opening_process			
+open	3	19	0	0		0	33428	opening_process		\MAPPED-READ-2MBI5MFX	
+close	3	19	0	0		0	33428	opening_process			
+open	4	20	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx\probe.bin	
+delete_intent	4	20	0	0		0	33428	opening_process	\MAPPED-READ-2MBI5MFX\PROBE.BIN		
+delete	4	20	0	0	v3	7	33428	opening_process	\MAPPED-READ-2MBI5MFX\PROBE.BIN		
+close	4	13	0	0		0	37708	opening_process			
+close	4	20	0	0		0	33428	opening_process			
+open	2	21	0	0		0	33428	opening_process		\	
+close	2	21	0	0		0	33428	opening_process			
+open	2	22	0	0		0	33428	opening_process		\	
+close	2	22	0	0		0	33428	opening_process			
+open	3	23	0	0		0	33428	opening_process		\mapped-read-2mbi5mfx	
+delete_intent	3	23	0	0		0	33428	opening_process	\MAPPED-READ-2MBI5MFX		
+delete	3	23	0	0	v1	8	33428	opening_process	\MAPPED-READ-2MBI5MFX		
+close	3	23	0	0		0	33428	opening_process			

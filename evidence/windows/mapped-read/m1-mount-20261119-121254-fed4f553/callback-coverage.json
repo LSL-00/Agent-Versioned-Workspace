@@ -1,0 +1,172 @@
+{
+  "result": "MEASURED",
+  "observations": [
+    {
+      "operation": "open_and_map",
+      "version": "v2",
+      "pid": 40032,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_first",
+      "version": "v2",
+      "pid": 40032,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "8",
+          "offset": "0",
+          "length": "4096",
+          "version": "v2",
+          "sequence": "2",
+          "opener_pid": "40032",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": ""
+        }
+      ],
+      "matching_sequences": [
+        "2"
+      ]
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 40032,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 40032,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 40032,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 40032,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "ordinary_read",
+      "version": "v2",
+      "pid": 40032,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "9",
+          "offset": "65",
+          "length": "2",
+          "version": "v2",
+          "sequence": "3",
+          "opener_pid": "40032",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": ""
+        }
+      ],
+      "matching_sequences": [
+        "3"
+      ]
+    },
+    {
+      "operation": "open_and_map",
+      "version": "v3",
+      "pid": 5676,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_first",
+      "version": "v3",
+      "pid": 5676,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "13",
+          "offset": "0",
+          "length": "4096",
+          "version": "v3",
+          "sequence": "5",
+          "opener_pid": "5676",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": ""
+        }
+      ],
+      "matching_sequences": [
+        "5"
+      ]
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 5676,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 5676,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 5676,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 5676,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "ordinary_read",
+      "version": "v3",
+      "pid": 5676,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "14",
+          "offset": "65",
+          "length": "2",
+          "version": "v3",
+          "sequence": "6",
+          "opener_pid": "5676",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": ""
+        }
+      ],
+      "matching_sequences": [
+        "6"
+      ]
+    }
+  ],
+  "target_reads_outside_windows": []
+}

@@ -4,5 +4,6 @@ __pycache__/
 *.pyc
 *.msi
 *.tsv
+!/evidence/windows/mapped-read/*/callbacks.tsv
 /实验*-*.json
 /m1-mount-truth.json
