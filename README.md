@@ -12,7 +12,7 @@
 
 4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
 
-两个受控会话的 Python 和 Git 进程已完成归因对照。继承句柄和延期删除用例说明，部分回调只能确定句柄打开者。历史步骤文档保留了各阶段当时的验证状态。[归因实验记录](M1-归因实测记录.md)
+两个受控会话的 Python 和 Git 进程已完成归因对照。继承句柄和延期删除用例说明，部分回调只能确定句柄打开者。只读内存映射在原生 NTFS 和 WinFsp 上各测三轮。在 WinFsp 上，从映射中首次取 2 字节时挂载层记录了 4096 字节以及对应文件版本，同一映射中接下来的 24 次重复读取均无新增回调。[归因实验记录](M1-归因实测记录.md) · [内存映射原始数据](evidence/windows/mapped-read)
 
 ## 目录与分工
 
@@ -72,6 +72,7 @@ New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
 .\tests\run_m1_mount.ps1 -Drive W: -DirectoryWorkflow
 .\tests\run_m1_mount.ps1 -Drive W: -GitWorkflow -InTreeGit
 .\tests\run_m1_mount.ps1 -Drive W: -Attribution -TrackJob
+.\tests\run_m1_mount.ps1 -Drive W: -MappedRead
 ~~~
 
 本仓库的 evidence/windows 保存了精选的 NTFS 基线 JSON 和性能实验原始数据。性能目录名对应实验记录中的本机运行编号。每个目录的 application-truth.json 包含原始样本；启用分段诊断的用例另附 profile.json。完整 TSV 可用实验记录中的命令重新生成。[实验说明](M1-自研挂载原型记录.md)

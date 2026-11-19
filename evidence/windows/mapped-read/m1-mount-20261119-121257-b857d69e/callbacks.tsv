@@ -1,0 +1,57 @@
+op	file_id	open_id	offset	length	version	sequence	opener_pid	evidence	old_path	new_path	replaced_file_id
+open	1	1	0	0		0	36112	opening_process		\sample.bin	
+close	1	1	0	0		0	36112	opening_process			
+open	2	2	0	0		0	3396	opening_process		\	
+close	2	2	0	0		0	3396	opening_process			
+open	2	3	0	0		0	3396	opening_process		\	
+close	2	3	0	0		0	3396	opening_process			
+create	3	4	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg	
+close	3	4	0	0		0	3396	opening_process			
+open	3	5	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg	
+close	3	5	0	0		0	3396	opening_process			
+open	3	6	0	0		0	3396	opening_process		\MAPPED-READ-GKG8TZBG	
+close	3	6	0	0		0	3396	opening_process			
+create	4	7	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+write	4	7	0	4096	v2	1	3396	opening_process			
+close	4	7	0	0		0	3396	opening_process			
+open	4	8	0	0		0	32260	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+read	4	8	0	4096	v2	2	32260	opening_process			
+open	4	9	0	0		0	32260	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+read	4	9	65	2	v2	3	32260	opening_process			
+close	4	9	0	0		0	32260	opening_process			
+open	3	10	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg	
+close	3	10	0	0		0	3396	opening_process			
+open	3	11	0	0		0	3396	opening_process		\MAPPED-READ-GKG8TZBG	
+close	3	11	0	0		0	3396	opening_process			
+open	4	12	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+close	4	8	0	0		0	32260	opening_process			
+write	4	12	0	4096	v3	4	3396	opening_process			
+close	4	12	0	0		0	3396	opening_process			
+open	4	13	0	0		0	30300	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+read	4	13	0	4096	v3	5	30300	opening_process			
+open	4	14	0	0		0	30300	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+read	4	14	65	2	v3	6	30300	opening_process			
+close	4	14	0	0		0	30300	opening_process			
+open	3	15	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg	
+close	3	15	0	0		0	3396	opening_process			
+open	3	16	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg	
+close	3	16	0	0		0	3396	opening_process			
+open	4	17	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+close	4	17	0	0		0	3396	opening_process			
+open	3	18	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg	
+close	3	18	0	0		0	3396	opening_process			
+open	3	19	0	0		0	3396	opening_process		\MAPPED-READ-GKG8TZBG	
+close	3	19	0	0		0	3396	opening_process			
+open	4	20	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg\probe.bin	
+delete_intent	4	20	0	0		0	3396	opening_process	\MAPPED-READ-GKG8TZBG\PROBE.BIN		
+delete	4	20	0	0	v3	7	3396	opening_process	\MAPPED-READ-GKG8TZBG\PROBE.BIN		
+close	4	13	0	0		0	30300	opening_process			
+close	4	20	0	0		0	3396	opening_process			
+open	2	21	0	0		0	3396	opening_process		\	
+close	2	21	0	0		0	3396	opening_process			
+open	2	22	0	0		0	3396	opening_process		\	
+close	2	22	0	0		0	3396	opening_process			
+open	3	23	0	0		0	3396	opening_process		\mapped-read-gkg8tzbg	
+delete_intent	3	23	0	0		0	3396	opening_process	\MAPPED-READ-GKG8TZBG		
+delete	3	23	0	0	v1	8	3396	opening_process	\MAPPED-READ-GKG8TZBG		
+close	3	23	0	0		0	3396	opening_process			

@@ -5,6 +5,7 @@ param(
     [string] $GitExecutable,
     [switch] $TrackJob,
     [switch] $InheritedHandle,
+    [switch] $MappedRead,
     [switch] $ClientTermination,
     [switch] $MountRestart,
     [switch] $RootCreation,
@@ -25,7 +26,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (@($Attribution, $InheritedHandle, $ClientTermination, $MountRestart, $RootCreation, $RootNamespace, $NamespaceRace, $DeleteEvidence, $DirectoryWorkflow, $GitWorkflow, $Benchmark).Where({ $_ }).Count -gt 1) { throw 'Choose one workload per mount.' }
+if (@($Attribution, $InheritedHandle, $MappedRead, $ClientTermination, $MountRestart, $RootCreation, $RootNamespace, $NamespaceRace, $DeleteEvidence, $DirectoryWorkflow, $GitWorkflow, $Benchmark).Where({ $_ }).Count -gt 1) { throw 'Choose one workload per mount.' }
 if (($BenchmarkSplit -or $BenchmarkNoLog) -and -not $Benchmark) { throw 'Benchmark diagnostics require Benchmark.' }
 if ($BenchmarkLegacyLookup -and -not $BenchmarkSplit) { throw 'Legacy lookup requires split benchmark diagnostics.' }
 if ($InTreeGit -and -not $GitWorkflow) { throw 'InTreeGit requires GitWorkflow.' }
@@ -166,6 +167,10 @@ foreach ($phase in $phases) {
             & python -B (Join-Path $PSScriptRoot 'git_and_termination_truth.py') --root $root --termination-only --existing-sample --output $truth
             $coverageExit = $LASTEXITCODE
             if ($coverageExit -ne 0) { throw "Client termination experiment failed. See $run" }
+        } elseif ($MappedRead) {
+            & python -B (Join-Path $PSScriptRoot 'mapped_read_truth.py') --root $root --callbacks $callbacks --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Mapped read workload failed. See $run" }
         } elseif ($InheritedHandle) {
             & python -B (Join-Path $PSScriptRoot 'inherited_handle_truth.py') --root $root --output $truth --callbacks $callbacks --coverage $coverage
             $coverageExit = $LASTEXITCODE
@@ -216,4 +221,8 @@ foreach ($phase in $phases) {
     }
 }
 "Evidence directory: $run"
+if ($MappedRead) {
+    & python -B (Join-Path $PSScriptRoot 'mapped_read_truth.py') --compare $truth --callbacks $callbacks --output $coverage
+    $coverageExit = $LASTEXITCODE
+}
 exit $coverageExit
