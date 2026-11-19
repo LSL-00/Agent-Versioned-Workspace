@@ -1,0 +1,47 @@
+{
+  "platform": "Windows-10-10.0.26100-SP0",
+  "python": "3.8.3",
+  "roots": {
+    "baseline": "I:\\2026OS"
+  },
+  "parameters": {
+    "file_count": 1000,
+    "file_bytes": 4096,
+    "repeats": 3,
+    "sync_each": false,
+    "warmup_per_group": 1
+  },
+  "raw": [
+    {
+      "write_ns": 296779800,
+      "read_verify_ns": 49349800,
+      "total_ns": 346129600,
+      "bytes_each_direction": 4096000,
+      "run": 1,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 288327400,
+      "read_verify_ns": 48345000,
+      "total_ns": 336672400,
+      "bytes_each_direction": 4096000,
+      "run": 2,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 296390200,
+      "read_verify_ns": 49978600,
+      "total_ns": 346368800,
+      "bytes_each_direction": 4096000,
+      "run": 3,
+      "group": "baseline"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "median_total_ns": 346129600,
+      "min_total_ns": 336672400,
+      "max_total_ns": 346368800
+    }
+  }
+}

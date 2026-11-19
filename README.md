@@ -8,9 +8,11 @@
 
 ## 当前进展
 
-**M1 是单文件原型。** WinFsp 适配层使用内存后端，提供四字节的 `sample.bin`，通过 [A/B 公共接口](contracts/workspace_io.hpp)执行打开、读取、等长覆写和关闭。一次读取同时返回字节、版本和事件序号。挂载程序在挂载盘之外记录 TSV，包含文件和句柄标识、操作范围、版本以及可取得的打开者 PID。
+**截至 2026-11-19，A 已在 Windows x64 实测 WinFsp 挂载、目录树读写、并发改名和删除、Python 单元测试，以及包含变基和完整性检查的 Git 工作流。** 后端在挂载进程内保存最新内容；进程重新启动后会回到初始状态。B 的持久化历史、检查点和恢复，以及 C 的真实 Agent 接入与全量归因评测仍待联调。
 
-[M1 验证记录](M1-自研挂载原型记录.md)记载了 Windows x64 构建、内存后端接口测试和原生 NTFS 双进程读写测试。WinFsp 实际挂载与回调日志仍待验证。原型在内存中保留最新内容，打开者 PID 只提供句柄来源。持久化历史、检查点、恢复和读取依赖由后续核心模块实现。
+4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
+
+两个受控会话的 Python 和 Git 进程已完成归因对照。继承句柄和延期删除用例说明，部分回调只能确定句柄打开者。历史步骤文档保留了各阶段当时的验证状态。[归因实验记录](M1-归因实测记录.md)
 
 ## 目录与分工
 
@@ -54,7 +56,7 @@ New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
 .\tests\run_windows_experiments.ps1 -Baseline .\build\ntfs-baseline -OutputDirectory .\results\ntfs-baseline
 ```
 
-输出包括各用例的 JSON 和 `benchmark.json`。这组结果用于后续与版本化工作区对照。当前挂载原型的验证范围是下方的 `sample.bin` 用例。
+输出包括各用例的 JSON 和 `benchmark.json`。可与同机挂载实验的应用真值和计时数据对照。
 
 ### 构建 WinFsp 适配层
 
@@ -64,7 +66,15 @@ New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
 .\src\windows-fs\build.ps1
 ```
 
-构建产物为 `build/windows-fs/proj62_mount.exe`。挂载和双终端验证见 [M1 操作步骤](M1-自研挂载原型记录.md#安装后验证)。使用空闲盘符，把 TSV 日志放在挂载外，并用应用侧 JSON 对照实际回调。
+使用 PowerShell 7、WinFsp Developer 组件和空闲盘符复跑以下实验。脚本会在每项实验结束后卸载，并将应用真值与回调日志写到挂载外的 results 目录。
+
+~~~powershell
+.\tests\run_m1_mount.ps1 -Drive W: -DirectoryWorkflow
+.\tests\run_m1_mount.ps1 -Drive W: -GitWorkflow -InTreeGit
+.\tests\run_m1_mount.ps1 -Drive W: -Attribution -TrackJob
+~~~
+
+本仓库的 evidence/windows 保存了精选的 NTFS 基线 JSON 和性能实验原始数据。性能目录名对应实验记录中的本机运行编号。每个目录的 application-truth.json 包含原始样本；启用分段诊断的用例另附 profile.json。完整 TSV 可用实验记录中的命令重新生成。[实验说明](M1-自研挂载原型记录.md)
 
 ## 提交分支与联调流程
 

@@ -1,9 +1,14 @@
 param(
-    [string] $IncludeDirectory = (Join-Path ${env:ProgramFiles(x86)} 'WinFsp\inc'),
+    [string] $IncludeDirectory,
     [string] $OutputDirectory = (Join-Path $PSScriptRoot '..\..\build\windows-fs')
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $IncludeDirectory) {
+    $install = Get-ItemPropertyValue 'HKLM:\SOFTWARE\WOW6432Node\WinFsp','HKLM:\SOFTWARE\WinFsp' -Name InstallDir -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $install) { $install = Join-Path ${env:ProgramFiles(x86)} 'WinFsp' }
+    $IncludeDirectory = Join-Path $install 'inc'
+}
 $includePath = (Resolve-Path -LiteralPath $IncludeDirectory).Path
 if (-not (Test-Path -LiteralPath (Join-Path $includePath 'winfsp\winfsp.h'))) {
     throw 'WinFsp SDK header not found. Install Developer files or supply the v2.1 include directory.'

@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "root": "I:\\2026OS",
+  "events": [
+    {
+      "operation": "write",
+      "pid": 27424,
+      "file_id": 281474976735496,
+      "volume_id": 4076424818,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "41424344",
+      "sha256": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677",
+      "time_ns": 1794978794882198100
+    },
+    {
+      "operation": "read",
+      "pid": 24372,
+      "file_id": 281474976735496,
+      "volume_id": 4076424818,
+      "offset": 1,
+      "length": 2,
+      "bytes_hex": "4243",
+      "sha256": "768921a22b8e190c2cfafeb0688f0d58a5f76ee4c7fb369758a208c7ba5e9acb",
+      "time_ns": 1794978794951031800
+    }
+  ]
+}
