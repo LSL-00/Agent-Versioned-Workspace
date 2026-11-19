@@ -1,0 +1,219 @@
+param(
+    [ValidatePattern('^[D-Zd-z]:$')][string] $Drive = 'W:',
+    [string] $WinFspBin,
+    [switch] $Attribution,
+    [string] $GitExecutable,
+    [switch] $TrackJob,
+    [switch] $InheritedHandle,
+    [switch] $ClientTermination,
+    [switch] $MountRestart,
+    [switch] $RootCreation,
+    [switch] $RootNamespace,
+    [switch] $NamespaceRace,
+    [switch] $DeleteEvidence,
+    [switch] $DirectoryWorkflow,
+    [switch] $GitWorkflow,
+    [switch] $InTreeGit,
+    [switch] $Benchmark,
+    [int] $BenchmarkFiles = 1000,
+    [int] $BenchmarkSize = 4096,
+    [int] $BenchmarkRepeats = 5,
+    [switch] $BenchmarkFlush,
+    [switch] $BenchmarkSplit,
+    [switch] $BenchmarkNoLog,
+    [switch] $BenchmarkLegacyLookup
+)
+
+$ErrorActionPreference = 'Stop'
+if (@($Attribution, $InheritedHandle, $ClientTermination, $MountRestart, $RootCreation, $RootNamespace, $NamespaceRace, $DeleteEvidence, $DirectoryWorkflow, $GitWorkflow, $Benchmark).Where({ $_ }).Count -gt 1) { throw 'Choose one workload per mount.' }
+if (($BenchmarkSplit -or $BenchmarkNoLog) -and -not $Benchmark) { throw 'Benchmark diagnostics require Benchmark.' }
+if ($BenchmarkLegacyLookup -and -not $BenchmarkSplit) { throw 'Legacy lookup requires split benchmark diagnostics.' }
+if ($InTreeGit -and -not $GitWorkflow) { throw 'InTreeGit requires GitWorkflow.' }
+$project = Split-Path -Parent $PSScriptRoot
+$root = $Drive + '\'
+if ([IO.DriveInfo]::GetDrives().Name -contains $root -or
+    (Get-PSDrive -Name $Drive.Substring(0,1) -ErrorAction SilentlyContinue)) {
+    throw "Choose a free drive letter. $Drive is already in use."
+}
+if (-not $WinFspBin) {
+    $install = Get-ItemPropertyValue 'HKLM:\SOFTWARE\WOW6432Node\WinFsp','HKLM:\SOFTWARE\WinFsp' -Name InstallDir -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $install) { $install = Join-Path ${env:ProgramFiles(x86)} 'WinFsp' }
+    $WinFspBin = Join-Path $install 'bin'
+}
+$runtime = Join-Path $WinFspBin 'winfsp-x64.dll'
+if (-not (Test-Path -LiteralPath $runtime -PathType Leaf)) {
+    throw "WinFsp runtime DLL missing: $runtime"
+}
+$exe = Join-Path $project 'build\windows-fs\proj62_mount.exe'
+if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+    throw 'Build the x64 mount prototype first.'
+}
+$run = Join-Path $project ('results\m1-mount-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+New-Item -ItemType Directory -Path $run | Out-Null
+$callbacks = Join-Path $run 'callbacks.tsv'
+$truth = Join-Path $run 'application-truth.json'
+$coverage = Join-Path $run 'callback-coverage.json'
+
+$phases = if ($MountRestart) { 'before-restart', 'after-restart' } else { 'normal' }
+foreach ($phase in $phases) {
+    $phaseDir = $run
+    if ($phase -ne 'normal') {
+        $phaseDir = Join-Path $run $phase
+        New-Item -ItemType Directory -Path $phaseDir | Out-Null
+    }
+    $config = [Diagnostics.ProcessStartInfo]::new($exe)
+    $config.UseShellExecute = $false
+    $config.CreateNoWindow = $true
+    $config.RedirectStandardInput = $true
+    $config.RedirectStandardOutput = $true
+    $config.RedirectStandardError = $true
+    $config.WorkingDirectory = $project
+    $config.ArgumentList.Add($Drive)
+    if ($BenchmarkNoLog) {
+        $config.ArgumentList.Add('-')
+    } else {
+        $config.ArgumentList.Add((Join-Path $phaseDir "callbacks.tsv"))
+    }
+    if ($BenchmarkSplit) { $config.ArgumentList.Add((Join-Path $phaseDir 'profile.json')) }
+    if ($BenchmarkLegacyLookup) { $config.ArgumentList.Add('--legacy-directory') }
+    $config.Environment['Path'] = $WinFspBin + ';' + $env:Path
+    $process = [Diagnostics.Process]::Start($config)
+    $stdout = $process.StandardOutput.ReadToEndAsync()
+    $stderr = $process.StandardError.ReadToEndAsync()
+
+    try {
+        $deadline = [Diagnostics.Stopwatch]::StartNew()
+        $sample = [IO.Path]::Combine($root, 'sample.bin')
+        while (-not [IO.File]::Exists($sample)) {
+            if ($process.HasExited -or $deadline.Elapsed.TotalSeconds -ge 15) {
+                $visible = [IO.DriveInfo]::GetDrives().Name -join ', '
+                try { $stream = [IO.File]::OpenRead($sample); $stream.Dispose(); $diagnosis = 'OpenRead succeeded' }
+                catch { $diagnosis = $_.Exception.GetBaseException().Message }
+                throw "Mount failed to expose sample.bin. Drives: $visible. $diagnosis. See $run"
+            }
+            Start-Sleep -Milliseconds 150
+        }
+        if ($phase -ne 'normal') {
+            $before = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($sample))
+            $payload = if ($phase -eq 'before-restart') { 'WXYZ' } else { 'QRST' }
+            $bytes = [Text.Encoding]::ASCII.GetBytes($payload)
+            $stream = [IO.File]::Open($sample, [IO.FileMode]::Open, [IO.FileAccess]::Write)
+            try {
+                $stream.Write($bytes, 0, $bytes.Length)
+                $stream.Flush($true)
+            } finally {
+                $stream.Dispose()
+            }
+            $after = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($sample))
+            $observation = [ordered]@{
+                phase = $phase
+                mount_pid = $process.Id
+                initial_bytes = $before
+                bytes_after_flush = $after
+            }
+            if ($before -ne 'ABCD' -or $after -ne $payload) {
+                $observation | ConvertTo-Json | Set-Content (Join-Path $phaseDir 'observation.json') -Encoding utf8
+                throw "Unexpected mounted sample content in $phase. See $phaseDir"
+            }
+            if ($phase -eq 'before-restart') {
+                $restartTimer = [Diagnostics.Stopwatch]::StartNew()
+                $process.Kill()
+                if (-not $process.WaitForExit(5000)) {
+                    throw "Forced termination timed out. See $phaseDir"
+                }
+            } else {
+                $observation['kill_to_verified_read_write_ms'] = $restartTimer.Elapsed.TotalMilliseconds
+            }
+            $coverageExit = 0
+        } elseif ($Benchmark) {
+            $benchArguments = @('--baseline', $run, '--mount', $root, '--output', $truth,
+                                '--files', $BenchmarkFiles, '--size', $BenchmarkSize,
+                                '--repeats', $BenchmarkRepeats)
+            if ($BenchmarkFlush) { $benchArguments += '--sync' }
+            if ($BenchmarkSplit) { $benchArguments += '--split-write' }
+            $logging = if ($BenchmarkNoLog) { 'off' } else { 'on' }
+            $benchArguments += @('--mount-logging', $logging)
+            & python -B (Join-Path $PSScriptRoot 'workspace_benchmark.py') @benchArguments
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Workspace benchmark failed. See $run" }
+        } elseif ($GitWorkflow) {
+            $gitArguments = @('--root', $root, '--git-only', '--mounted-worktree', '--output', $truth)
+            if ($InTreeGit) { $gitArguments += '--in-tree-git' }
+            & python -B (Join-Path $PSScriptRoot 'git_and_termination_truth.py') @gitArguments
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Git workflow failed. See $run" }
+        } elseif ($DirectoryWorkflow) {
+            & python -B (Join-Path $PSScriptRoot 'directory_workflow_truth.py') --root $root --callbacks $callbacks --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Directory workflow failed. See $run" }
+        } elseif ($DeleteEvidence) {
+            & python -B (Join-Path $PSScriptRoot 'delete_evidence_truth.py') --root $root --callbacks $callbacks --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Delete evidence experiment failed. See $run" }
+        } elseif ($NamespaceRace) {
+            & python -B (Join-Path $PSScriptRoot 'namespace_race_truth.py') --root $root --callbacks $callbacks --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Namespace race experiment failed. See $run" }
+        } elseif ($RootNamespace) {
+            & python -B (Join-Path $PSScriptRoot 'root_namespace_truth.py') --root $root --callbacks $callbacks --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Root namespace experiment failed. See $run" }
+        } elseif ($RootCreation) {
+            & python -B (Join-Path $PSScriptRoot 'root_creation_truth.py') --root $root --callbacks $callbacks --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Root creation experiment failed. See $run" }
+        } elseif ($ClientTermination) {
+            & python -B (Join-Path $PSScriptRoot 'git_and_termination_truth.py') --root $root --termination-only --existing-sample --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Client termination experiment failed. See $run" }
+        } elseif ($InheritedHandle) {
+            & python -B (Join-Path $PSScriptRoot 'inherited_handle_truth.py') --root $root --output $truth --callbacks $callbacks --coverage $coverage
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -notin @(0, 2) -or -not (Test-Path -LiteralPath $coverage)) { throw "Inherited handle experiment failed. See $run" }
+        } elseif ($Attribution) {
+            $truthArguments = @('--root', $root, '--existing-sample', '--output', $truth)
+            if ($TrackJob) { $truthArguments += '--track-job' }
+            if ($GitExecutable) { $truthArguments += @('--git-executable', $GitExecutable) }
+            & python -B (Join-Path $PSScriptRoot 'attribution_ground_truth.py') @truthArguments
+            if ($LASTEXITCODE -ne 0) { throw "Mounted attribution workload failed. See $run" }
+            & python -B (Join-Path $PSScriptRoot 'check_mount_attribution.py') --truth $truth --callbacks $callbacks --output $coverage
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -notin @(0, 2) -or -not (Test-Path -LiteralPath $coverage)) { throw "Attribution comparison failed. See $run" }
+        } else {
+            & python -B (Join-Path $PSScriptRoot 'version_transition_truth.py') --root $root --existing-sample --output $truth
+            if ($LASTEXITCODE -ne 0) { throw "Mounted read test failed. See $run" }
+            & python -B (Join-Path $PSScriptRoot 'check_m1_callbacks.py') --truth $truth --callbacks $callbacks --output $coverage
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -notin @(0, 2)) { throw "Callback check failed. See $run" }
+        }
+    }
+    finally {
+        if (-not $process.HasExited) {
+            try { $process.StandardInput.WriteLine() } catch [IO.IOException] {}
+            if (-not $process.WaitForExit(5000)) {
+                $process.Kill()
+                $process.WaitForExit()
+            }
+        }
+        [IO.File]::WriteAllText((Join-Path $phaseDir 'stdout.txt'), $stdout.GetAwaiter().GetResult())
+        [IO.File]::WriteAllText((Join-Path $phaseDir 'stderr.txt'), $stderr.GetAwaiter().GetResult())
+        $exitCode = $process.ExitCode
+        $process.Dispose()
+    }
+    $release = [Diagnostics.Stopwatch]::StartNew()
+    while ([IO.DriveInfo]::GetDrives().Name -contains $root -and $release.Elapsed.TotalSeconds -lt 5) {
+        Start-Sleep -Milliseconds 25
+    }
+    $released = [IO.DriveInfo]::GetDrives().Name -notcontains $root
+    if ($phase -ne 'normal') {
+        $observation['exit_code'] = $exitCode
+        $observation['drive_released'] = $released
+        $observation | ConvertTo-Json | Set-Content (Join-Path $phaseDir 'observation.json') -Encoding utf8
+    }
+    $expectedExit = if ($phase -eq 'before-restart') { $exitCode -ne 0 } else { $exitCode -eq 0 }
+    if (-not $expectedExit -or -not $released) {
+        throw "Unexpected exit code or drive still attached. See $phaseDir"
+    }
+}
+"Evidence directory: $run"
+exit $coverageExit

@@ -1,0 +1,61 @@
+{
+  "result": "PASS",
+  "root": "I:\\2026OS",
+  "events": [
+    {
+      "operation": "write",
+      "pid": 39188,
+      "file_id": 281474976735502,
+      "volume_id": 4076424818,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "41424344",
+      "sha256": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677",
+      "time_ns": 1794979168354620300
+    },
+    {
+      "operation": "read",
+      "pid": 18988,
+      "file_id": 281474976735502,
+      "volume_id": 4076424818,
+      "offset": 1,
+      "length": 2,
+      "bytes_hex": "4243",
+      "sha256": "768921a22b8e190c2cfafeb0688f0d58a5f76ee4c7fb369758a208c7ba5e9acb",
+      "time_ns": 1794979168430683300
+    },
+    {
+      "operation": "write",
+      "pid": 39188,
+      "file_id": 281474976735502,
+      "volume_id": 4076424818,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "5758595a",
+      "sha256": "21e32f5321cad49ab4cf78ba5ed231e0f36d0c78d34108fda1be939f33fba149",
+      "time_ns": 1794979168432322100
+    },
+    {
+      "operation": "read",
+      "pid": 18988,
+      "file_id": 281474976735502,
+      "volume_id": 4076424818,
+      "offset": 1,
+      "length": 2,
+      "bytes_hex": "5859",
+      "sha256": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+      "time_ns": 1794979168432322100
+    },
+    {
+      "operation": "read",
+      "pid": 18988,
+      "file_id": 281474976735502,
+      "volume_id": 4076424818,
+      "offset": 3,
+      "length": 1,
+      "bytes_hex": "5a",
+      "sha256": "bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83",
+      "time_ns": 1794979168432322100
+    }
+  ]
+}

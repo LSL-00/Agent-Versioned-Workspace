@@ -1,0 +1,50 @@
+{
+  "result": "PASS",
+  "root": "I:\\2026OS",
+  "controller_pid": 30120,
+  "writer_conflict": {
+    "holder_pid": 32432,
+    "conflict_error": 32,
+    "replacement_denied_error": 5,
+    "retry_error": 0
+  },
+  "replacement": {
+    "reader_pid": 42792,
+    "direct_error": 5,
+    "method": "rename_away_then_publish",
+    "old_handle": "ABCD",
+    "new_open": "WXYZ"
+  },
+  "rename_first": {
+    "actions": [
+      {
+        "pid": 40896,
+        "action": "rename",
+        "error": 0
+      },
+      {
+        "pid": 41240,
+        "action": "delete",
+        "error": 2
+      }
+    ],
+    "source_exists": false,
+    "target_exists": true
+  },
+  "delete_first": {
+    "actions": [
+      {
+        "pid": 3616,
+        "action": "delete",
+        "error": 0
+      },
+      {
+        "pid": 41664,
+        "action": "rename",
+        "error": 2
+      }
+    ],
+    "source_exists": false,
+    "target_exists": false
+  }
+}

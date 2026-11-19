@@ -1,9 +1,121 @@
 # Agent-Versioned-Workspace
-2026.11 Operating System Design Competition Project (ZHXZ Team)
-An agent-oriented versioned workspace supporting operation attribution, automatic versioning, checkpoint recovery, and multi-agent collaboration.
 
-## Windows M1 prototype
+**面向智能体的版本化工作区 · 2026 操作系统设计赛 proj62 · ZHXZ 队**
 
-This milestone contains the WinFsp adapter for a pre-seeded in-memory file, the A/B I/O contract, and reproducible Windows baseline tests. The x64 binary builds against the WinFsp v2.1 SDK. Driver-backed mounting, persistent history, and full attribution are pending integration.
+当用户和多个编码智能体在同一个工作区修改代码时，我们希望知道是谁读写了哪个文件版本、改坏后能恢复到哪里，以及先前的测试结论还适不适用于现在的文件。项目计划在保留 Git 提交流程的同时，记录两次提交之间的文件操作和版本变化。
 
-[Build and mount verification](M1-自研挂载原型记录.md) · [Project plan](proj62-实施计划与三人分工.md)
+**团队约定在 Windows 原生环境完成开发、联调、评测和演示。** 下文的命令从普通 Windows 终端（PowerShell）运行，检出仓库和测试基线放在本地 NTFS 目录。环境约定与设计见[实施计划与三人分工](proj62-实施计划与三人分工.md)。
+
+## 当前进展
+
+**截至 2026-11-19，A 已在 Windows x64 实测 WinFsp 挂载、目录树读写、并发改名和删除、Python 单元测试，以及包含变基和完整性检查的 Git 工作流。** 后端在挂载进程内保存最新内容；进程重新启动后会回到初始状态。B 的持久化历史、检查点和恢复，以及 C 的真实 Agent 接入与全量归因评测仍待联调。
+
+4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
+
+两个受控会话的 Python 和 Git 进程已完成归因对照。继承句柄和延期删除用例说明，部分回调只能确定句柄打开者。历史步骤文档保留了各阶段当时的验证状态。[归因实验记录](M1-归因实测记录.md)
+
+## 目录与分工
+
+| 成员 | 负责范围 | 联调时交付 |
+| --- | --- | --- |
+| A | [`src/windows-fs/`](src/windows-fs/)，Windows 挂载、文件语义和操作归因 | 标准化文件请求、可观测的进程证据、错误码和已知覆盖边界 |
+| B | `src/core/`（规划），C++ 版本核心和 SQLite 事务，负责历史、检查点、恢复、派生和 ReadSet | 给 A 返回字节与对应版本、写入前后版本和事件顺序；给 C 提供管理与查询接口、恢复状态和故障测试入口 |
+| C | Agent 接入、CLI、端到端测试和基准。现有实验入口在 [`tests/`](tests/) | 可复现的 Agent 任务、独立记录的预期结果，以及原生 NTFS 对照 |
+
+公共接口放在 [`contracts/`](contracts/)。三条交接线分别推进：
+
+- **A ↔ B 文件请求。** 第一轮使用现有 C++ 接口和内存后端，对齐文件 ID、打开实例、偏移、实际长度、状态码和版本。B 的持久化核心接入后，A 用同一组读写断言复跑。重命名、刷写和恢复门控在扩展接口时另行对齐。
+- **C → A 会话登记。** C 提供会话 ID、根进程 PID、创建时间和工具身份。A 提供可复跑的挂载入口、事件字段和证据覆盖范围，C 据此核对应用实际读到的结果。
+- **C ↔ B 管理与查询。** 对齐请求 ID、分支与目标修订，以及检查点、恢复、查询和派生的返回值。C 控制故障触发时机并提供预期结果，B 验证重启后已确认的版本和引用完整。ReadSet 记录读取时观察到的文件及其版本。
+
+完整职责、请求与响应样例及验收条件见[实施计划与三人分工](proj62-实施计划与三人分工.md)第 4 节。
+
+## 在 Windows 上构建与验证
+
+从仓库根目录运行。当前构建脚本使用 MSYS2 提供的 MinGW-w64 `g++`、`dlltool`。Git for Windows 用于协作，Python 3 用于基线与验证脚本。
+
+### 运行 A/B 内存接口测试
+
+将支持 C++20 的 MinGW-w64 `g++` 加到 `PATH`，在 PowerShell 中执行。
+
+```powershell
+New-Item -ItemType Directory -Force .\build | Out-Null
+g++ -std=c++20 -Wall -Wextra -Werror .\tests\workspace_io_contract.cpp -o .\build\workspace_io_contract.exe
+if ($LASTEXITCODE -ne 0) { throw 'Workspace I/O contract build failed.' }
+.\build\workspace_io_contract.exe
+```
+
+预期同一文件的两次打开得到不同句柄。覆写前读到 `BC@v1`，覆写后读到 `XY@v2`。测试还会核对事件顺序、写入权限和句柄关闭。这个用例可以独立于 WinFsp 运行，供 A/B 联调时复用。
+
+### 运行 Windows 原生基线
+
+在 Windows 的 NTFS 卷上，从仓库根目录使用 PowerShell、Python 3 和 Git 运行以下命令。
+
+```powershell
+New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
+.\tests\run_windows_experiments.ps1 -Baseline .\build\ntfs-baseline -OutputDirectory .\results\ntfs-baseline
+```
+
+输出包括各用例的 JSON 和 `benchmark.json`。可与同机挂载实验的应用真值和计时数据对照。
+
+### 构建 WinFsp 适配层
+
+构建环境为 Windows x64、WinFsp v2.1 SDK 和可从 `PATH` 调用的 MinGW-w64 `g++`、`dlltool`。运行挂载程序还需要 WinFsp 驱动和运行库。
+
+```powershell
+.\src\windows-fs\build.ps1
+```
+
+使用 PowerShell 7、WinFsp Developer 组件和空闲盘符复跑以下实验。脚本会在每项实验结束后卸载，并将应用真值与回调日志写到挂载外的 results 目录。
+
+~~~powershell
+.\tests\run_m1_mount.ps1 -Drive W: -DirectoryWorkflow
+.\tests\run_m1_mount.ps1 -Drive W: -GitWorkflow -InTreeGit
+.\tests\run_m1_mount.ps1 -Drive W: -Attribution -TrackJob
+~~~
+
+本仓库的 evidence/windows 保存了精选的 NTFS 基线 JSON 和性能实验原始数据。性能目录名对应实验记录中的本机运行编号。每个目录的 application-truth.json 包含原始样本；启用分段诊断的用例另附 profile.json。完整 TSV 可用实验记录中的命令重新生成。[实验说明](M1-自研挂载原型记录.md)
+
+## 提交分支与联调流程
+
+`main` 用于集成。建议每项任务开一个分支，分支名用 `a/…`、`b/…` 或 `c/…` 加主题。下面以 B 的版本核心为例，命令都在 PowerShell 中运行。
+
+1. **第一次检出。** 在本地 NTFS 上选一个存放仓库的目录，使用已获仓库访问权限的 GitHub 账号克隆。已有本地副本时直接进入仓库。
+
+   ```powershell
+   git clone https://github.com/LSL-00/Agent-Versioned-Workspace.git
+   Set-Location .\Agent-Versioned-Workspace
+   ```
+
+2. **同步并开分支。** 先用 `git status --short --branch` 确认当前分支和未提交改动。首次做这项任务时从最新 `origin/main` 开分支。已有本地任务分支时用 `git switch b/version-core`，如果它跟踪远端同名分支，可用 `git pull --ff-only` 同步。如果该远端分支是队友创建的，先 `git fetch origin`，再用 `git switch --track origin/b/version-core` 建立本地副本。
+
+   ```powershell
+   git fetch origin
+   git switch -c b/version-core origin/main
+   ```
+
+3. **检查、提交、推送。** 先跑本次改动涉及的测试，再按文件暂存。以下示例在 `src/core/` 已有实现后使用。若改了测试或公共接口，也按实际改动逐项暂存。
+
+   ```powershell
+   git status --short --branch
+   git diff --check
+   git add -- src/core/
+   git diff --cached
+   git commit -m "Implement the version storage core"
+   git push -u origin b/version-core
+   ```
+
+   首次推送加 `-u`，之后在同一分支可以直接用 `git push`。一个提交对应一项实际改动，数据库、临时日志和测试产物留在本地。
+
+4. **开 PR 并联调。** 在 GitHub 发起 `b/version-core` → `main` 的 PR。写明改动范围、复现命令、实测结果和待联调项。修改 `contracts/` 时附请求与响应样例，并注明哪些调用方需要跟进。A、B、C 可以在同一 PR 里对照预期字节、版本、错误码和日志，确认后再合并。
+
+5. **跟进 `main` 更新。** 任务分支需要同步队友已经合并的改动时，先保存自己的工作，再在任务分支运行 `git fetch origin` 和 `git merge origin/main`。遇到共享接口冲突，先与对应成员核对字段和语义，解决后重跑受影响的测试并推送。
+
+6. **PR 合并后同步本地。** 回到 `main` 拉取已合并的版本，再从新的基线开始下一项任务。
+
+   ```powershell
+   git switch main
+   git pull --ff-only origin main
+   ```
+
+实验记录带上提交号、Windows 和工具版本、命令及输出位置。分别标明内存接口测试、原生 NTFS 基线和真实挂载测试的结果，便于队友在同一条件下复跑。

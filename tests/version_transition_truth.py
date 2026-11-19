@@ -74,7 +74,7 @@ def main():
     parser.add_argument('--existing-sample', action='store_true',
                         help='overwrite a four-byte sample.bin in the explicitly supplied root')
     args = parser.parse_args()
-    root = args.root.resolve(strict=True)
+    root = Path(os.path.abspath(args.root)) if args.existing_sample else args.root.resolve(strict=True)
     if args.existing_sample:
         path = root / "sample.bin"
         if path.stat().st_size != 4:

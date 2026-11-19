@@ -1,0 +1,13 @@
+{
+  "os": "Microsoft Windows 11 家庭版 中文版",
+  "build": "26200",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics      ",
+  "cores": 8,
+  "logical": 16,
+  "memory_gib": 15.29,
+  "disk": "WD Blue SN5100 1TB",
+  "bus": "NVMe",
+  "filesystem": "NTFS",
+  "git": "git version 2.45.1.windows.1",
+  "powershell": "7.6.9"
+}

@@ -1,0 +1,108 @@
+{
+  "platform": "Windows-10-10.0.26100-SP0",
+  "python": "3.8.3",
+  "roots": {
+    "baseline": "I:\\2026OS\\results\\m1-mount-20261119-092206-205d94aa",
+    "mount": "W:\\"
+  },
+  "parameters": {
+    "file_count": 1000,
+    "file_bytes": 4096,
+    "repeats": 3,
+    "sync_each": false,
+    "warmup_per_group": 1,
+    "split_write": true,
+    "mount_logging": "on"
+  },
+  "raw": [
+    {
+      "write_ns": 434907700,
+      "read_verify_ns": 78798000,
+      "total_ns": 513705700,
+      "bytes_each_direction": 4096000,
+      "create_ns": 299778800,
+      "data_write_ns": 67944900,
+      "close_ns": 66025900,
+      "run": 1,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 1214360900,
+      "read_verify_ns": 344507800,
+      "total_ns": 1558868700,
+      "bytes_each_direction": 4096000,
+      "create_ns": 1106543400,
+      "data_write_ns": 61536800,
+      "close_ns": 44957200,
+      "run": 1,
+      "group": "mount"
+    },
+    {
+      "write_ns": 1236199700,
+      "read_verify_ns": 342469200,
+      "total_ns": 1578668900,
+      "bytes_each_direction": 4096000,
+      "create_ns": 1128729300,
+      "data_write_ns": 59901800,
+      "close_ns": 46173700,
+      "run": 2,
+      "group": "mount"
+    },
+    {
+      "write_ns": 447021900,
+      "read_verify_ns": 65436900,
+      "total_ns": 512458800,
+      "bytes_each_direction": 4096000,
+      "create_ns": 309704100,
+      "data_write_ns": 68494800,
+      "close_ns": 67642300,
+      "run": 2,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 426381000,
+      "read_verify_ns": 79340500,
+      "total_ns": 505721500,
+      "bytes_each_direction": 4096000,
+      "create_ns": 292480200,
+      "data_write_ns": 65483600,
+      "close_ns": 67255600,
+      "run": 3,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 1178308100,
+      "read_verify_ns": 364795100,
+      "total_ns": 1543103200,
+      "bytes_each_direction": 4096000,
+      "create_ns": 1073626300,
+      "data_write_ns": 58737000,
+      "close_ns": 44715200,
+      "run": 3,
+      "group": "mount"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "median_total_ns": 512458800,
+      "median_write_ns": 434907700,
+      "median_read_verify_ns": 78798000,
+      "min_total_ns": 505721500,
+      "max_total_ns": 513705700,
+      "median_create_ns": 299778800,
+      "median_data_write_ns": 67944900,
+      "median_close_ns": 67255600
+    },
+    "mount": {
+      "median_total_ns": 1558868700,
+      "median_write_ns": 1214360900,
+      "median_read_verify_ns": 344507800,
+      "min_total_ns": 1543103200,
+      "max_total_ns": 1578668900,
+      "median_create_ns": 1106543400,
+      "median_data_write_ns": 59901800,
+      "median_close_ns": 44957200
+    }
+  },
+  "mount_overhead_ratio": 2.0419395666539435
+}

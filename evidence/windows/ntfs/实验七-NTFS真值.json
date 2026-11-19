@@ -1,0 +1,252 @@
+{
+  "result": "PASS",
+  "root": "I:\\2026OS",
+  "git": {
+    "base": "cb1836cf6f02dcc12d6356ff07a6c75b546dcd1f",
+    "feature_before_rebase": "b37a5579fc49dfc52c975dc6421b76748b4205be",
+    "main": "761478e1beb6bec446f6190d7f6469f77bb755b6",
+    "rebased": "b42ca7dc986f2d6b7da45d55362b4ce6a407f5ae",
+    "commands": [
+      {
+        "args": [
+          "init",
+          "-b",
+          "main",
+          "--separate-git-dir",
+          "C:\\cpp_temp\\proj62-git-metadata-mpm4o14u\\git"
+        ],
+        "exit_code": 0,
+        "stdout": "Initialized empty Git repository in C:/cpp_temp/proj62-git-metadata-mpm4o14u/git/",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "config",
+          "user.name",
+          "proj62 test"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "config",
+          "user.email",
+          "proj62@example.invalid"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "config",
+          "core.autocrlf",
+          "false"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "config",
+          "commit.gpgsign",
+          "false"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "add",
+          "--",
+          "base.txt"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "commit",
+          "-m",
+          "base"
+        ],
+        "exit_code": 0,
+        "stdout": "[main (root-commit) cb1836c] base\n 1 file changed, 1 insertion(+)\n create mode 100644 base.txt",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit_code": 0,
+        "stdout": "cb1836cf6f02dcc12d6356ff07a6c75b546dcd1f",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "switch",
+          "-c",
+          "feature"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "Switched to a new branch 'feature'"
+      },
+      {
+        "args": [
+          "add",
+          "--",
+          "feature.txt"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "commit",
+          "-m",
+          "feature"
+        ],
+        "exit_code": 0,
+        "stdout": "[feature b37a557] feature\n 1 file changed, 1 insertion(+)\n create mode 100644 feature.txt",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit_code": 0,
+        "stdout": "b37a5579fc49dfc52c975dc6421b76748b4205be",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "switch",
+          "main"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "Switched to branch 'main'"
+      },
+      {
+        "args": [
+          "add",
+          "--",
+          "main.txt"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "commit",
+          "-m",
+          "main"
+        ],
+        "exit_code": 0,
+        "stdout": "[main 761478e] main\n 1 file changed, 1 insertion(+)\n create mode 100644 main.txt",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit_code": 0,
+        "stdout": "761478e1beb6bec446f6190d7f6469f77bb755b6",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "switch",
+          "feature"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "Switched to branch 'feature'"
+      },
+      {
+        "args": [
+          "rebase",
+          "main"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "Rebasing (1/1)\n\n                                                                                \nSuccessfully rebased and updated refs/heads/feature."
+      },
+      {
+        "args": [
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit_code": 0,
+        "stdout": "b42ca7dc986f2d6b7da45d55362b4ce6a407f5ae",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "rev-parse",
+          "HEAD^"
+        ],
+        "exit_code": 0,
+        "stdout": "761478e1beb6bec446f6190d7f6469f77bb755b6",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "reset",
+          "--hard",
+          "main"
+        ],
+        "exit_code": 0,
+        "stdout": "HEAD is now at 761478e main",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "rev-parse",
+          "HEAD"
+        ],
+        "exit_code": 0,
+        "stdout": "761478e1beb6bec446f6190d7f6469f77bb755b6",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "status",
+          "--porcelain"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "fsck",
+          "--full"
+        ],
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  },
+  "termination": {
+    "holder_pid": 34688,
+    "termination_exit_code": 1,
+    "open_before_termination_error": 32,
+    "reopen_error": 0,
+    "kill_to_reopen_ns": 4570300,
+    "flushed_sha256": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677",
+    "subsequent_write": "WXYZ"
+  }
+}

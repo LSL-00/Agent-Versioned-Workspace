@@ -1,0 +1,93 @@
+{
+  "result": "PASS",
+  "root": "I:\\2026OS",
+  "fixture": "I:\\2026OS\\proj62-a4-_4lfeyny",
+  "file_sha256": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677",
+  "expected_git_blob": "a6bddc4a144046eddf2296a9a4c23d8fae600b15",
+  "sessions": [
+    {
+      "session": "alpha",
+      "shell_pid": 24624,
+      "shell_created_filetime": "134394526536483499",
+      "tools": [
+        {
+          "tool": "python",
+          "executable": "E:\\Creativity\\python.exe",
+          "pid": 13744,
+          "parent_pid": 24624,
+          "launch_utc": "2026-11-18T05:17:33.9847029Z",
+          "exit_code": 0,
+          "stdout": "{\"pid\": 13744, \"parent_pid\": 24624, \"reads\": [{\"attempt\": 1, \"offset\": 1, \"length\": 2, \"bytes_hex\": \"4243\", \"time_ns\": 1794979054077239800}, {\"attempt\": 2, \"offset\": 1, \"length\": 2, \"bytes_hex\": \"4243\", \"time_ns\": 1794979054077239800}]}",
+          "stderr": "",
+          "observed": {
+            "pid": 13744,
+            "parent_pid": 24624,
+            "reads": [
+              {
+                "attempt": 1,
+                "offset": 1,
+                "length": 2,
+                "bytes_hex": "4243",
+                "time_ns": 1794979054077239800
+              },
+              {
+                "attempt": 2,
+                "offset": 1,
+                "length": 2,
+                "bytes_hex": "4243",
+                "time_ns": 1794979054077239800
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "session": "beta",
+      "shell_pid": 31668,
+      "shell_created_filetime": "134394526542697325",
+      "tools": [
+        {
+          "tool": "python",
+          "executable": "E:\\Creativity\\python.exe",
+          "pid": 22800,
+          "parent_pid": 31668,
+          "launch_utc": "2026-11-18T05:17:34.5986428Z",
+          "exit_code": 0,
+          "stdout": "{\"pid\": 22800, \"parent_pid\": 31668, \"reads\": [{\"attempt\": 1, \"offset\": 1, \"length\": 2, \"bytes_hex\": \"4243\", \"time_ns\": 1794979054688428300}, {\"attempt\": 2, \"offset\": 1, \"length\": 2, \"bytes_hex\": \"4243\", \"time_ns\": 1794979054688428300}]}",
+          "stderr": "",
+          "observed": {
+            "pid": 22800,
+            "parent_pid": 31668,
+            "reads": [
+              {
+                "attempt": 1,
+                "offset": 1,
+                "length": 2,
+                "bytes_hex": "4243",
+                "time_ns": 1794979054688428300
+              },
+              {
+                "attempt": 2,
+                "offset": 1,
+                "length": 2,
+                "bytes_hex": "4243",
+                "time_ns": 1794979054688428300
+              }
+            ]
+          }
+        },
+        {
+          "tool": "git",
+          "executable": "C:\\Program Files\\Git\\cmd\\git.EXE",
+          "pid": 42244,
+          "parent_pid": 31668,
+          "launch_utc": "2026-11-18T05:17:34.7255287Z",
+          "exit_code": 0,
+          "stdout": "a6bddc4a144046eddf2296a9a4c23d8fae600b15",
+          "stderr": ""
+        }
+      ]
+    }
+  ]
+}
