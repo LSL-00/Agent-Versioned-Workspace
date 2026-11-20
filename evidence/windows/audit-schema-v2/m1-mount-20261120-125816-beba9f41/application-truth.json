@@ -1,0 +1,103 @@
+{
+  "result": "PASS",
+  "agent_exit": 0,
+  "access": "fixture_tools",
+  "agent_test": {
+    "pid": 21460,
+    "command": "repair.run_tests (python -B test_totals.py)",
+    "output": "PROJ62_TEST_PID=21460\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "independent_test": {
+    "exit": 0,
+    "stdout": "PROJ62_TEST_PID=4244\n",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "test_unchanged": true,
+  "initial_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+  "repaired_sha256": "1958083c7f486ac04fe243138c998044a4fd0444fb9a0b6983a989aa4f2d92b2",
+  "initial_file_id": 4,
+  "repaired_file_id": 4,
+  "log_window": [
+    21439,
+    148911
+  ],
+  "coverage": {
+    "agent_initial_reads": [
+      {
+        "op": "read",
+        "file_id": "4",
+        "open_id": "297",
+        "offset": "0",
+        "length": "129",
+        "version": "v2",
+        "sequence": "9",
+        "opener_pid": "46340",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "599",
+        "utc_time_ns": "1795150710798885700",
+        "elapsed_ns": "14156622700",
+        "before_version": "v2",
+        "after_version": "v2",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "2",
+        "mount_instance": "46368-1795150696642264200"
+      }
+    ],
+    "agent_source_writes": [
+      {
+        "op": "write",
+        "file_id": "4",
+        "open_id": "360",
+        "offset": "0",
+        "length": "131",
+        "version": "v4",
+        "sequence": "12",
+        "opener_pid": "46340",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "728",
+        "utc_time_ns": "1795150713119724100",
+        "elapsed_ns": "16477461100",
+        "before_version": "v3",
+        "after_version": "v4",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "2",
+        "mount_instance": "46368-1795150696642264200"
+      }
+    ],
+    "test_source_reads": [
+      {
+        "op": "read",
+        "file_id": "4",
+        "open_id": "485",
+        "offset": "0",
+        "length": "131",
+        "version": "v4",
+        "sequence": "17",
+        "opener_pid": "21460",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "982",
+        "utc_time_ns": "1795150715181280700",
+        "elapsed_ns": "18539017600",
+        "before_version": "v4",
+        "after_version": "v4",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "2",
+        "mount_instance": "46368-1795150696642264200"
+      }
+    ],
+    "test_process_in_job": true,
+    "root_in_job": true
+  }
+}

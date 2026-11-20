@@ -1,0 +1,2 @@
+# Preserve original experiment bytes, hashes, log offsets and terminal output.
+* -text -whitespace

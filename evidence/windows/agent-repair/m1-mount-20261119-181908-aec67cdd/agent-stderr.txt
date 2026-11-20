@@ -1,0 +1,4 @@
+2026-11-19T10:19:09.614181Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+2026-11-19T10:19:20.174555Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: registered Core process has no package identity\")" }
+2026-11-19T10:19:20.215913Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: registered Core process has no package identity\")" }
+2026-11-19T10:19:24.864775Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: registered Core process has no package identity\")" }

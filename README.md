@@ -8,11 +8,17 @@
 
 ## 当前进展
 
-**截至 2026-11-19，A 已在 Windows x64 实测 WinFsp 挂载、目录树读写、并发改名和删除、Python 单元测试，以及包含变基和完整性检查的 Git 工作流。** 后端在挂载进程内保存最新内容；进程重新启动后会回到初始状态。B 的持久化历史、检查点和恢复，以及 C 的真实 Agent 接入与全量归因评测仍待联调。
+**截至 2026-11-20，A 已在 Windows x64 实测 WinFsp 挂载、目录树读写、并发改名和删除、Python 单元测试，以及包含变基和完整性检查的 Git 工作流。** 后端在挂载进程内保存最新内容，进程重新启动后会回到初始状态。真实 Codex 通过文件工具适配完成了小型修复任务，B 的持久化历史、检查点和恢复，以及 C 的多 Agent 接入与全量归因评测仍待联调。
 
 4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
 
 两个受控会话的 Python 和 Git 进程已完成归因对照。继承句柄和延期删除用例说明，部分回调只能确定句柄打开者。只读内存映射在原生 NTFS 和 WinFsp 上各测三轮。在 WinFsp 上，从映射中首次取 2 字节时挂载层记录了 4096 字节以及对应文件版本，同一映射中接下来的 24 次重复读取均无新增回调。[归因实验记录](M1-归因实测记录.md) · [内存映射原始数据](evidence/windows/mapped-read)
+
+三主体交叉读写实验在同一个 WinFsp 工作区验证用户、甲乙两个 PowerShell 会话及其 Python 和 Git 工具。三轮中 18 条已登记操作均匹配主体、工具和版本，3 条未登记读取均保留为未知。[A3 实验记录](M1-归因实测记录.md) · [原始数据](evidence/windows/cross-session)
+
+真实 Codex CLI 0.170.0 通过自研文件工具适配，在 W: 连续三轮修复了 Python 函数并通过两个测试。挂载日志能关联旧源码读取、修复写入和测试子进程读取新版本。原生沙箱工具的 WinFsp 写入存在 Access denied 兼容性问题，失败记录和适配范围已归档。[Agent 实验记录](M1-归因实测记录.md) · [原始数据](evidence/windows/agent-repair)
+
+日志 schema 2 增加挂载实例、事件序号、UTC 时间、单调时间和内容操作前后版本。七轮回归中的 10460 条事件及 659 条内容事件均通过自动审计校验。当前记录范围为成功回调，持久化审计由 B 的后端联调确认。[审计实验记录](M1-归因实测记录.md) · [原始数据](evidence/windows/audit-schema-v2)
 
 ## 目录与分工
 
@@ -73,7 +79,19 @@ New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
 .\tests\run_m1_mount.ps1 -Drive W: -GitWorkflow -InTreeGit
 .\tests\run_m1_mount.ps1 -Drive W: -Attribution -TrackJob
 .\tests\run_m1_mount.ps1 -Drive W: -MappedRead
+.\tests\run_m1_mount.ps1 -Drive W: -CrossSession
 ~~~
+
+每项正常挂载实验会在卸载后输出 `audit-check.json`，校验当前日志的事件序号、时间和内容版本链。强杀重启、关闭日志的诊断按各自实验口径收集结果。
+
+真实 Agent 实验需要已登录的独立 Codex CLI 0.170.0。将本机的独立 CLI 路径填入下面的变量。首次实验中，Windows 原生沙箱读写存在兼容性限制；`-AgentFixtureTools` 使用本项目实现的三个 MCP 工具读取测试文件、写入 Agent 生成的函数并启动固定测试。该次进程的工具授权限于这三个工具。默认模型由 CLI 选择，本轮未固定模型标识。
+
+~~~powershell
+$agent = 'C:\path\to\standalone\codex.exe'
+pwsh -NoProfile -File .\tests\run_m1_mount.ps1 -Drive W: -AgentRepair -AgentExecutable $agent -AgentFixtureTools
+~~~
+
+复跑从同一份含错误的函数开始，先确认测试失败，随后收集 Agent 工具输出、源码差异及测试结果，再独立执行测试。应用真值、Job 成员记录、完整回调与成功或失败结果均保存到挂载外的运行目录。[实测环境、七轮尝试与数据说明](M1-归因实测记录.md)
 
 本仓库的 evidence/windows 保存了精选的 NTFS 基线 JSON 和性能实验原始数据。性能目录名对应实验记录中的本机运行编号。每个目录的 application-truth.json 包含原始样本；启用分段诊断的用例另附 profile.json。完整 TSV 可用实验记录中的命令重新生成。[实验说明](M1-自研挂载原型记录.md)
 

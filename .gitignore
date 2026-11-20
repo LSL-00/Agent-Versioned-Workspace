@@ -5,5 +5,8 @@ __pycache__/
 *.msi
 *.tsv
 !/evidence/windows/mapped-read/*/callbacks.tsv
+!/evidence/windows/cross-session/*/callbacks.tsv
+!/evidence/windows/agent-repair/*/callbacks.tsv
+!/evidence/windows/audit-schema-v2/*/callbacks.tsv
 /实验*-*.json
 /m1-mount-truth.json

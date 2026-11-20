@@ -69,6 +69,11 @@ struct Mount {
     CallbackProfile directory_profile;
     CallbackProfile named_directory_profile;
     std::mutex log_mutex;
+    std::uint64_t event_sequence = 0;
+    const std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
+    const std::string instance = std::to_string(GetCurrentProcessId()) + "-" +
+        std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count());
     PSECURITY_DESCRIPTOR security = nullptr;
 
     ~Mount() { LocalFree(security); }
@@ -76,9 +81,14 @@ struct Mount {
     void event(const char* operation, const Handle& handle, ULONG64 offset = 0,
                ULONG length = 0, const std::optional<std::string>& version = {},
                const std::optional<std::uint64_t>& sequence = {}, const wchar_t* old_path = nullptr,
-               const wchar_t* new_path = nullptr, FileId replaced = 0) {
+               const wchar_t* new_path = nullptr, FileId replaced = 0,
+               const std::optional<std::string>& before = {}) {
         if (!log.is_open()) return;
         std::lock_guard lock(log_mutex);
+        const auto utc = std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now() - started).count();
         log << operation << '\t' << handle.file << '\t' << handle.id
             << '\t' << offset << '\t' << length << '\t' << version.value_or("")
             << '\t' << sequence.value_or(0) << '\t' << handle.opener.pid.value_or(0)
@@ -88,6 +98,9 @@ struct Mount {
         write_path(log, new_path);
         log << '\t';
         if (replaced) log << replaced;
+        log << '\t' << ++event_sequence << '\t' << utc << '\t' << elapsed
+            << '\t' << before.value_or("") << '\t' << version.value_or("")
+            << "\tSUCCESS\tmain\t2\t" << instance;
         log << std::endl;
     }
 };
@@ -251,7 +264,8 @@ NTSTATUS overwrite_file(FSP_FILE_SYSTEM* fs, PVOID context, UINT32, BOOLEAN, UIN
     const auto result = mount.workspace.truncate(handle.id);
     if (result.status != Status::ok) return status(result.status);
     handle_info(mount, handle, *info);
-    mount.event("truncate", handle, 0, 0, result.after, result.sequence);
+    mount.event("truncate", handle, 0, 0, result.after, result.sequence,
+                nullptr, nullptr, 0, result.before);
     return STATUS_SUCCESS;
 } catch (...) { return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -329,7 +343,8 @@ NTSTATUS read_data(FSP_FILE_SYSTEM* fs, PVOID context, PVOID buffer, ULONG64 off
     *transferred = static_cast<ULONG>(result.bytes.size());
     if (!*transferred) return STATUS_END_OF_FILE;
     std::memcpy(buffer, result.bytes.data(), *transferred);
-    state(fs).event("read", handle, offset, *transferred, result.version, result.sequence);
+    state(fs).event("read", handle, offset, *transferred, result.version, result.sequence,
+                   nullptr, nullptr, 0, result.version);
     return STATUS_SUCCESS;
 } catch (...) { return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -350,7 +365,8 @@ NTSTATUS write_data(FSP_FILE_SYSTEM* fs, PVOID context, PVOID buffer, ULONG64 of
         if (result.status != Status::ok) return status(result.status);
         *transferred = static_cast<ULONG>(result.transferred);
         if (*transferred) {
-            mount.event("write", handle, written_at, *transferred, result.after, result.sequence);
+            mount.event("write", handle, written_at, *transferred, result.after, result.sequence,
+                        nullptr, nullptr, 0, result.before);
         }
     }
     handle_info(mount, handle, *info);
@@ -420,7 +436,8 @@ int wmain(int argc, wchar_t** argv) {
         std::cerr << "Could not open external log or construct security descriptor\n";
         return 1;
     }
-    if (log_enabled) mount.log << "op\tfile_id\topen_id\toffset\tlength\tversion\tsequence\topener_pid\tevidence\told_path\tnew_path\treplaced_file_id\n";
+    if (log_enabled) mount.log << "op\tfile_id\topen_id\toffset\tlength\tversion\tsequence\topener_pid\tevidence\told_path\tnew_path\treplaced_file_id"
+        "\tevent_sequence\tutc_time_ns\telapsed_ns\tbefore_version\tafter_version\tstatus\tbranch\tschema_version\tmount_instance\n";
     FSP_FSCTL_VOLUME_PARAMS params{};
     params.SectorSize = MemoryWorkspace::allocation_unit;
     params.SectorsPerAllocationUnit = 1;

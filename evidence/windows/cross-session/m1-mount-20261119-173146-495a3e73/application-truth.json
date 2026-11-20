@@ -1,0 +1,158 @@
+{
+  "result": "PASS",
+  "root": "W:\\",
+  "events": [
+    {
+      "operation": "write",
+      "pid": 19712,
+      "file_id": 4,
+      "volume_id": 0,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "41424344",
+      "sha256": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677",
+      "time_ns": 1795080707103843200,
+      "step": "initial_write",
+      "actor": "user",
+      "tool": "python",
+      "window_ns": [
+        1795080707102844000,
+        1795080707103843200
+      ],
+      "log_window": [
+        1345,
+        1731
+      ]
+    },
+    {
+      "operation": "read",
+      "pid": 40328,
+      "file_id": 4,
+      "volume_id": 0,
+      "offset": 1,
+      "length": 2,
+      "bytes_hex": "4243",
+      "sha256": "768921a22b8e190c2cfafeb0688f0d58a5f76ee4c7fb369758a208c7ba5e9acb",
+      "time_ns": 1795080707104843600,
+      "step": "alpha_first",
+      "actor": "alpha",
+      "tool": "python",
+      "window_ns": [
+        1795080707103843200,
+        1795080707104843600
+      ],
+      "log_window": [
+        1731,
+        1852
+      ]
+    },
+    {
+      "operation": "write",
+      "pid": 19712,
+      "file_id": 4,
+      "volume_id": 0,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "5758595a",
+      "sha256": "21e32f5321cad49ab4cf78ba5ed231e0f36d0c78d34108fda1be939f33fba149",
+      "time_ns": 1795080707105843400,
+      "step": "overwrite",
+      "actor": "user",
+      "tool": "python",
+      "window_ns": [
+        1795080707104843600,
+        1795080707105843400
+      ],
+      "log_window": [
+        1852,
+        2236
+      ]
+    },
+    {
+      "operation": "read",
+      "pid": 4132,
+      "file_id": 4,
+      "volume_id": 0,
+      "offset": 1,
+      "length": 2,
+      "bytes_hex": "5859",
+      "sha256": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+      "time_ns": 1795080707105843400,
+      "step": "beta_python",
+      "actor": "beta",
+      "tool": "python",
+      "window_ns": [
+        1795080707105843400,
+        1795080707105843400
+      ],
+      "log_window": [
+        2236,
+        2355
+      ]
+    },
+    {
+      "operation": "read",
+      "file_id": 4,
+      "volume_id": 0,
+      "offset": 0,
+      "length": 4,
+      "git_blob_sha1": "dab29f1596c6169188679b43f2b203243c39276a",
+      "time_ns": 1795080707176943300,
+      "step": "beta_git",
+      "actor": "beta",
+      "tool": "git",
+      "window_ns": [
+        1795080707105843400,
+        1795080707176943300
+      ],
+      "log_window": [
+        2355,
+        3814
+      ]
+    },
+    {
+      "operation": "read",
+      "pid": 40328,
+      "file_id": 4,
+      "volume_id": 0,
+      "offset": 1,
+      "length": 2,
+      "bytes_hex": "5859",
+      "sha256": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+      "time_ns": 1795080707177943500,
+      "step": "alpha_again",
+      "actor": "alpha",
+      "tool": "python",
+      "window_ns": [
+        1795080707176943300,
+        1795080707177943500
+      ],
+      "log_window": [
+        3814,
+        3859
+      ]
+    },
+    {
+      "operation": "read",
+      "pid": 23592,
+      "file_id": 4,
+      "volume_id": 0,
+      "offset": 1,
+      "length": 2,
+      "bytes_hex": "5859",
+      "sha256": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+      "time_ns": 1795080707246480100,
+      "step": "unregistered",
+      "actor": null,
+      "tool": "python",
+      "window_ns": [
+        1795080707177943500,
+        1795080707254478800
+      ],
+      "log_window": [
+        3859,
+        4024
+      ]
+    }
+  ]
+}
