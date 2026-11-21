@@ -1,0 +1,244 @@
+{
+  "result": "PASS",
+  "root": "W:\\",
+  "commands": [
+    {
+      "args": [
+        "init",
+        "-b",
+        "main",
+        "--separate-git-dir",
+        "I:\\2026OS\\results\\m1-mount-20261121-133334-6ff4152b\\proj62-git-metadata-r0663i01\\git"
+      ],
+      "exit_code": 0,
+      "stdout": "Initialized empty Git repository in I:/2026OS/results/m1-mount-20261121-133334-6ff4152b/proj62-git-metadata-r0663i01/git/",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "config",
+        "user.name",
+        "proj62 test"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "config",
+        "user.email",
+        "proj62@example.invalid"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "config",
+        "commit.gpgsign",
+        "false"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "add",
+        "--",
+        "base.txt"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "commit",
+        "-m",
+        "base"
+      ],
+      "exit_code": 0,
+      "stdout": "[main (root-commit) aca9d0a] base\n 1 file changed, 1 insertion(+)\n create mode 100644 base.txt",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "aca9d0a52ce7a897001cc5cab957d47f427517a1",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "switch",
+        "-c",
+        "feature"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Switched to a new branch 'feature'"
+    },
+    {
+      "args": [
+        "add",
+        "--",
+        "feature.txt"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "commit",
+        "-m",
+        "feature"
+      ],
+      "exit_code": 0,
+      "stdout": "[feature 5da8356] feature\n 1 file changed, 1 insertion(+)\n create mode 100644 feature.txt",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "5da8356b242288100abcb6aa027fe6fb676aaede",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "switch",
+        "main"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Switched to branch 'main'"
+    },
+    {
+      "args": [
+        "add",
+        "--",
+        "main.txt"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "commit",
+        "-m",
+        "main"
+      ],
+      "exit_code": 0,
+      "stdout": "[main eedeb56] main\n 1 file changed, 1 insertion(+)\n create mode 100644 main.txt",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "eedeb561e9f2ba6484b4b1ce108b5521a0ff5fc0",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "switch",
+        "feature"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Switched to branch 'feature'"
+    },
+    {
+      "args": [
+        "rebase",
+        "main"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Rebasing (1/1)\n\n                                                                                \nSuccessfully rebased and updated refs/heads/feature."
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "5b5f1d369c3435750c1fe3149ddbce574b5ef2f8",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD^"
+      ],
+      "exit_code": 0,
+      "stdout": "eedeb561e9f2ba6484b4b1ce108b5521a0ff5fc0",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "reset",
+        "--hard",
+        "main"
+      ],
+      "exit_code": 0,
+      "stdout": "HEAD is now at eedeb56 main",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "eedeb561e9f2ba6484b4b1ce108b5521a0ff5fc0",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "fsck",
+        "--full"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "layout": "separate",
+  "git": {
+    "base": "aca9d0a52ce7a897001cc5cab957d47f427517a1",
+    "feature_before_rebase": "5da8356b242288100abcb6aa027fe6fb676aaede",
+    "main": "eedeb561e9f2ba6484b4b1ce108b5521a0ff5fc0",
+    "rebased": "5b5f1d369c3435750c1fe3149ddbce574b5ef2f8"
+  }
+}

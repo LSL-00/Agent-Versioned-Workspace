@@ -8,7 +8,9 @@
 
 ## 当前进展
 
-**截至 2026-11-20，A 已在 Windows x64 实测 WinFsp 挂载、目录树读写、并发改名和删除、Python 单元测试，以及包含变基和完整性检查的 Git 工作流。** 后端在挂载进程内保存最新内容，进程重新启动后会回到初始状态。真实 Codex 通过文件工具适配完成了小型修复任务，B 的持久化历史、检查点和恢复，以及 C 的多 Agent 接入与全量归因评测仍待联调。
+**截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 后端在挂载进程内保存最新内容，进程重新启动后会回到初始状态。B 尚未实现，持久化历史和恢复事务将在 WorkspaceBackend 接口上联调。C 的正式启动器和第二台 Windows 实际复现仍待完成。[A 独立交付与接入说明](proj62-A-Windows工作区实施手册.md)
+
+独立验收包含扩展 C++ 契约和 18 种配置、共 24 次挂载实验。两个 Codex 会话通过 MCP 文件工具在同一挂载盘同时修复各自项目。schema 3 记录打开者进程创建时间及可执行路径，失败请求和 EOF 保留状态码。活动句柄释放后可以进入维护状态，阻止新打开并等待 B 执行管理事务。[验收数据](evidence/windows/a-independent-delivery)
 
 4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
 
@@ -18,7 +20,7 @@
 
 真实 Codex CLI 0.170.0 通过自研文件工具适配，在 W: 连续三轮修复了 Python 函数并通过两个测试。挂载日志能关联旧源码读取、修复写入和测试子进程读取新版本。原生沙箱工具的 WinFsp 写入存在 Access denied 兼容性问题，失败记录和适配范围已归档。[Agent 实验记录](M1-归因实测记录.md) · [原始数据](evidence/windows/agent-repair)
 
-日志 schema 2 增加挂载实例、事件序号、UTC 时间、单调时间和内容操作前后版本。七轮回归中的 10460 条事件及 659 条内容事件均通过自动审计校验。当前记录范围为成功回调，持久化审计由 B 的后端联调确认。[审计实验记录](M1-归因实测记录.md) · [原始数据](evidence/windows/audit-schema-v2)
+早期 schema 2 回归中的 10460 条事件及 659 条内容事件均通过自动审计校验。schema 3 在此基础上增加错误、空读及打开者进程实例字段，历史数据仍可复算，持久化审计由 B 的后端联调确认。[审计实验记录](M1-归因实测记录.md) · [schema 2 原始数据](evidence/windows/audit-schema-v2)
 
 ## 目录与分工
 
@@ -80,6 +82,8 @@ New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
 .\tests\run_m1_mount.ps1 -Drive W: -Attribution -TrackJob
 .\tests\run_m1_mount.ps1 -Drive W: -MappedRead
 .\tests\run_m1_mount.ps1 -Drive W: -CrossSession
+.\tests\run_m1_mount.ps1 -Drive W: -Maintenance
+.\tests\run_m1_mount.ps1 -Drive W: -FailureAudit
 ~~~
 
 每项正常挂载实验会在卸载后输出 `audit-check.json`，校验当前日志的事件序号、时间和内容版本链。强杀重启、关闭日志的诊断按各自实验口径收集结果。
@@ -89,6 +93,8 @@ New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
 ~~~powershell
 $agent = 'C:\path\to\standalone\codex.exe'
 pwsh -NoProfile -File .\tests\run_m1_mount.ps1 -Drive W: -AgentRepair -AgentExecutable $agent -AgentFixtureTools
+pwsh -NoProfile -File .\tests\run_m1_mount.ps1 -Drive W: -AgentPair -AgentExecutable $agent -AgentFixtureTools
+pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $agent
 ~~~
 
 复跑从同一份含错误的函数开始，先确认测试失败，随后收集 Agent 工具输出、源码差异及测试结果，再独立执行测试。应用真值、Job 成员记录、完整回调与成功或失败结果均保存到挂载外的运行目录。[实测环境、七轮尝试与数据说明](M1-归因实测记录.md)

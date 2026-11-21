@@ -8,5 +8,6 @@ __pycache__/
 !/evidence/windows/cross-session/*/callbacks.tsv
 !/evidence/windows/agent-repair/*/callbacks.tsv
 !/evidence/windows/audit-schema-v2/*/callbacks.tsv
+!/evidence/windows/a-independent-delivery/**/callbacks.tsv
 /实验*-*.json
 /m1-mount-truth.json

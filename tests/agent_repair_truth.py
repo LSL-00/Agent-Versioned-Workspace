@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 from check_cross_session_attribution import target_rows
 from cross_session_truth import process_identity
@@ -131,6 +132,7 @@ def run_tests(project):
 
 
 def launch(codex, project, output, timeout, use_fixture_tools):
+    started_ns = time.time_ns()
     command = [codex, "exec", "--skip-git-repo-check", "--ignore-user-config",
                "--ephemeral", "--sandbox", "workspace-write",
                "--config", 'windows.sandbox="unelevated"', "--json"]
@@ -160,7 +162,7 @@ def launch(codex, project, output, timeout, use_fixture_tools):
                     agent.communicate()
         events = job.notifications()
     return {"exit": agent.returncode, "root": identity, "job_notifications": events,
-            "command": command[1:]}
+            "command": command[1:], "started_ns": started_ns, "finished_ns": time.time_ns()}
 
 
 def agent_test(events):
@@ -208,8 +210,10 @@ def analyze_callbacks(callbacks, source_id_before, source_id_after, window, laun
             "test_process_in_job": test_pid in members, "root_in_job": launch_record["root"]["pid"] in members}
 
 
-def run(root, output, callbacks, codex, timeout, use_fixture_tools):
-    project = root / "agent-repair"
+def run(root, output, callbacks, codex, timeout, use_fixture_tools, project_name="agent-repair"):
+    if not project_name or Path(project_name).name != project_name or project_name in (".", ".."):
+        raise ValueError("project name must be one path component")
+    project = root / project_name
     project.mkdir()
     source = project / "totals.py"
     tests = project / "test_totals.py"
@@ -260,6 +264,7 @@ def main():
         parser.add_argument("--" + name, type=Path)
     parser.add_argument("--codex")
     parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--project-name", default="agent-repair")
     args = parser.parse_args()
     if args.fixture_tools:
         fixture_tools(args.fixture_tools)
@@ -267,7 +272,7 @@ def main():
     if not all((args.root, args.callbacks, args.output, args.codex)):
         parser.error("supply --root, --callbacks, --output, and --codex")
     result = run(Path(os.path.abspath(args.root)), args.output.parent.resolve(),
-                 args.callbacks, args.codex, args.timeout, args.use_fixture_tools)
+                 args.callbacks, args.codex, args.timeout, args.use_fixture_tools, args.project_name)
     save_json(args.output, result)
     print(result["result"], args.output, flush=True)
     return 0 if result["result"] == "PASS" else 2

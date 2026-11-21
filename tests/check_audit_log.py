@@ -1,4 +1,4 @@
-"""Validate schema 2 event ordering, timing and atomic read/write version evidence."""
+"""Validate schema 2/3 event ordering, timing, status and content version evidence."""
 import argparse
 from collections import Counter
 import csv
@@ -15,7 +15,7 @@ def check(callbacks):
     instance = rows[0]["mount_instance"]
     last_elapsed = -1
     for sequence, row in enumerate(rows, 1):
-        if row["schema_version"] != "2" or row["mount_instance"] != instance:
+        if row["schema_version"] not in ("2", "3") or row["mount_instance"] != instance:
             raise ValueError("unexpected schema or mount instance")
         if int(row["event_sequence"]) != sequence:
             raise ValueError("missing, duplicate or unordered event sequence")
@@ -23,12 +23,15 @@ def check(callbacks):
         if elapsed < 0 or elapsed < last_elapsed or int(row["utc_time_ns"]) < 1577836800000000000:
             raise ValueError("invalid elapsed or UTC time")
         last_elapsed = elapsed
-        if row["branch"] != "main" or row["status"] != "SUCCESS":
-            raise ValueError("unexpected branch or success status")
+        if row["branch"] != "main" or (
+                row["status"] != "SUCCESS" and not re.fullmatch(r"0x[0-9A-F]{8}", row["status"])):
+            raise ValueError("unexpected branch or status encoding")
+        if row["status"] != "SUCCESS" and (row["before_version"] or row["after_version"] or row["sequence"] != "0"):
+            raise ValueError("failed or empty request claims a published version")
         if row["after_version"] != row["version"]:
             raise ValueError("legacy and new version fields differ")
 
-    content_rows = [row for row in rows if row["op"] in ("read", "write", "truncate")]
+    content_rows = [row for row in rows if row["op"] in ("read", "write", "truncate", "resize")]
     versions = {}
     seen_sequences = set()
     for row in sorted(content_rows, key=lambda row: int(row["sequence"])):

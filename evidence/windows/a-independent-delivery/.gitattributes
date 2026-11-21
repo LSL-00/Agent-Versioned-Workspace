@@ -1,0 +1,2 @@
+# Keep archived source hashes, byte windows and original terminal output intact.
+* -text -whitespace

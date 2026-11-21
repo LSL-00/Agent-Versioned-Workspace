@@ -1,0 +1,3 @@
+PASS: root create, reopen, list, duplicate rejection, append and truncate
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133326-185fa13f
+PASS: 60 events, 9 versioned content operations

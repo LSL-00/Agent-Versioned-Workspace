@@ -1,0 +1,3 @@
+PASS: direct deletion, inherited-handle deletion and cancellation
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133332-ab444538
+PASS: 65 events, 4 versioned content operations

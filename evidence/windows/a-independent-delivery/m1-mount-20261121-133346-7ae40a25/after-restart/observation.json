@@ -1,0 +1,9 @@
+{
+  "phase": "after-restart",
+  "mount_pid": 30084,
+  "initial_bytes": "ABCD",
+  "bytes_after_flush": "QRST",
+  "kill_to_verified_read_write_ms": 220.6088,
+  "exit_code": 0,
+  "drive_released": true
+}

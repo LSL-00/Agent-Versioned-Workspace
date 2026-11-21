@@ -1,0 +1,26 @@
+{
+  "result": "PASS",
+  "mount_instance": "21680-1795239217489856000",
+  "events": 9510,
+  "content_events": 596,
+  "operation_counts": {
+    "open": 3175,
+    "close": 3321,
+    "create": 158,
+    "lookup_error": 1724,
+    "create_error": 1,
+    "write": 148,
+    "rename": 59,
+    "read": 446,
+    "read_empty": 294,
+    "delete_intent": 59,
+    "delete": 59,
+    "open_error": 52,
+    "flush": 11,
+    "truncate": 2,
+    "delete_error": 1
+  },
+  "first_utc_ns": 1795239217512872500,
+  "last_utc_ns": 1795239219636843400,
+  "elapsed_ns": 2146988800
+}

@@ -1,0 +1,8 @@
+{
+  "phase": "before-restart",
+  "mount_pid": 16832,
+  "initial_bytes": "ABCD",
+  "bytes_after_flush": "WXYZ",
+  "exit_code": -1,
+  "drive_released": true
+}

@@ -1,0 +1,40 @@
+PASS: ABCD -> BC -> WXYZ -> XY; short read returned Z; stable file identity
+{
+  "result": "READY_FOR_REVIEW",
+  "file_id": "1",
+  "write_sequences": [
+    1,
+    3
+  ],
+  "reads": [
+    {
+      "case": "before_overwrite",
+      "actual_bytes_hex": "4243",
+      "expected_version": "v2",
+      "covering_sequences": [
+        2
+      ],
+      "observation": "covered_range"
+    },
+    {
+      "case": "after_overwrite",
+      "actual_bytes_hex": "5859",
+      "expected_version": "v3",
+      "covering_sequences": [
+        4
+      ],
+      "observation": "covered_range"
+    },
+    {
+      "case": "short_read",
+      "actual_bytes_hex": "5a",
+      "expected_version": "v3",
+      "covering_sequences": [
+        5
+      ],
+      "observation": "covered_range"
+    }
+  ]
+}
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133325-08041ca8
+PASS: 27 events, 5 versioned content operations

@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "sessions": [
+    {
+      "session": "alpha",
+      "root_pid": 17828,
+      "file_id": 4,
+      "test_pid": 30740,
+      "started_ns": 1795239253633346400,
+      "finished_ns": 1795239284294110500,
+      "source_write_pids": [
+        33472
+      ],
+      "before_version": "v2",
+      "after_version": "v4"
+    },
+    {
+      "session": "beta",
+      "root_pid": 30952,
+      "file_id": 7,
+      "test_pid": 3360,
+      "started_ns": 1795239253644874300,
+      "finished_ns": 1795239300024345800,
+      "source_write_pids": [
+        28336
+      ],
+      "before_version": "v2",
+      "after_version": "v4"
+    }
+  ],
+  "overlap_ns": 30649236200,
+  "scope": "two real Codex sessions, distinct fixture files, one shared mount"
+}

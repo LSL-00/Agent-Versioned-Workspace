@@ -1,0 +1,27 @@
+{
+  "pid": 11860,
+  "parent_pid": 4624,
+  "inherited": {
+    "operation": "read",
+    "pid": 11860,
+    "file_id": 1,
+    "volume_id": 0,
+    "offset": 1,
+    "length": 2,
+    "bytes_hex": "4243",
+    "sha256": "768921a22b8e190c2cfafeb0688f0d58a5f76ee4c7fb369758a208c7ba5e9acb",
+    "time_ns": 1795239223810083500
+  },
+  "own_open": {
+    "operation": "read",
+    "pid": 11860,
+    "file_id": 1,
+    "volume_id": 0,
+    "offset": 3,
+    "length": 1,
+    "bytes_hex": "44",
+    "sha256": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+    "time_ns": 1795239223810083500
+  },
+  "result": "PASS"
+}

@@ -1,0 +1,3 @@
+PASS: Git commit/switch/rebase/reset/fsck
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133337-618123eb
+PASS: 9510 events, 596 versioned content operations

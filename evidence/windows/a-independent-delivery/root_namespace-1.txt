@@ -1,0 +1,3 @@
+PASS: rename, delete, held handles, path reuse, replacement and operation order
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133327-a3f71a9d
+PASS: 209 events, 11 versioned content operations

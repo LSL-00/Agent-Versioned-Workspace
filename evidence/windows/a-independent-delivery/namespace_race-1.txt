@@ -1,0 +1,3 @@
+{"result": "PASS", "rounds": 24, "overlaps": 24, "outcomes": {"both_success": 21, "delete_only": 3}, "violating_rounds": 0, "qpc_ticks_per_second": 10000000, "delete_cleanup_opener_mismatches": 21}
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133329-238789c3
+PASS: 868 events, 24 versioned content operations

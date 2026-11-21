@@ -1,0 +1,109 @@
+{
+  "result": "PASS",
+  "agent_exit": 0,
+  "access": "fixture_tools",
+  "agent_test": {
+    "pid": 30740,
+    "command": "repair.run_tests (python -B test_totals.py)",
+    "output": "PROJ62_TEST_PID=30740\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "independent_test": {
+    "exit": 0,
+    "stdout": "PROJ62_TEST_PID=17284\n",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "test_unchanged": true,
+  "initial_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+  "repaired_sha256": "1958083c7f486ac04fe243138c998044a4fd0444fb9a0b6983a989aa4f2d92b2",
+  "initial_file_id": 4,
+  "repaired_file_id": 4,
+  "log_window": [
+    58033,
+    561791
+  ],
+  "coverage": {
+    "agent_initial_reads": [
+      {
+        "op": "read",
+        "file_id": "4",
+        "open_id": "590",
+        "offset": "0",
+        "length": "129",
+        "version": "v2",
+        "sequence": "17",
+        "opener_pid": "33472",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "1513",
+        "utc_time_ns": "1795239269193458900",
+        "elapsed_ns": "15923962200",
+        "before_version": "v2",
+        "after_version": "v2",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "3",
+        "mount_instance": "2408-1795239253269497500",
+        "opener_created_filetime": "134397128590946053",
+        "opener_executable": "E:\\Creativity\\python.exe"
+      }
+    ],
+    "agent_source_writes": [
+      {
+        "op": "write",
+        "file_id": "4",
+        "open_id": "653",
+        "offset": "0",
+        "length": "131",
+        "version": "v4",
+        "sequence": "20",
+        "opener_pid": "33472",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "1669",
+        "utc_time_ns": "1795239271451953300",
+        "elapsed_ns": "18182456800",
+        "before_version": "v3",
+        "after_version": "v4",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "3",
+        "mount_instance": "2408-1795239253269497500",
+        "opener_created_filetime": "134397128590946053",
+        "opener_executable": "E:\\Creativity\\python.exe"
+      }
+    ],
+    "test_source_reads": [
+      {
+        "op": "read",
+        "file_id": "4",
+        "open_id": "778",
+        "offset": "0",
+        "length": "131",
+        "version": "v4",
+        "sequence": "25",
+        "opener_pid": "30740",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "1951",
+        "utc_time_ns": "1795239273255414000",
+        "elapsed_ns": "19985917300",
+        "before_version": "v4",
+        "after_version": "v4",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "3",
+        "mount_instance": "2408-1795239253269497500",
+        "opener_created_filetime": "134397128731435898",
+        "opener_executable": "E:\\Creativity\\python.exe"
+      }
+    ],
+    "test_process_in_job": true,
+    "root_in_job": true
+  }
+}

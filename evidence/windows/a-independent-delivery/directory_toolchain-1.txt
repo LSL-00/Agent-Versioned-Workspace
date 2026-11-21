@@ -1,0 +1,3 @@
+PASS: nested files, directory listing, subtree rename and Python unittest
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133333-82407e07
+PASS: 1409 events, 12 versioned content operations

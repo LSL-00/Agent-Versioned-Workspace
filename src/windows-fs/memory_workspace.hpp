@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../contracts/workspace_io.hpp"
+#include "../../contracts/workspace_backend.hpp"
 
 #include <windows.h>
 #include <algorithm>
@@ -22,32 +22,10 @@ struct FileNameLess {
     }
 };
 
-class MemoryWorkspace final : public WorkspaceIo {
+class MemoryWorkspace final : public WorkspaceBackend {
 public:
-    struct Times {
-        std::uint64_t created = 0;
-        std::uint64_t accessed = 0;
-        std::uint64_t written = 0;
-        std::uint64_t changed = 0;
-    };
-
-    struct FileInfo {
-        FileId id;
-        std::size_t size;
-        bool directory;
-        DWORD attributes;
-        Times times;
-    };
-
-    struct NamespaceResult {
-        Status status;
-        std::uint64_t revision = 0;
-        std::uint64_t sequence = 0;
-        FileId replaced = 0;
-    };
-
     OpenResult open(const std::string& branch, const std::string& path,
-                    bool writable, const Actor&) override {
+                    bool writable, const Actor& actor) override {
         if (branch != "main") return {Status::not_found};
         const auto length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
                                                 path.c_str(), -1, nullptr, 0);
@@ -56,10 +34,11 @@ public:
         MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path.c_str(), -1, name.data(), length);
         name.pop_back();
         std::replace(name.begin(), name.end(), L'/', L'\\');
-        return open_file(name, writable);
+        return open_file(name, writable, nullptr, actor);
     }
 
-    OpenResult open_file(std::wstring_view name, bool writable, FileInfo* info = nullptr) {
+    OpenResult open_file(std::wstring_view name, bool writable, FileInfo* info = nullptr,
+                         const Actor& = {}) override {
         std::lock_guard lock(mutex_);
         const auto file = files_.find(name);
         if (file == files_.end()) return {Status::not_found};
@@ -67,7 +46,8 @@ public:
         return add_handle(file->second, writable && !file->second->directory);
     }
 
-    OpenResult create(std::wstring_view name, bool writable, bool directory, DWORD attributes) {
+    OpenResult create(std::wstring_view name, bool writable, bool directory, std::uint32_t attributes,
+                      const Actor& = {}) override {
         std::lock_guard lock(mutex_);
         if (files_.contains(name)) return {Status::conflict};
         if (!parent_exists(name)) return {Status::not_found};
@@ -96,7 +76,7 @@ public:
         return metadata(*handles_.at(open).file);
     }
 
-    FileInfo set_basic_info(OpenId open, DWORD attributes, const Times& times) {
+    FileInfo set_basic_info(OpenId open, std::uint32_t attributes, const Times& times) {
         std::lock_guard lock(mutex_);
         auto& file = *handles_.at(open).file;
         if (attributes != INVALID_FILE_ATTRIBUTES) {
@@ -159,12 +139,13 @@ public:
     }
 
     WriteResult write(OpenId open, std::uint64_t offset, const Bytes& bytes,
-                      const Actor&) override {
-        return write_file(open, offset, bytes, false, false);
+                      const Actor& actor) override {
+        return write_file(open, offset, bytes, false, false, nullptr, actor);
     }
 
     WriteResult write_file(OpenId open, std::uint64_t offset, const Bytes& bytes,
-                           bool append, bool constrained, std::uint64_t* written_at = nullptr) {
+                           bool append, bool constrained, std::uint64_t* written_at = nullptr,
+                           const Actor& = {}) override {
         std::lock_guard lock(mutex_);
         const auto handle = handles_.find(open);
         if (handle == handles_.end()) return {Status::invalid_open, 0, {}, {}, {}};
@@ -181,11 +162,13 @@ public:
             return {Status::io_error, 0, {}, {}, {}};
         }
         const auto new_size = std::max<std::size_t>(file.content.size(), offset + count);
-        const auto growth = allocation_size(new_size) - allocation_size(file.content.size());
+        const auto allocation = std::max(file.allocation, allocation_size(new_size));
+        const auto growth = allocation - file.allocation;
         if (growth > capacity - allocated_) return {Status::io_error, 0, {}, {}, {}};
         auto result = change(file, count);
         file.content.resize(new_size);
         allocated_ += growth;
+        file.allocation = allocation;
         std::copy_n(bytes.begin(), count, file.content.begin() + offset);
         if (written_at) *written_at = offset;
         file.times.written = file.times.changed = current_time();
@@ -201,7 +184,8 @@ public:
         if (!handle->second.writable) return {Status::access_denied, 0, {}, {}, {}};
         auto& file = *handle->second.file;
         auto result = change(file, 0);
-        allocated_ -= allocation_size(file.content.size());
+        allocated_ -= file.allocation;
+        file.allocation = 0;
         Bytes{}.swap(file.content);
         file.times.written = file.times.changed = current_time();
         ++file.revision;
@@ -235,6 +219,34 @@ public:
         entry.key().swap(new_name);
         files_.insert(std::move(entry));
         return {Status::ok, handle->second.file->revision, ++sequence_, replaced};
+    }
+
+    WriteResult resize(OpenId open, std::uint64_t size, bool allocation_only) override {
+        std::lock_guard lock(mutex_);
+        const auto handle = handles_.find(open);
+        if (handle == handles_.end()) return {Status::invalid_open, 0, {}, {}, {}};
+        if (!handle->second.writable || handle->second.file->directory) {
+            return {Status::access_denied, 0, {}, {}, {}};
+        }
+        if (size > max_file_size) return {Status::io_error, 0, {}, {}, {}};
+        auto& file = *handle->second.file;
+        const auto allocation = allocation_size(size);
+        const auto length = allocation_only ? std::min(file.content.size(), allocation)
+                                            : static_cast<std::size_t>(size);
+        if (allocation > file.allocation && allocation - file.allocation > capacity - allocated_) {
+            return {Status::io_error, 0, {}, {}, {}};
+        }
+        const bool changed = length != file.content.size();
+        auto result = changed ? change(file, 0) : WriteResult{Status::ok, 0, {}, {}, {}};
+        file.content.resize(length);
+        allocated_ = allocated_ - file.allocation + allocation;
+        file.allocation = allocation;
+        if (changed) {
+            ++file.revision;
+            ++sequence_;
+            file.times.written = file.times.changed = current_time();
+        }
+        return result;
     }
 
     Status set_directory_delete(OpenId open, std::wstring_view name, bool enabled) {
@@ -272,24 +284,23 @@ public:
         return Status::ok;
     }
 
+    Status flush(OpenId open) override {
+        std::lock_guard lock(mutex_);
+        return !open || handles_.contains(open) ? Status::ok : Status::invalid_open;
+    }
+
     std::size_t free_space() {
         std::lock_guard lock(mutex_);
         return capacity - allocated_;
     }
 
-    static constexpr std::size_t allocation_unit = 4096;
-    static constexpr std::size_t max_file_size = 16 * 1024 * 1024;
-    static constexpr std::size_t capacity = 64 * 1024 * 1024;
-
-    static constexpr std::size_t allocation_size(std::size_t size) {
-        return (size + allocation_unit - 1) / allocation_unit * allocation_unit;
-    }
 
 private:
     struct File {
         FileId id;
         bool directory;
         Bytes content{};
+        std::size_t allocation = allocation_size(content.size());
         std::uint64_t revision = 1;
         DWORD attributes = directory ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
         Times times = initial_times();
@@ -326,7 +337,7 @@ private:
     }
 
     static FileInfo metadata(const File& file) {
-        return {file.id, file.content.size(), file.directory, file.attributes, file.times};
+        return {file.id, file.content.size(), file.directory, file.attributes, file.times, file.allocation};
     }
 
     bool parent_exists(std::wstring_view path) const {
@@ -389,7 +400,7 @@ private:
     }
 
     void release_storage_if_last(const std::shared_ptr<File>& file) {
-        if (file.use_count() == 1) allocated_ -= allocation_size(file->content.size());
+        if (file.use_count() == 1) allocated_ -= file->allocation;
     }
 
     OpenResult add_handle(const std::shared_ptr<File>& file, bool writable) {
