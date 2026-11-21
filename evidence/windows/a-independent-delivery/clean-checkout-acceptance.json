@@ -1,0 +1,325 @@
+{
+  "scope": "A independent Windows adapter delivery with memory backend",
+  "source_commit": "77f4f0cc75081eebcf4b4a1272bd68c24268116e",
+  "local_changes": [],
+  "started_utc": "2026-11-21T05:39:17.2759158Z",
+  "windows_build": "26200",
+  "python": "Python 3.8.3",
+  "agent": "codex-cli 0.170.0",
+  "cases": [
+    {
+      "name": "version_transition",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133923-7cc78146",
+      "duration_ms": 1418.1761
+    },
+    {
+      "name": "root_creation",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133924-0ddb881d",
+      "duration_ms": 1020.7517
+    },
+    {
+      "name": "root_namespace",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133925-3a7f5290",
+      "duration_ms": 1458.5863
+    },
+    {
+      "name": "namespace_race",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133927-e550032d",
+      "duration_ms": 3321.8204
+    },
+    {
+      "name": "delete_evidence",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133930-46e67b7a",
+      "duration_ms": 1204.114
+    },
+    {
+      "name": "directory_toolchain",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133931-4017a804",
+      "duration_ms": 1300.9772
+    },
+    {
+      "name": "git_external",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133932-b57b7ebb",
+      "duration_ms": 2464.9479
+    },
+    {
+      "name": "git_internal",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133935-50d5760e",
+      "duration_ms": 2911.0152
+    },
+    {
+      "name": "tool_attribution",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133938-327be3a9",
+      "duration_ms": 2861.6707
+    },
+    {
+      "name": "inherited_handle",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133941-399a3317",
+      "duration_ms": 1101.3972
+    },
+    {
+      "name": "mapped_read",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133942-7897c130",
+      "duration_ms": 1219.7196
+    },
+    {
+      "name": "client_termination",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133943-bbbc60d5",
+      "duration_ms": 1083.2425
+    },
+    {
+      "name": "mount_restart",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133944-1d2ab5ec",
+      "duration_ms": 1090.6791
+    },
+    {
+      "name": "cross_session",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133945-e1a23642",
+      "duration_ms": 2578.6542
+    },
+    {
+      "name": "cross_session",
+      "iteration": 2,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133948-1e15e28b",
+      "duration_ms": 2580.6579
+    },
+    {
+      "name": "cross_session",
+      "iteration": 3,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133950-2e670de0",
+      "duration_ms": 2672.0194
+    },
+    {
+      "name": "maintenance",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133953-2f87129f",
+      "duration_ms": 1053.4582
+    },
+    {
+      "name": "maintenance",
+      "iteration": 2,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133954-e302a806",
+      "duration_ms": 1035.4826
+    },
+    {
+      "name": "maintenance",
+      "iteration": 3,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133955-3fed016a",
+      "duration_ms": 1031.9049
+    },
+    {
+      "name": "failure_audit",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133956-80884367",
+      "duration_ms": 1015.1817
+    },
+    {
+      "name": "failure_audit",
+      "iteration": 2,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133957-5e90359a",
+      "duration_ms": 1035.2803
+    },
+    {
+      "name": "failure_audit",
+      "iteration": 3,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133958-1bcf7678",
+      "duration_ms": 1039.3536
+    },
+    {
+      "name": "benchmark",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-133959-29b4ca59",
+      "duration_ms": 10247.2544
+    },
+    {
+      "name": "real_agent_pair",
+      "iteration": 1,
+      "exit_code": 0,
+      "evidence": "I:\\2026OS\\build\\a-delivery-verify-20261121-133836\\results\\m1-mount-20261121-134010-4e0e7ce1",
+      "duration_ms": 31031.5934
+    }
+  ],
+  "pending_integration": [
+    "B persistent backend and restore transaction",
+    "C production session launcher",
+    "Second Windows machine reproduction"
+  ],
+  "known_limits": [
+    "Native Codex sandbox write denied; fixture MCP tools tested",
+    "Kernel-rejected requests can precede filesystem callbacks"
+  ],
+  "result": "PASS",
+  "mount_sha256": "DD90DA5D2D1A8540791C6E539B770F48572C3D6D1EC0B993FEDCB19E915044E3",
+  "finished_utc": "2026-11-21T05:40:40.4981938Z",
+  "source_files": [
+    {
+      "path": "src\\windows-fs\\build.ps1",
+      "sha256": "4EF77C246BE430463ACB05E923FA3C4DADC09151CFCF7619AC9793237E462268"
+    },
+    {
+      "path": "src\\windows-fs\\memory_workspace.hpp",
+      "sha256": "3C5293F8D91C73E8FA46985070FCAC7E1B3D2131882AA009862712D22CE919F4"
+    },
+    {
+      "path": "src\\windows-fs\\mount.cpp",
+      "sha256": "F6E55744EB7A3316625E0B3CD9D1CFA98D075F014FC41AAC361AC9D043CADF49"
+    },
+    {
+      "path": "contracts\\workspace_backend.hpp",
+      "sha256": "DB2703AB6C7D91B2F9C57D462A25852ACE44086D30E8E808D9505FE7F860799A"
+    },
+    {
+      "path": "contracts\\workspace_io.hpp",
+      "sha256": "9990AFDE3B3E1828D33B03F1987241AFF3196BA502FE880E932818FE1730E9AD"
+    },
+    {
+      "path": "tests\\agent_repair_truth.py",
+      "sha256": "CD792BAD8E642660C82F688A3258E6DBA85F0E99E1EE2D0FAFBF046B0EAAF361"
+    },
+    {
+      "path": "tests\\attribution_ground_truth.py",
+      "sha256": "CC840B0DE6317B6E1A7DC76CB0E2B08EF672FC290469329DECABDBF0A51EF0B7"
+    },
+    {
+      "path": "tests\\check_agent_pair.py",
+      "sha256": "D7DFD971B243D821C27197009F5965194A2E18FDFE0A8A5E609CA75BB895FA26"
+    },
+    {
+      "path": "tests\\check_audit_log.py",
+      "sha256": "DF341787A059372A591BEB8894167603F2561E99E9D7147670EEB37356372AF7"
+    },
+    {
+      "path": "tests\\check_cross_session_attribution.py",
+      "sha256": "B78E49233DF9484A18FB1FF81C9EE4B4DD4032E7CC77CF0F69CCB21FA8989ECC"
+    },
+    {
+      "path": "tests\\check_m1_callbacks.py",
+      "sha256": "E05EBA3498DB08E8FBA457C38FFDDB23C9226D70961C194BBE7356FAEBE28262"
+    },
+    {
+      "path": "tests\\check_mount_attribution.py",
+      "sha256": "E018D024EF89F070361957F40CE2FA5A9B3B4CB9CE18E5E4D84A06DD47257E76"
+    },
+    {
+      "path": "tests\\cross_session_truth.py",
+      "sha256": "47C543E65D3086E386BD8192B8FC9517A2A5BB699E0E1B464CD250AF3F8DB337"
+    },
+    {
+      "path": "tests\\delete_evidence_truth.py",
+      "sha256": "1F84034A4370F7D3754DA140F0EFC3993426C5F23B77AEB31D6BAE1448B46BD9"
+    },
+    {
+      "path": "tests\\directory_workflow_truth.py",
+      "sha256": "CDA1AAA3EEFB693E4E16DE8CFA4337DA79F611212BE959056A9A2E10C9C6594B"
+    },
+    {
+      "path": "tests\\failure_audit_truth.py",
+      "sha256": "EC075272E91040B66708B5E812D6252D0CA4D26CB66F9111518F494BCA8AE9A3"
+    },
+    {
+      "path": "tests\\git_and_termination_truth.py",
+      "sha256": "997A702F8DC46484D457A7D5EC13D87FCD52F0C92713D7557ABAE6606AD647FD"
+    },
+    {
+      "path": "tests\\inherited_handle_truth.py",
+      "sha256": "4814DF34F42E8C60FF30DE64185CD20A77F32440D1B1CD872E91DA3BA1B49DB2"
+    },
+    {
+      "path": "tests\\maintenance_truth.py",
+      "sha256": "BB459C8EF5E58121406F34133986BB32BC1052FF38E22B9F610A7D319171490A"
+    },
+    {
+      "path": "tests\\mapped_read_truth.py",
+      "sha256": "406A7BE7C5BDD12CD01AA5EB02B248BE6CDA26DC879D3DCCEE175D871038734D"
+    },
+    {
+      "path": "tests\\namespace_race_truth.py",
+      "sha256": "5C37C7979CDC427A6CD70CC20E311547C2637D68EC9C89525DE841F5F04CB859"
+    },
+    {
+      "path": "tests\\root_creation_truth.py",
+      "sha256": "4399EF843FDD1C79F44BB3EBC0DEEAD47F155BB2395D09B308AD7D15A13FA0BD"
+    },
+    {
+      "path": "tests\\root_namespace_truth.py",
+      "sha256": "6EC99B1B1BC1DB6841815508736CFECBA8600B84FAD4ABE378DB796FD42FC452"
+    },
+    {
+      "path": "tests\\run_a_acceptance.ps1",
+      "sha256": "1F3F1F041BD6EE2D6839B67299C76E01039988CD102F49B9E0239E5CDA4F8F24"
+    },
+    {
+      "path": "tests\\run_m1_mount.ps1",
+      "sha256": "23E589BA8035F9860022A896932C235699D01092363F904098AED693C61153EC"
+    },
+    {
+      "path": "tests\\run_windows_experiments.ps1",
+      "sha256": "4D06134537BA88613A914A021C7F75033DA945667B3343E80E2E92CA51D72B28"
+    },
+    {
+      "path": "tests\\two_process_io.py",
+      "sha256": "D4F99EEA20B004D740C573E91C0D38071FC495C0D98E4EFAC1E838D084D35BE6"
+    },
+    {
+      "path": "tests\\version_transition_truth.py",
+      "sha256": "5C28E0BEF3ABA797347CE710B056DB916B757D2B3329656FBF3379B62553E396"
+    },
+    {
+      "path": "tests\\windows_concurrency_truth.py",
+      "sha256": "235815CB936B479F267C1925DFD99DF2327353D1480815DF8C6FA189047446E0"
+    },
+    {
+      "path": "tests\\windows_file_smoke.ps1",
+      "sha256": "F538118E74EA629F5BDAC3B8C0EFFB93801092F5F65D3510CFBB17346149280F"
+    },
+    {
+      "path": "tests\\windows_process_job.py",
+      "sha256": "A872D7C71BEEAE1989F9C6929AEEBA6B52271BDEE1C1DCA83C032C0F97D36908"
+    },
+    {
+      "path": "tests\\workspace_benchmark.py",
+      "sha256": "9153B3D82ADE8DF6BD3F01719DBF848CEAD19154A822C1E307F3AEA51E198076"
+    },
+    {
+      "path": "tests\\workspace_io_contract.cpp",
+      "sha256": "629D3D80575F8156EAF45BE694F6C5FB622BF939C5774B89619BE486256C1D02"
+    }
+  ]
+}

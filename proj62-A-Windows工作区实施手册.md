@@ -115,6 +115,8 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
 
 脚本构建挂载程序及契约测试，顺序运行验收用例，并写出 results/a-acceptance-*/acceptance.json。报告包含每项退出码、原始运行目录、环境、源码基线、本地改动及挂载程序哈希。新生成报告还包含源码文件的 SHA-256。运行前检查盘符空闲，证据始终保存到挂载外。原始输入、每轮性能样本和计算口径见[独立交付数据](evidence/windows/a-independent-delivery)。
 
+本机从提交 77f4f0c 的干净副本重新构建并完整复跑 24 项，全部通过，运行开始时工作树无本地修改。[干净副本验收报告](evidence/windows/a-independent-delivery/clean-checkout-acceptance.json)保留了每项退出码和源码哈希。归档的 source-index.json 使用 Git 对象哈希对应各源码文件，便于跨检出核对；原始运行 SHA-256 反映当时文件的实际换行字节。
+
 ### B 如何接入
 
 WorkspaceBackend 是按挂载实例绑定的文件后端，继承原来的 WorkspaceIo。公共类型包括文件 ID、打开 ID、文件属性与时间、内容读写结果和命名空间结果。路径为无前导反斜杠的 UTF-16 相对路径，根目录使用空字符串。已有 UTF-8 open 入口保持兼容。当前内存实现每个挂载绑定 main，最大文件 16 MiB，总分配空间 64 MiB。
