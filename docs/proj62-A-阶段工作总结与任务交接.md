@@ -2,7 +2,7 @@
 
 更新日期为 2026 年 11 月 21 日。本文面向项目成员、指导教师和后续复现人员，记录成员 A 已交付的 Windows 工作区适配层、实验结果及现阶段任务。源码交付基线为 77f4f0c，干净检出验收记录提交为 54ca2ad。
 
-**A 的独立交付已通过本机验收。** 扩展 C++ 后端契约和 18 种配置、共 24 次挂载实验全部通过，从干净检出副本再次完整运行也通过。当前使用内存测试后端，B 尚未实现持久化核心。后续工作围绕 B 的版本与恢复事务、C 的正式会话启动器，以及第二台 Windows 复现展开。[首次完整验收](evidence/windows/a-independent-delivery/acceptance.json) · [干净检出验收](evidence/windows/a-independent-delivery/clean-checkout-acceptance.json)
+**A 的独立交付已通过本机验收。** 扩展 C++ 后端契约和 18 种配置、共 24 次挂载实验全部通过，从干净检出副本再次完整运行也通过。当前使用内存测试后端，B 尚未实现持久化核心。后续工作围绕 B 的版本与恢复事务、C 的正式会话启动器，以及第二台 Windows 复现展开。[首次完整验收](../evidence/windows/a-independent-delivery/acceptance.json) · [干净检出验收](../evidence/windows/a-independent-delivery/clean-checkout-acceptance.json)
 
 ## 1 项目目标与 A 的职责
 
@@ -36,7 +36,7 @@ flowchart TD
 
 挂载程序通常将工作区暴露为 W:，启动前检查该盘符是否空闲。测试日志保存在仓库的 results 目录，避免记录日志本身引起卷内递归访问。挂载内部以稳定文件 ID 区分对象，以打开 ID 区分同一文件的多次打开，旧句柄和当前路径可分别核对。
 
-当前内存后端每个实例绑定 main，最大文件为 16 MiB，总逻辑分配容量为 64 MiB。文件内容、版本和状态保存在挂载进程中，重新启动会重新初始化。文件版本是对象内的递增标识，同一个 v2 必须结合文件 ID、挂载实例理解。[挂载实现](src/windows-fs/mount.cpp) · [内存后端](src/windows-fs/memory_workspace.hpp)
+当前内存后端每个实例绑定 main，最大文件为 16 MiB，总逻辑分配容量为 64 MiB。文件内容、版本和状态保存在挂载进程中，重新启动会重新初始化。文件版本是对象内的递增标识，同一个 v2 必须结合文件 ID、挂载实例理解。[挂载实现](../src/windows-fs/mount.cpp) · [内存后端](../src/windows-fs/memory_workspace.hpp)
 
 ## 3 已完成的实现与交付文件
 
@@ -64,7 +64,7 @@ flowchart TD
 
 已验证的操作包括普通文件创建、覆盖、追加、读取、空读、EOF、非零长度截断、扩展补零、分配空间核算，以及目录创建、列举、移动和删除。还验证了大小写不敏感查找、中文和带空格路径、二进制文件、目录子树移动、文件替换及旧句柄访问。
 
-后端在同一把数据锁内取得读取字节和版本，并在写入、追加或文件大小变化时返回实际结果、前后版本与后端顺序。追加的实际偏移由后端原子确定。失败写入使用错误状态，实验验证原内容与原版本均保持正确。分配空间调整可以保持内容版本，文件末尾变化发布新版本。[接口契约](tests/workspace_io_contract.cpp) · [失败与大小变化实验](tests/failure_audit_truth.py)
+后端在同一把数据锁内取得读取字节和版本，并在写入、追加或文件大小变化时返回实际结果、前后版本与后端顺序。追加的实际偏移由后端原子确定。失败写入使用错误状态，实验验证原内容与原版本均保持正确。分配空间调整可以保持内容版本，文件末尾变化发布新版本。[接口契约](../tests/workspace_io_contract.cpp) · [失败与大小变化实验](../tests/failure_audit_truth.py)
 
 ### 4.2 日志字段
 
@@ -95,7 +95,7 @@ stateDiagram-v2
 
 prepare 与打开、关闭使用同一门控锁。进入维护状态前要求文件和目录打开上下文全部释放，并调用后端卷级 flush。该策略保守地要求所有句柄释放。维护期间新打开被拒绝，resume 后同一个仍存活的客户端可以重新打开文件。
 
-B 可在 prepared 到 resume 之间原子执行管理事务。内存测试后端的 flush 表示请求处理完成，B 需要定义真实后端的持久化边界。当前门控作用于单个挂载实例，分支派生和实际状态恢复需要 B 后续提供对应能力。[门控实验](tests/maintenance_truth.py) · [后端接口](contracts/workspace_backend.hpp)
+B 可在 prepared 到 resume 之间原子执行管理事务。内存测试后端的 flush 表示请求处理完成，B 需要定义真实后端的持久化边界。当前门控作用于单个挂载实例，分支派生和实际状态恢复需要 B 后续提供对应能力。[门控实验](../tests/maintenance_truth.py) · [后端接口](../contracts/workspace_backend.hpp)
 
 ## 5 真实 Agent 接入结果
 
@@ -105,11 +105,11 @@ B 可在 prepared 到 resume 之间原子执行管理事务。内存测试后端
 
 实际访问使用三个自研 MCP 工具。read_sources 读取两个测试文件，replace_totals 接收 Agent 生成的单个算术函数并写入，run_tests 在固定项目目录执行测试。原生非提权沙箱写入 WinFsp 时曾返回 Access denied，成功范围为该工具适配。模型使用 CLI 默认配置，本轮未固定模型标识。
 
-两个真实会话的用例验证共享挂载中的独立项目操作。同一文件上的交错读取和覆写由受控三主体用例另行验证。两组证据分别支持各自场景。[双 Agent 原始结果](evidence/windows/a-independent-delivery/m1-mount-20261121-133413-e2e05309/application-truth.json) · [此前单会话与失败记录](evidence/windows/agent-repair)
+两个真实会话的用例验证共享挂载中的独立项目操作。同一文件上的交错读取和覆写由受控三主体用例另行验证。两组证据分别支持各自场景。[双 Agent 原始结果](../evidence/windows/a-independent-delivery/m1-mount-20261121-133413-e2e05309/application-truth.json) · [此前单会话与失败记录](../evidence/windows/agent-repair)
 
 ## 6 最终验收结果
 
-最终独立验收包含 18 种配置，三主体交叉读写、维护门控和失败审计各运行三轮，其余配置各运行一轮，共 24 次挂载实验。扩展 C++ 契约在这些挂载实验之前执行。全部退出码为零，验收结束时 W: 已释放。[用例索引](evidence/windows/a-independent-delivery/index.json)
+最终独立验收包含 18 种配置，三主体交叉读写、维护门控和失败审计各运行三轮，其余配置各运行一轮，共 24 次挂载实验。扩展 C++ 契约在这些挂载实验之前执行。全部退出码为零，验收结束时 W: 已释放。[用例索引](../evidence/windows/a-independent-delivery/index.json)
 
 | 配置 | 次数 | 核对内容 |
 | --- | ---: | --- |
@@ -134,7 +134,7 @@ B 可在 prepared 到 resume 之间原子执行管理事务。内存测试后端
 
 三主体受控实验中，已登记操作的主体和工具正确率为 18/18，漏报为 0/18，未登记负例被错归的比例为 0/3。分母限于这些受控样本。内存映射、继承句柄等覆盖受限样例保留了各自的观察口径。
 
-干净检出验证使用源码提交 77f4f0c，启动时工作树无本地改动，再次完整构建并运行上述 24 次实验，结果全部通过。该验证发生在同一台电脑，第二台 Windows 的实际运行仍是后续任务。[干净检出报告](evidence/windows/a-independent-delivery/clean-checkout-acceptance.json)
+干净检出验证使用源码提交 77f4f0c，启动时工作树无本地改动，再次完整构建并运行上述 24 次实验，结果全部通过。该验证发生在同一台电脑，第二台 Windows 的实际运行仍是后续任务。[干净检出报告](../evidence/windows/a-independent-delivery/clean-checkout-acceptance.json)
 
 ## 7 环境与性能
 
@@ -158,7 +158,7 @@ B 可在 prepared 到 resume 之间原子执行管理事务。内存测试后端
 | 总耗时中位数 | 336.18 ms | 885.82 ms |
 | 相对总耗时 | 1.00 | 约 2.63 倍 |
 
-总耗时为创建写入与读取校验时间之和，包含文件打开关闭，实验按脚本定义排除挂载启停和临时目录回收。本组没有逐文件强制持久化，比较范围为该文件往返负载。性能 JSON 保存每轮原始纳秒值及执行顺序。较早的目录查询优化也有同一构建三轮对照，4000 文件负载中耗时从约 21.25 秒降到 3.98 秒；它属于当时的版本与日志配置。[最终性能原始样本](evidence/windows/a-independent-delivery/m1-mount-20261121-133402-68b7bfd3/application-truth.json) · [早期优化记录](M1-自研挂载原型记录.md)
+总耗时为创建写入与读取校验时间之和，包含文件打开关闭，实验按脚本定义排除挂载启停和临时目录回收。本组没有逐文件强制持久化，比较范围为该文件往返负载。性能 JSON 保存每轮原始纳秒值及执行顺序。较早的目录查询优化也有同一构建三轮对照，4000 文件负载中耗时从约 21.25 秒降到 3.98 秒；它属于当时的版本与日志配置。[最终性能原始样本](../evidence/windows/a-independent-delivery/m1-mount-20261121-133402-68b7bfd3/application-truth.json) · [早期优化记录](M1-自研挂载原型记录.md)
 
 ## 8 构建与复跑
 
@@ -181,7 +181,7 @@ pwsh -NoProfile -File .\tests\run_m1_mount.ps1 -Drive W: -AgentPair -AgentFixtur
 pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $agent
 ~~~
 
-完整验收生成 results/a-acceptance-*/acceptance.json。每项记录退出码、耗时和证据目录。常规挂载实验卸载后生成 audit-check.json。查看归档数据时，使用 index.json 找到配置对应目录，再核对应用真值、回调、进程通知及比对结果。源码 Git 对象索引便于跨检出比对，运行时 SHA-256 反映当时文件的实际换行字节。[源码索引](evidence/windows/a-independent-delivery/source-index.json)
+完整验收生成 results/a-acceptance-*/acceptance.json。每项记录退出码、耗时和证据目录。常规挂载实验卸载后生成 audit-check.json。查看归档数据时，使用 index.json 找到配置对应目录，再核对应用真值、回调、进程通知及比对结果。源码 Git 对象索引便于跨检出比对，运行时 SHA-256 反映当时文件的实际换行字节。[源码索引](../evidence/windows/a-independent-delivery/source-index.json)
 
 ## 9 现阶段任务与交接条件
 
@@ -206,7 +206,7 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
 | 4 | 恢复事务联调 | 在 prepare 成功后调用 B 的原子检查点或恢复，完成后 resume | 活动句柄稳定返回 busy，释放后可恢复，仍存活客户端重新打开读到目标内容 |
 | 5 | 故障与派生 | 参与强杀事务服务、重新挂载和分支实例验证 | 已承诺数据可恢复，后续读写正常，派生空间互不覆盖 |
 
-B 实现路径使用无前导反斜杠的 UTF-16 相对路径，根目录为空字符串。原有 UTF-8 open 入口保持兼容。flush(0) 表示卷级刷新，flush(open_id) 表示文件级刷新。创建、打开和写入接收 Actor，后端可通过打开 ID 保存身份关联。完整参数以头文件为准。[A/B 后端接口](contracts/workspace_backend.hpp)
+B 实现路径使用无前导反斜杠的 UTF-16 相对路径，根目录为空字符串。原有 UTF-8 open 入口保持兼容。flush(0) 表示卷级刷新，flush(open_id) 表示文件级刷新。创建、打开和写入接收 Actor，后端可通过打开 ID 保存身份关联。完整参数以头文件为准。[A/B 后端接口](../contracts/workspace_backend.hpp)
 
 ### 9.3 C 与第二台机器的任务
 
@@ -227,6 +227,6 @@ B 实现路径使用无前导反斜杠的 UTF-16 相对路径，根目录为空�
 
 本轮主数据目录为 evidence/windows/a-independent-delivery，包含完整验收报告、用例索引、环境、源码对象索引、各项应用真值、已选原始日志、Agent 输出和源码差异。性能数据以每轮原始样本保存，完整性能回调可按同一入口重新生成。完整本机运行目录保存在 results 下。
 
-WinFsp 驱动与 SDK、Git、Python、MSYS2 编译工具和独立 Codex 为第三方依赖。独立 Codex 包标注 Apache-2.0，WinFsp 按官方分发许可证使用。A 的增量包含挂载适配、内存测试后端、抽象接口、日志与证据比对、维护门控及实验脚本。依赖版本和部分二进制校验保存在环境数据中。[环境记录](evidence/windows/a-independent-delivery/environment.json) · [Agent 包与校验记录](evidence/windows/agent-repair/environment.json)
+WinFsp 驱动与 SDK、Git、Python、MSYS2 编译工具和独立 Codex 为第三方依赖。独立 Codex 包标注 Apache-2.0，WinFsp 按官方分发许可证使用。A 的增量包含挂载适配、内存测试后端、抽象接口、日志与证据比对、维护门控及实验脚本。依赖版本和部分二进制校验保存在环境数据中。[环境记录](../evidence/windows/a-independent-delivery/environment.json) · [Agent 包与校验记录](../evidence/windows/agent-repair/environment.json)
 
 工作区日志包含测试文件路径、进程身份、操作范围和版本，Agent 实验记录还包含合成测试源码与工具返回。采集和归档范围为本项目的受控实验。后续接入真实仓库时，应结合使用者授权确定采集范围、排除目录和清理策略。

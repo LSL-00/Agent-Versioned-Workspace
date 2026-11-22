@@ -113,9 +113,9 @@ $agent = 'C:\path\to\standalone\codex.exe'
 pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $agent
 ~~~
 
-脚本构建挂载程序及契约测试，顺序运行验收用例，并写出 results/a-acceptance-*/acceptance.json。报告包含每项退出码、原始运行目录、环境、源码基线、本地改动及挂载程序哈希。新生成报告还包含源码文件的 SHA-256。运行前检查盘符空闲，证据始终保存到挂载外。原始输入、每轮性能样本和计算口径见[独立交付数据](evidence/windows/a-independent-delivery)。
+脚本构建挂载程序及契约测试，顺序运行验收用例，并写出 results/a-acceptance-*/acceptance.json。报告包含每项退出码、原始运行目录、环境、源码基线、本地改动及挂载程序哈希。新生成报告还包含源码文件的 SHA-256。运行前检查盘符空闲，证据始终保存到挂载外。原始输入、每轮性能样本和计算口径见[独立交付数据](../evidence/windows/a-independent-delivery)。
 
-本机从提交 77f4f0c 的干净副本重新构建并完整复跑 24 项，全部通过，运行开始时工作树无本地修改。[干净副本验收报告](evidence/windows/a-independent-delivery/clean-checkout-acceptance.json)保留了每项退出码和源码哈希。归档的 source-index.json 使用 Git 对象哈希对应各源码文件，便于跨检出核对；原始运行 SHA-256 反映当时文件的实际换行字节。
+本机从提交 77f4f0c 的干净副本重新构建并完整复跑 24 项，全部通过，运行开始时工作树无本地修改。[干净副本验收报告](../evidence/windows/a-independent-delivery/clean-checkout-acceptance.json)保留了每项退出码和源码哈希。归档的 source-index.json 使用 Git 对象哈希对应各源码文件，便于跨检出核对；原始运行 SHA-256 反映当时文件的实际换行字节。
 
 ### B 如何接入
 
