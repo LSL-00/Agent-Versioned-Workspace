@@ -10,9 +10,11 @@
 
 设计方案、三人分工、成员 A 的工作总结和实验记录统一放在 [docs 文档目录](docs/)。
 
-[成员 A 阶段工作总结与任务交接](docs/proj62-A-阶段工作总结与任务交接.md)汇总了职责、代码位置、实验数据、复跑步骤、已知限制，以及现阶段 A/B/C 的接入任务和通过条件。
+[成员 A 阶段工作总结与任务交接](docs/proj62-A-阶段工作总结与任务交接.md)与[成员 B 阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)分别汇总了 A/B 的职责、代码位置、实验数据、复跑步骤、已知限制与联调交接任务。
 
-**截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 后端在挂载进程内保存最新内容，进程重新启动后会回到初始状态。B 尚未实现，持久化历史和恢复事务将在 WorkspaceBackend 接口上联调。C 的正式启动器和第二台 Windows 实际复现仍待完成。[A 独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
+**截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 挂载层默认使用进程内存后端以保持 A 既有 24 项实验可复跑。[A 独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
+
+**截至 2026-11-22，B 的持久化版本核心（C++20 + 内置官方 SQLite 3.54.1 Amalgamation）已在分支 `b/version-core` 完成实现与独立验收**，包含规范路径单分支排他所有权、内容去重与自动历史、时间旅行恢复、分支派生、ReadSet 按版本区间追踪与派生知识失效、单快照完整性校验、Windows 本机可取消重叠 I/O Named Pipe 控制面，以及 `mount.cpp` 的可选 `--db` / `--branch` / `--pipe` 接入。已在原生 Windows 11 Build 26100 NTFS（MSVC 14.41.34120 x64 `/W4 /WX`，含中文构建目录）通过 8 组 C++ 单元与契约测试、6 窗口外部 `TerminateProcess` 强杀/符号链接分支锁/Named Pipe 边界验证及 NTFS 性能基准。[B 实测验收数据](evidence/windows/b-core-msvc-delivery) · [B 设计方案与联调计划](docs/proj62-B-设计方案与Windows联调计划.md)（MinGW-w64 核心构建与真实 WinFsp 2.1 挂载联调 `proj62_mount.exe --db` 当前为 **`NOT_RUN`**，需在已安装 WinFsp 驱动的 Windows 机器完成；C 的正式启动器与第二台 Windows 复现仍在推进。）
 
 独立验收包含扩展 C++ 契约和 18 种配置、共 24 次挂载实验。两个 Codex 会话通过 MCP 文件工具在同一挂载盘同时修复各自项目。schema 3 记录打开者进程创建时间及可执行路径，失败请求和 EOF 保留状态码。活动句柄释放后可以进入维护状态，阻止新打开并等待 B 执行管理事务。[验收数据](evidence/windows/a-independent-delivery)
 
@@ -31,7 +33,7 @@
 | 成员 | 负责范围 | 联调时交付 |
 | --- | --- | --- |
 | A | [`src/windows-fs/`](src/windows-fs/)，Windows 挂载、文件语义和操作归因 | 标准化文件请求、可观测的进程证据、错误码和已知覆盖边界 |
-| B | `src/core/`（规划），C++ 版本核心和 SQLite 事务，负责历史、检查点、恢复、派生和 ReadSet | 给 A 返回字节与对应版本、写入前后版本和事件顺序；给 C 提供管理与查询接口、恢复状态和故障测试入口 |
+| B | [`src/core/`](src/core/)，C++20 版本核心和内置 SQLite 3.54.1 事务，负责历史、检查点、恢复、派生、ReadSet、知识失效与 Named Pipe 控制面 | 给 A 返回字节与对应版本、写入前后版本和事件顺序；给 C 提供管理与查询接口、恢复状态、本机管道和故障测试入口 |
 | C | Agent 接入、CLI、端到端测试和基准。现有实验入口在 [`tests/`](tests/) | 可复现的 Agent 任务、独立记录的预期结果，以及原生 NTFS 对照 |
 
 公共接口放在 [`contracts/`](contracts/)。三条交接线分别推进：
@@ -58,6 +60,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Workspace I/O contract build failed.' }
 ```
 
 预期同一文件的两次打开得到不同句柄。覆写前读到 `BC@v1`，覆写后读到 `XY@v2`。测试还会核对事件顺序、写入权限和句柄关闭。这个用例可以独立于 WinFsp 运行，供 A/B 联调时复用。
+
+### 构建与验收 B 版本核心
+
+成员 B 核心内置官方 SQLite 3.54.1 Amalgamation（[`third_party/sqlite/`](third_party/sqlite/THIRD_PARTY_NOTICE.md)），可在原生 Windows 上使用 **MSVC 2022** 或 **MinGW-w64** 一键构建并运行 8 组单元测试、6 窗口强杀/符号链接分支锁/Named Pipe 真值测试及 NTFS 性能基准（无需预先安装 WinFsp）：
+
+```powershell
+.\tests\run_b_acceptance.ps1 -Toolchain MSVC
+# 或在 MSYS2 MinGW-w64 环境中（当前 NOT_RUN）：
+.\tests\run_b_acceptance.ps1 -Toolchain MinGW
+```
+
+构建含持久化选项的 WinFsp 挂载程序（`.\src\windows-fs\build.ps1`，产物位于 `build\windows-fs\proj62_mount.exe`）后，可通过位置参数 `W: .\results\mount.tsv` 搭配 `--db <path> --branch <name> --pipe <name>` 启用 SQLite 持久化后端与本机命名管道控制面；省略 `--db` 时默认保持 A 的内存后端行为。详情见[成员 B 阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)。
 
 ### 运行 Windows 原生基线
 

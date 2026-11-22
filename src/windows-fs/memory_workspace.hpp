@@ -2,6 +2,9 @@
 
 #include "../../contracts/workspace_backend.hpp"
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <algorithm>
 #include <map>

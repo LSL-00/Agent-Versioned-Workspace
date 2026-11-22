@@ -1,0 +1,24 @@
+{
+  "host": "SISI",
+  "windows_build": "26100",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "ram_gib": 15.79,
+  "python": "Python 3.12.4",
+  "git": "git version 2.39.1.windows.1",
+  "compiler": "MSVC 14.41.34120 x64 (/std:c++20 /O2 /MD /EHsc /utf-8 /W4 /WX /DNOMINMAX)",
+  "sqlite": "3.54.1 amalgamation (WAL + synchronous=FULL + foreign_keys=ON)",
+  "unicode_msvc_build_dir_test": {
+    "result": "PASS",
+    "output_dir": "D:\\proj62-b\\中文构建 目录\\core-msvc",
+    "unit_tests_ok": true
+  },
+  "unicode_wmain_host_db_test": {
+    "result": "PASS",
+    "db_path": "D:\\proj62-b\\中文 path 测试\\版本库 db.sqlite",
+    "db_file_bytes": 184320,
+    "case_insensitive_non_ascii_hex": "e4bda0e5a5bd2057696e646f777320776d61696e",
+    "case_insensitive_non_ascii_text": "你好 Windows wmain",
+    "verify_ok": true
+  },
+  "proj62_core_sha256": "DF18BF2A3A5C640866D2063AE5F2AA5B5D6559AFF6530A018CC055D12293FE6C"
+}

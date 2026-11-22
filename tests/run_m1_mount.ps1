@@ -29,7 +29,9 @@ param(
     [switch] $BenchmarkFlush,
     [switch] $BenchmarkSplit,
     [switch] $BenchmarkNoLog,
-    [switch] $BenchmarkLegacyLookup
+    [switch] $BenchmarkLegacyLookup,
+    [string] $PersistentDb,
+    [string] $Branch = 'main'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -91,6 +93,13 @@ foreach ($phase in $phases) {
     }
     if ($BenchmarkSplit) { $config.ArgumentList.Add((Join-Path $phaseDir 'profile.json')) }
     if ($BenchmarkLegacyLookup) { $config.ArgumentList.Add('--legacy-directory') }
+    if ($PersistentDb) {
+        $config.ArgumentList.Add('--db')
+        $config.ArgumentList.Add($PersistentDb)
+        $config.ArgumentList.Add('--branch')
+        $config.ArgumentList.Add($Branch)
+        $config.ArgumentList.Add('--seed-sample')
+    }
     $config.Environment['Path'] = $WinFspBin + ';' + $env:Path
     $process = [Diagnostics.Process]::Start($config)
     $stdout = $process.StandardOutput.ReadToEndAsync()
@@ -126,9 +135,10 @@ foreach ($phase in $phases) {
                 initial_bytes = $before
                 bytes_after_flush = $after
             }
-            if ($before -ne 'ABCD' -or $after -ne $payload) {
+            $expectedBefore = if ($PersistentDb -and $phase -eq 'after-restart') { 'WXYZ' } else { 'ABCD' }
+            if ($before -ne $expectedBefore -or $after -ne $payload) {
                 $observation | ConvertTo-Json | Set-Content (Join-Path $phaseDir 'observation.json') -Encoding utf8
-                throw "Unexpected mounted sample content in $phase. See $phaseDir"
+                throw "Unexpected mounted sample content in $phase (got '$before' expected '$expectedBefore'). See $phaseDir"
             }
             if ($phase -eq 'before-restart') {
                 $restartTimer = [Diagnostics.Stopwatch]::StartNew()
@@ -327,7 +337,9 @@ if ($CrossSession) {
     $coverageExit = $LASTEXITCODE
 }
 if (-not $MountRestart -and -not $BenchmarkNoLog) {
-    & python -B (Join-Path $PSScriptRoot 'check_audit_log.py') --callbacks $callbacks --output (Join-Path $run 'audit-check.json')
+    $auditArgs = @('--callbacks', $callbacks, '--branch', $Branch, '--output', (Join-Path $run 'audit-check.json'))
+    if ($PersistentDb) { $auditArgs += @('--db', $PersistentDb) }
+    & python -B (Join-Path $PSScriptRoot 'check_audit_log.py') @auditArgs
     if ($LASTEXITCODE -ne 0) { throw "Audit log check failed. See $run" }
 }
 exit $coverageExit
