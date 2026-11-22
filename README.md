@@ -14,7 +14,7 @@
 
 **截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 挂载层默认使用进程内存后端以保持 A 既有 24 项实验可复跑。[A 独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
 
-**截至 2026-11-22，B 的持久化版本核心（C++20 + 内置官方 SQLite 3.54.1 Amalgamation）已在分支 `b/version-core` 完成实现与独立验收**，包含规范路径单分支排他所有权、内容去重与自动历史、时间旅行恢复、分支派生、ReadSet 按版本区间追踪与派生知识失效、单快照完整性校验、Windows 本机可取消重叠 I/O Named Pipe 控制面，以及 `mount.cpp` 的可选 `--db` / `--branch` / `--pipe` 接入。已在原生 Windows 11 Build 26100 NTFS（MSVC 14.41.34120 x64 `/W4 /WX`，含中文构建目录）通过 8 组 C++ 单元与契约测试、6 窗口外部 `TerminateProcess` 强杀/符号链接分支锁/Named Pipe 边界验证及 NTFS 性能基准。[B 实测验收数据](evidence/windows/b-core-msvc-delivery) · [B 设计方案与联调计划](docs/proj62-B-设计方案与Windows联调计划.md)（MinGW-w64 核心构建与真实 WinFsp 2.1 挂载联调 `proj62_mount.exe --db` 当前为 **`NOT_RUN`**，需在已安装 WinFsp 驱动的 Windows 机器完成；C 的正式启动器与第二台 Windows 复现仍在推进。）
+**截至 2026-11-22，B 的持久化版本核心（C++20 + 内置官方 SQLite 3.54.1 Amalgamation）及 A+B 真实 WinFsp 2.1 持久化挂载联调已在分支 `b/version-core` 完成实现与原生 Windows 11 实测验收**，包含 Win32 内核规范路径单分支排他所有权、内容去重与自动历史、时间旅行恢复、分支派生、ReadSet 按版本区间追踪与派生知识失效、单快照完整性校验、Windows 本机可取消重叠 I/O Named Pipe 控制面，以及 `mount.cpp` 的可选 `--db` / `--branch` / `--pipe` 接入。已在原生 Windows 11 Build 26100 NTFS 同时通过 **MSVC 14.41 x64** 与 **MinGW-w64 GCC 16.2.0** 双工具链验收（零告警、8 组 C++ 单元与契约测试、6 窗口强杀/符号链接分支锁/Named Pipe 边界验证、跨工具链共享库一致性），并在 **WinFsp 2.1.25156** 真实挂载下通过成员 A 内存后端零回归（12/12 PASS）、`run_m1_mount.ps1 -PersistentDb` 持久化全套及 `--db` 双向审计对账（12/12 PASS + 3 组成对归因对照）、5 组（覆盖 7 项场景）A+B 端到端真挂载集成测试（含 `W:`/`X:` 双分支同时挂载、真实挂载强杀重启、真实 Win32 `FILE_FLAG_DELETE_ON_CLOSE` 打开期强杀故障门控、在线 Named Pipe 维护恢复与 ReadSet/知识失效），以及同机 1,000 文件 NTFS vs WinFsp 内存 vs WinFsp SQLite WAL FULL 挂载基准。[MSVC 验收证据](evidence/windows/b-core-msvc-delivery) · [MinGW 与 WinFsp A+B 联调证据](evidence/windows/b-mingw-and-ab-mount) · [B 设计方案与联调计划](docs/proj62-B-设计方案与Windows联调计划.md)（独立 Codex CLI 0.170.0 在持久化后端上的 `-AgentRepair`/`-AgentPair` 对照及 C 的正式启动器总评测仍在推进。）
 
 独立验收包含扩展 C++ 契约和 18 种配置、共 24 次挂载实验。两个 Codex 会话通过 MCP 文件工具在同一挂载盘同时修复各自项目。schema 3 记录打开者进程创建时间及可执行路径，失败请求和 EOF 保留状态码。活动句柄释放后可以进入维护状态，阻止新打开并等待 B 执行管理事务。[验收数据](evidence/windows/a-independent-delivery)
 
@@ -67,8 +67,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Workspace I/O contract build failed.' }
 
 ```powershell
 .\tests\run_b_acceptance.ps1 -Toolchain MSVC
-# 或在 MSYS2 MinGW-w64 环境中（当前 NOT_RUN）：
+# 或在 MinGW-w64 (GCC 16.2.0) 环境中：
 .\tests\run_b_acceptance.ps1 -Toolchain MinGW
+# A+B 真实 WinFsp 2.1 持久化挂载 7 项端到端集成测试（需先运行 .\src\windows-fs\build.ps1）：
+python -B .\tests\ab_persistent_mount_truth.py --mount-exe .\build\windows-fs\proj62_mount.exe --core-cli .\build\core-mingw\proj62_core.exe --drive W: --second-drive X: --output .\results\ab_integration.json
 ```
 
 构建含持久化选项的 WinFsp 挂载程序（`.\src\windows-fs\build.ps1`，产物位于 `build\windows-fs\proj62_mount.exe`）后，可通过位置参数 `W: .\results\mount.tsv` 搭配 `--db <path> --branch <name> --pipe <name>` 启用 SQLite 持久化后端与本机命名管道控制面；省略 `--db` 时默认保持 A 的内存后端行为。详情见[成员 B 阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)。

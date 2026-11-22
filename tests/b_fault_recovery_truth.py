@@ -323,8 +323,9 @@ def test_window_5_cross_process_lock_and_atomic_truncate(cli: Path, workdir: Pat
         )
         if rc_conflict == 0:
             raise AssertionError("Second concurrent writer on main was NOT rejected!")
-        # Symlink alias to the same DB must ALSO be rejected across processes!
+        # Symlink alias to the same DB must ALSO be rejected by the SAME OS branch lock across processes!
         symlink_checked = False
+        symlink_rejection_error = ""
         sym_db = workdir / "w5_lock_alias.db"
         try:
             os.symlink(str(db), str(sym_db))
@@ -332,12 +333,20 @@ def test_window_5_cross_process_lock_and_atomic_truncate(cli: Path, workdir: Pat
         except OSError:
             symlink_checked = False
         if symlink_checked:
-            rc_sym, _ = run_cli(
+            rc_sym, sym_out = run_cli(
                 cli, ["write", "--db", str(sym_db), "--branch", "main", "--path", "sample.bin", "--text", "Y"],
                 expect_ok=False
             )
             if rc_sym == 0:
                 raise AssertionError("Symlink alias writer on locked branch main was NOT rejected!")
+            symlink_rejection_error = sym_out.get("error", "")
+            expected_lock_token = "win32=32" if os.name == "nt" else "errno=35"
+            if "locked" not in symlink_rejection_error.lower() or expected_lock_token not in symlink_rejection_error:
+                raise AssertionError(
+                    "Symlink alias failed for unexpected reason (not OS branch lock {}): {}".format(
+                        expected_lock_token, sym_out
+                    )
+                )
         _, ro_status = run_cli(cli, ["status", "--db", str(db), "--branch", "main"])
         if ro_status["startup_recovery"].get("owner_state") != "active_owner":
             raise AssertionError("Read-only status did not report active_owner: {}".format(ro_status))
@@ -349,11 +358,25 @@ def test_window_5_cross_process_lock_and_atomic_truncate(cli: Path, workdir: Pat
         release.write_text("go", encoding="utf-8")
         holder.wait(timeout=10)
 
+    # After lock release, prove the symlink alias genuinely operates on the SAME canonical DB!
+    symlink_post_release_same_db_ok = False
+    if symlink_checked:
+        _, sym_write = run_cli(
+            cli, ["write", "--db", str(sym_db), "--branch", "main", "--path", "sample.bin",
+                  "--text", "VIA_SYMLINK_OK", "--truncate", "--flush"]
+        )
+        _, orig_read = run_cli(cli, ["read", "--db", str(db), "--branch", "main", "--path", "sample.bin"])
+        if sym_write.get("status") != "ok" or bytes.fromhex(orig_read["hex"]) != b"VIA_SYMLINK_OK":
+            raise AssertionError("Symlink alias did not resolve to the same canonical DB after unlock")
+        symlink_post_release_same_db_ok = True
+
     return {
         "window": "cross_process_lock_and_atomic_truncate",
         "result": "PASS",
         "same_branch_second_writer_rejected": True,
         "symlink_alias_checked": symlink_checked,
+        "symlink_rejection_error": symlink_rejection_error,
+        "symlink_post_release_same_db_ok": symlink_post_release_same_db_ok,
         "ro_owner_state_under_lock": ro_status["startup_recovery"].get("owner_state"),
         "rejection_error": conflict_out.get("error", ""),
         "other_branch_concurrent_write_ok": True,

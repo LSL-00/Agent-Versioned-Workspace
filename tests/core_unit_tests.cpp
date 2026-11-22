@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 using namespace proj62;
@@ -972,6 +973,73 @@ void test_round2_hardening_edges() {
             require(cmp_eq && key_eq, "WidePathLess and make_path_key_utf8 agree on Unicode case pairs");
         }
         require(less(L"Z", L"_") && !less(L"_", L"Z"), "Windows uppercase ordinal ordering Z < _");
+    }
+
+    // 6. Strict host DB path canonicalization & multi-link rejection (both writable and read-only).
+    {
+        const std::string db_base_str = make_temp_db("path_guard");
+        const auto db_base = std::filesystem::path(db_base_str);
+        const auto guard_dir = db_base.parent_path();
+        const auto db_hl = guard_dir / (db_base.stem().string() + "_hl.db");
+        {
+            CoreOptions o;
+            o.db_path = db_base_str;
+            o.seed_sample = true;
+            SqliteWorkspace ws(o);
+        }
+        std::error_code hlec;
+        std::filesystem::remove(db_hl, hlec);
+        hlec.clear();
+        std::filesystem::create_hard_link(db_base, db_hl, hlec);
+        require(!hlec, "create_hard_link must succeed on local NTFS/APFS temp directory: " + hlec.message());
+        {
+            std::string rw_err;
+            try {
+                CoreOptions o;
+                o.db_path = db_base_str;
+                SqliteWorkspace ws(o);
+            } catch (const std::exception& ex) {
+                rw_err = ex.what();
+            }
+            std::string ro_err;
+            try {
+                CoreOptions o;
+                o.db_path = core::wide_to_utf8(db_hl.wstring());
+                o.read_only = true;
+                SqliteWorkspace ws(o);
+            } catch (const std::exception& ex) {
+                ro_err = ex.what();
+            }
+            std::filesystem::remove(db_hl, hlec);
+            require(rw_err.find("hard link") != std::string::npos &&
+                        ro_err.find("hard link") != std::string::npos,
+                    "hard-linked SQLite DB must be rejected with explicit hard-link error on RW & RO: rw='" +
+                        rw_err + "' ro='" + ro_err + "'");
+        }
+#ifdef _WIN32
+        const std::vector<std::tuple<std::string, bool, std::string>> bad_win_paths = {
+            {core::wide_to_utf8((guard_dir / "trailing_dot.db.").wstring()), false, "trailing dot or space"},
+            {core::wide_to_utf8((guard_dir / "trailing_space.db ").wstring()), false, "trailing dot or space"},
+            {std::string("\\\\?\\") + db_base_str, false, "extended, device, or UNC"},
+            {"\\\\127.0.0.1\\c$\\proj62_unc.db", false, "extended, device, or UNC"},
+            {core::wide_to_utf8((guard_dir / (std::string(220, 'a') + ".db")).wstring()), false, "MAX_PATH"},
+            {core::wide_to_utf8((db_base / "child.db").wstring()), true, "not a directory"},
+        };
+        for (const auto& [bp, ro, expected_substr] : bad_win_paths) {
+            std::string got_err;
+            try {
+                CoreOptions o;
+                o.db_path = bp;
+                o.read_only = ro;
+                SqliteWorkspace ws(o);
+            } catch (const std::exception& ex) {
+                got_err = ex.what();
+            }
+            require(got_err.find(expected_substr) != std::string::npos,
+                    "Windows bad host DB path '" + bp + "' expected error containing '" +
+                        expected_substr + "', got '" + got_err + "'");
+        }
+#endif
     }
 
     std::cout << "[PASS] test_round2_hardening_edges\n";

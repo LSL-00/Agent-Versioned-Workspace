@@ -1,0 +1,114 @@
+{
+  "scale": {
+    "files": 1000,
+    "size_bytes": 4096,
+    "repeats": 3,
+    "payload_mode": "identical_4kib_pattern_per_workspace_benchmark_py"
+  },
+  "cases": [
+    {
+      "label": "winfsp_memory_buffered",
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230222-d44142b2",
+      "summary": {
+        "baseline": {
+          "median_total_ns": 775673800,
+          "median_write_ns": 217012600,
+          "median_read_verify_ns": 561019800,
+          "min_total_ns": 774753900,
+          "max_total_ns": 779779000
+        },
+        "mount": {
+          "median_total_ns": 1583577500,
+          "median_write_ns": 698366200,
+          "median_read_verify_ns": 887553400,
+          "min_total_ns": 1572731700,
+          "max_total_ns": 1611452600
+        }
+      },
+      "baseline_median_total_ms": 775.67,
+      "baseline_median_write_ms": 217.01,
+      "baseline_median_read_ms": 561.02,
+      "mount_median_total_ms": 1583.58,
+      "mount_median_write_ms": 698.37,
+      "mount_median_read_ms": 887.55
+    },
+    {
+      "label": "winfsp_sqlite_wal_full_buffered",
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230235-566d92d3",
+      "summary": {
+        "baseline": {
+          "median_total_ns": 747013600,
+          "median_write_ns": 193676200,
+          "median_read_verify_ns": 553337400,
+          "min_total_ns": 742877700,
+          "max_total_ns": 825999700
+        },
+        "mount": {
+          "median_total_ns": 5057480600,
+          "median_write_ns": 2699513900,
+          "median_read_verify_ns": 2350291600,
+          "min_total_ns": 5028287400,
+          "max_total_ns": 5057525800
+        }
+      },
+      "baseline_median_total_ms": 747.01,
+      "baseline_median_write_ms": 193.68,
+      "baseline_median_read_ms": 553.34,
+      "mount_median_total_ms": 5057.48,
+      "mount_median_write_ms": 2699.51,
+      "mount_median_read_ms": 2350.29
+    },
+    {
+      "label": "winfsp_memory_fsync",
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230307-e02f8ebd",
+      "summary": {
+        "baseline": {
+          "median_total_ns": 1405689800,
+          "median_write_ns": 833380200,
+          "median_read_verify_ns": 557088300,
+          "min_total_ns": 1370454700,
+          "max_total_ns": 1412019100
+        },
+        "mount": {
+          "median_total_ns": 1599633500,
+          "median_write_ns": 727411300,
+          "median_read_verify_ns": 872222200,
+          "min_total_ns": 1599454800,
+          "max_total_ns": 1602364600
+        }
+      },
+      "baseline_median_total_ms": 1405.69,
+      "baseline_median_write_ms": 833.38,
+      "baseline_median_read_ms": 557.09,
+      "mount_median_total_ms": 1599.63,
+      "mount_median_write_ms": 727.41,
+      "mount_median_read_ms": 872.22
+    },
+    {
+      "label": "winfsp_sqlite_wal_full_fsync",
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230322-662fd39c",
+      "summary": {
+        "baseline": {
+          "median_total_ns": 1376852900,
+          "median_write_ns": 829019900,
+          "median_read_verify_ns": 544550300,
+          "min_total_ns": 1369821700,
+          "max_total_ns": 1390627000
+        },
+        "mount": {
+          "median_total_ns": 7037194300,
+          "median_write_ns": 4452321000,
+          "median_read_verify_ns": 2598242700,
+          "min_total_ns": 6836795000,
+          "max_total_ns": 12875579500
+        }
+      },
+      "baseline_median_total_ms": 1376.85,
+      "baseline_median_write_ms": 829.02,
+      "baseline_median_read_ms": 544.55,
+      "mount_median_total_ms": 7037.19,
+      "mount_median_write_ms": 4452.32,
+      "mount_median_read_ms": 2598.24
+    }
+  ]
+}

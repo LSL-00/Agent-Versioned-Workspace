@@ -1,0 +1,116 @@
+{
+  "suite": "member_a_memory_regression",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "cases": [
+    {
+      "label": "mem:default_version_transition",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1098.38,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230136-d1f67034",
+      "tail": "      \"case\": \"short_read\",\n      \"actual_bytes_hex\": \"5a\",\n      \"expected_version\": \"v3\",\n      \"covering_sequences\": [\n        5\n      ],\n      \"observation\": \"covered_range\"\n    }\n  ]\n}\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230136-d1f67034\nPASS: 19 events, 5 versioned content operations"
+    },
+    {
+      "label": "mem:root_creation",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 906.9,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230137-ebe70487",
+      "tail": "PASS: root create, reopen, list, duplicate rejection, append and truncate\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230137-ebe70487\nPASS: 52 events, 13 versioned content operations"
+    },
+    {
+      "label": "mem:root_namespace",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1385.83,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230138-0ef6666c",
+      "tail": "PASS: rename, delete, held handles, path reuse, replacement and operation order\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230138-0ef6666c\nPASS: 137 events, 11 versioned content operations"
+    },
+    {
+      "label": "mem:namespace_race",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 3350.09,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230140-c26815e9",
+      "tail": "{\"result\": \"PASS\", \"rounds\": 24, \"overlaps\": 24, \"outcomes\": {\"both_success\": 24}, \"violating_rounds\": 0, \"qpc_ticks_per_second\": 10000000, \"delete_cleanup_opener_mismatches\": 24}\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230140-c26815e9\nPASS: 506 events, 24 versioned content operations"
+    },
+    {
+      "label": "mem:directory_workflow",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1103.04,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230143-0b168751",
+      "tail": "PASS: nested files, directory listing, subtree rename and Python unittest\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230143-0b168751\nPASS: 1055 events, 18 versioned content operations"
+    },
+    {
+      "label": "mem:delete_evidence",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1056.97,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230144-9fdbac2c",
+      "tail": "PASS: direct deletion, inherited-handle deletion and cancellation\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230144-9fdbac2c\nPASS: 53 events, 4 versioned content operations"
+    },
+    {
+      "label": "mem:maintenance",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 925.42,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230145-dcc227c0",
+      "tail": "Evidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230145-dcc227c0\nPASS: 15 events, 2 versioned content operations"
+    },
+    {
+      "label": "mem:failure_audit",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 921.33,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230146-687915ad",
+      "tail": "PASS: binary and spaced Unicode paths; failed writes preserve bytes and version; EOF and errors audited\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230146-687915ad\nPASS: 73 events, 14 versioned content operations"
+    },
+    {
+      "label": "mem:mount_restart",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": null,
+      "duration_ms": 926.91,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230147-d4b41c25",
+      "tail": "Evidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230147-d4b41c25"
+    },
+    {
+      "label": "mem:client_termination",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 958.55,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230148-43ffa562",
+      "tail": "PASS: shared read, conflicting write open, terminate holder, reopen and overwrite\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230148-43ffa562\nPASS: 36 events, 5 versioned content operations"
+    },
+    {
+      "label": "mem:mapped_read",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1144.81,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230149-2cb8ab94",
+      "tail": "PASS D:\\proj62-b\\results\\m1-mount-20261122-230149-2cb8ab94\\application-truth.json\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230149-2cb8ab94\nMEASURED D:\\proj62-b\\results\\m1-mount-20261122-230149-2cb8ab94\\callback-coverage.json\nPASS: 44 events, 6 versioned content operations"
+    },
+    {
+      "label": "mem:git_workflow_in_tree",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 2457.35,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230150-17fbb131",
+      "tail": "PASS: Git commit/switch/rebase/reset/fsck\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230150-17fbb131\nPASS: 7239 events, 959 versioned content operations"
+    }
+  ]
+}

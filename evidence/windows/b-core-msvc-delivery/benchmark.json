@@ -21,32 +21,32 @@
   },
   "small_files_benchmark": {
     "native_buffered_fs": {
-      "median_total_ms": 302.7466,
-      "min_total_ms": 287.9849,
-      "max_total_ms": 604.798,
-      "median_write_ms": 275.7958,
-      "median_read_ms": 26.9508,
+      "median_total_ms": 299.2401,
+      "min_total_ms": 294.3314,
+      "max_total_ms": 303.7737,
+      "median_write_ms": 272.6602,
+      "median_read_ms": 27.5585,
       "raw_runs": [
         {
-          "write_ns": 510333700,
-          "read_ns": 94464300,
-          "total_ns": 604798000,
+          "write_ns": 272660200,
+          "read_ns": 26579900,
+          "total_ns": 299240100,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "repeat": 1
         },
         {
-          "write_ns": 261873000,
-          "read_ns": 26111900,
-          "total_ns": 287984900,
+          "write_ns": 276215200,
+          "read_ns": 27558500,
+          "total_ns": 303773700,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "repeat": 2
         },
         {
-          "write_ns": 275795800,
-          "read_ns": 26950800,
-          "total_ns": 302746600,
+          "write_ns": 266233800,
+          "read_ns": 28097600,
+          "total_ns": 294331400,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "repeat": 3
@@ -54,32 +54,32 @@
       ]
     },
     "native_fsync_fs_subset": {
-      "median_total_ms": 95.0158,
-      "min_total_ms": 93.4009,
-      "max_total_ms": 134.979,
-      "median_write_ms": 92.3117,
-      "median_read_ms": 2.6318,
+      "median_total_ms": 96.6324,
+      "min_total_ms": 89.2768,
+      "max_total_ms": 120.8529,
+      "median_write_ms": 93.8846,
+      "median_read_ms": 2.6673,
       "raw_runs": [
         {
-          "write_ns": 90769100,
-          "read_ns": 2631800,
-          "total_ns": 93400900,
+          "write_ns": 86657500,
+          "read_ns": 2619300,
+          "total_ns": 89276800,
           "total_read_bytes": 409600,
           "bytes_verified": true,
           "repeat": 1
         },
         {
-          "write_ns": 92311700,
-          "read_ns": 2704100,
-          "total_ns": 95015800,
+          "write_ns": 93884600,
+          "read_ns": 2747800,
+          "total_ns": 96632400,
           "total_read_bytes": 409600,
           "bytes_verified": true,
           "repeat": 2
         },
         {
-          "write_ns": 132392100,
-          "read_ns": 2586900,
-          "total_ns": 134979000,
+          "write_ns": 118185600,
+          "read_ns": 2667300,
+          "total_ns": 120852900,
           "total_read_bytes": 409600,
           "bytes_verified": true,
           "repeat": 3
@@ -87,20 +87,20 @@
       ]
     },
     "sqlite_core_wal_sync_normal": {
-      "median_total_ms": 946.0477,
-      "min_total_ms": 939.2264,
-      "max_total_ms": 962.335,
-      "median_write_ms": 793.5576,
-      "median_read_ms": 152.4901,
+      "median_total_ms": 920.494,
+      "min_total_ms": 907.3937,
+      "max_total_ms": 927.0288,
+      "median_write_ms": 769.0651,
+      "median_read_ms": 148.6655,
       "raw_runs": [
         {
-          "write_ns": 811080700,
-          "read_ns": 151254300,
-          "total_ns": 962335000,
+          "write_ns": 769065100,
+          "read_ns": 151428900,
+          "total_ns": 920494000,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "verify_ok": true,
-          "verify_ns": 276293300,
+          "verify_ns": 265323500,
           "stats": {
             "logical_bytes": 4096000,
             "unique_content_bytes": 4096000,
@@ -119,13 +119,13 @@
           "repeat": 1
         },
         {
-          "write_ns": 777602000,
-          "read_ns": 161624400,
-          "total_ns": 939226400,
+          "write_ns": 759382600,
+          "read_ns": 148011100,
+          "total_ns": 907393700,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "verify_ok": true,
-          "verify_ns": 270938900,
+          "verify_ns": 265923800,
           "stats": {
             "logical_bytes": 4096000,
             "unique_content_bytes": 4096000,
@@ -144,13 +144,13 @@
           "repeat": 2
         },
         {
-          "write_ns": 793557600,
-          "read_ns": 152490100,
-          "total_ns": 946047700,
+          "write_ns": 778363300,
+          "read_ns": 148665500,
+          "total_ns": 927028800,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "verify_ok": true,
-          "verify_ns": 269881900,
+          "verify_ns": 277192800,
           "stats": {
             "logical_bytes": 4096000,
             "unique_content_bytes": 4096000,
@@ -171,20 +171,20 @@
       ]
     },
     "sqlite_core_wal_sync_full": {
-      "median_total_ms": 2634.7486,
-      "min_total_ms": 2631.2661,
-      "max_total_ms": 2637.9695,
-      "median_write_ms": 1929.6398,
-      "median_read_ms": 705.8577,
+      "median_total_ms": 2586.5822,
+      "min_total_ms": 2585.1638,
+      "max_total_ms": 2586.7348,
+      "median_write_ms": 1896.6971,
+      "median_read_ms": 690.0377,
       "raw_runs": [
         {
-          "write_ns": 1925408400,
-          "read_ns": 705857700,
-          "total_ns": 2631266100,
+          "write_ns": 1896697100,
+          "read_ns": 690037700,
+          "total_ns": 2586734800,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "verify_ok": true,
-          "verify_ns": 278351500,
+          "verify_ns": 267830300,
           "stats": {
             "logical_bytes": 4096000,
             "unique_content_bytes": 4096000,
@@ -203,13 +203,13 @@
           "repeat": 1
         },
         {
-          "write_ns": 1929639800,
-          "read_ns": 708329700,
-          "total_ns": 2637969500,
+          "write_ns": 1904947900,
+          "read_ns": 680215900,
+          "total_ns": 2585163800,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "verify_ok": true,
-          "verify_ns": 270905700,
+          "verify_ns": 266917200,
           "stats": {
             "logical_bytes": 4096000,
             "unique_content_bytes": 4096000,
@@ -222,19 +222,19 @@
             "readset_count": 1000,
             "knowledge_count": 0,
             "db_file_bytes": 9801728,
-            "wal_file_bytes": 4255992,
+            "wal_file_bytes": 4235392,
             "shm_file_bytes": 32768
           },
           "repeat": 2
         },
         {
-          "write_ns": 1942894700,
-          "read_ns": 691853900,
-          "total_ns": 2634748600,
+          "write_ns": 1885022800,
+          "read_ns": 701559400,
+          "total_ns": 2586582200,
           "total_read_bytes": 4096000,
           "bytes_verified": true,
           "verify_ok": true,
-          "verify_ns": 271014400,
+          "verify_ns": 264874600,
           "stats": {
             "logical_bytes": 4096000,
             "unique_content_bytes": 4096000,
@@ -254,12 +254,12 @@
         }
       ]
     },
-    "overhead_ratio_sync_normal_vs_native_buffered": 2.124882987950979,
-    "overhead_ratio_sync_full_vs_native_buffered": 7.702818132391908
+    "overhead_ratio_sync_normal_vs_native_buffered": 2.0761051075708106,
+    "overhead_ratio_sync_full_vs_native_buffered": 7.643835501993216
   },
   "storage_and_scaling_sync_full": {
     "repeated_identical_100x16k": {
-      "elapsed_ns": 103478000,
+      "elapsed_ns": 94754700,
       "stats": {
         "logical_bytes": 1638400,
         "unique_content_bytes": 16384,
@@ -277,7 +277,7 @@
       }
     },
     "unique_writes_100x16k": {
-      "elapsed_ns": 104472900,
+      "elapsed_ns": 100661400,
       "stats": {
         "logical_bytes": 1638400,
         "unique_content_bytes": 1638400,
@@ -295,8 +295,8 @@
       }
     },
     "large_1m_20x64b_partial_updates": {
-      "elapsed_ns": 239516800,
-      "verify_ns": 95585300,
+      "elapsed_ns": 217797100,
+      "verify_ns": 94069600,
       "verify_ok": true,
       "stats": {
         "logical_bytes": 22020096,
@@ -319,22 +319,22 @@
         "sessions": 1,
         "ops_per_session": 50,
         "total_write_read_pairs": 50,
-        "elapsed_ns": 129675400,
-        "throughput_pairs_per_sec": 385.578
+        "elapsed_ns": 117284600,
+        "throughput_pairs_per_sec": 426.313
       },
       {
         "sessions": 2,
         "ops_per_session": 50,
         "total_write_read_pairs": 100,
-        "elapsed_ns": 183343800,
-        "throughput_pairs_per_sec": 545.423
+        "elapsed_ns": 176591300,
+        "throughput_pairs_per_sec": 566.279
       },
       {
         "sessions": 4,
         "ops_per_session": 50,
         "total_write_read_pairs": 200,
-        "elapsed_ns": 351670600,
-        "throughput_pairs_per_sec": 568.714
+        "elapsed_ns": 326540900,
+        "throughput_pairs_per_sec": 612.481
       }
     ]
   }

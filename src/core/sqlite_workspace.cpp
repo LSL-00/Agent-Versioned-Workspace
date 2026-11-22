@@ -556,10 +556,241 @@ void SqliteWorkspace::resolve_canonical_db_path() {
         return;
     }
     const auto raw_fs = core::host_fs_path(options_.db_path);
+
+#ifdef _WIN32
+    // Reject extended/device/UNC namespaces and ambiguous trailing dots/spaces so SQLite's
+    // Win32 VFS and our companion .lock/.wal/.shm files ALWAYS refer to the exact same local file.
+    auto validate_win32_local_path = [](const std::wstring& path_w, const std::string& label) {
+        if (path_w.empty()) {
+            throw std::runtime_error(label + " must not be empty");
+        }
+        if (path_w.rfind(L"\\\\?\\", 0) == 0 || path_w.rfind(L"\\\\.\\", 0) == 0 ||
+            path_w.rfind(L"\\\\", 0) == 0 || path_w.rfind(L"//", 0) == 0) {
+            throw std::runtime_error(
+                "refusing extended, device, or UNC database path (SQLite WAL requires a standard local drive path): " +
+                label);
+        }
+        const std::filesystem::path fp(path_w);
+        const auto root_name = fp.root_name().wstring();
+        const auto root_dir = fp.root_directory().wstring();
+        bool first = true;
+        for (const auto& part : fp) {
+            const std::wstring comp = part.wstring();
+            if (first && !root_name.empty() && comp == root_name) {
+                first = false;
+                continue;
+            }
+            first = false;
+            if (comp.empty() || comp == root_dir || comp == L"\\" || comp == L"/" ||
+                comp == L"." || comp == L"..") {
+                continue;
+            }
+            const wchar_t last = comp.back();
+            if (last == L'.' || last == L' ') {
+                throw std::runtime_error(
+                    "refusing database path with trailing dot or space component (Win32 trims trailing characters): " +
+                    label);
+            }
+            for (wchar_t ch : comp) {
+                if (ch < 0x20 || ch == L'<' || ch == L'>' || ch == L'"' || ch == L'|' ||
+                    ch == L'?' || ch == L'*' || ch == L':') {
+                    throw std::runtime_error("refusing database path with invalid Win32 filename character: " + label);
+                }
+            }
+            std::wstring stem = comp;
+            if (const auto dot = stem.find(L'.'); dot != std::wstring::npos) {
+                stem.resize(dot);
+            }
+            std::wstring upper;
+            upper.reserve(stem.size());
+            for (wchar_t ch : stem) {
+                upper.push_back((ch >= L'a' && ch <= L'z') ? static_cast<wchar_t>(ch - 32) : ch);
+            }
+            if (upper == L"CON" || upper == L"PRN" || upper == L"AUX" || upper == L"NUL" ||
+                (upper.size() == 4 && (upper.rfind(L"COM", 0) == 0 || upper.rfind(L"LPT", 0) == 0) &&
+                 upper[3] >= L'1' && upper[3] <= L'9')) {
+                throw std::runtime_error("refusing reserved Windows device name in database path: " + label);
+            }
+        }
+    };
+
+    // Standard Win32 MAX_PATH is 260 UTF-16 code units (259 + NUL); reserve 26 chars for
+    // ".<16-hex-branch-hash>.lock" (22 chars) plus NUL/margin so DB, WAL, SHM and lock all fit.
+    constexpr std::size_t kMaxWin32CanonicalDbChars = 232;
+
+    const std::wstring raw_wide = raw_fs.wstring();
+    validate_win32_local_path(raw_wide, options_.db_path);
+
+    std::error_code abs_ec;
+    const auto abs_raw = std::filesystem::absolute(raw_fs, abs_ec);
+    if (abs_ec) {
+        throw std::runtime_error("could not absolutize database path '" + options_.db_path +
+                                 "': " + abs_ec.message());
+    }
+    const auto abs_norm = abs_raw.lexically_normal();
+    const std::wstring abs_norm_w = abs_norm.wstring();
+    validate_win32_local_path(abs_norm_w, options_.db_path);
+
+    // Reject remote/unavailable drive roots BEFORE creating any parent directories.
+    if (abs_norm_w.size() >= 3 &&
+        ((abs_norm_w[0] >= L'A' && abs_norm_w[0] <= L'Z') ||
+         (abs_norm_w[0] >= L'a' && abs_norm_w[0] <= L'z')) &&
+        abs_norm_w[1] == L':' && (abs_norm_w[2] == L'\\' || abs_norm_w[2] == L'/')) {
+        const std::wstring pre_root = std::wstring(1, abs_norm_w[0]) + L":\\";
+        const UINT pre_dtype = GetDriveTypeW(pre_root.c_str());
+        if (pre_dtype == DRIVE_REMOTE || pre_dtype == DRIVE_UNKNOWN || pre_dtype == DRIVE_NO_ROOT_DIR) {
+            throw std::runtime_error(
+                "refusing database path on remote or unavailable drive: " + options_.db_path);
+        }
+    }
+
     if (!options_.read_only && raw_fs.has_parent_path() && !raw_fs.parent_path().empty()) {
         std::filesystem::create_directories(raw_fs.parent_path());
     }
 
+    // Use Win32 kernel GetFinalPathNameByHandleW + GetFileInformationByHandle directly so
+    // symlinks, NTFS junctions, SUBST drives, 8.3 short names, and hard links are resolved
+    // identically across MSVC STL and MinGW-w64 libstdc++ (where weakly_canonical does not
+    // follow Windows symlinks).
+    auto normalize_and_verify_final_win32_path = [&](std::wstring p) -> std::wstring {
+        if (p.rfind(L"\\\\?\\UNC\\", 0) == 0) {
+            throw std::runtime_error(
+                "refusing UNC/network database path (SQLite WAL is unsupported on SMB/UNC shares): " +
+                options_.db_path);
+        }
+        if (p.rfind(L"\\\\?\\", 0) != 0 || p.size() < 7 ||
+            !((p[4] >= L'A' && p[4] <= L'Z') || (p[4] >= L'a' && p[4] <= L'z')) ||
+            p[5] != L':' || p[6] != L'\\') {
+            throw std::runtime_error(
+                "refusing non-local or volume-GUID final database path: " + options_.db_path);
+        }
+        std::wstring local = p.substr(4);
+        const std::wstring drive_root = local.substr(0, 3);
+        const UINT dtype = GetDriveTypeW(drive_root.c_str());
+        if (dtype == DRIVE_REMOTE || dtype == DRIVE_UNKNOWN || dtype == DRIVE_NO_ROOT_DIR) {
+            throw std::runtime_error(
+                "refusing database path on remote or unavailable drive: " + options_.db_path);
+        }
+        validate_win32_local_path(local, options_.db_path);
+        if (local.size() > kMaxWin32CanonicalDbChars) {
+            throw std::runtime_error(
+                "canonical database path exceeds standard Win32 MAX_PATH budget when including branch lock suffix: " +
+                options_.db_path);
+        }
+        return local;
+    };
+
+    auto query_final_existing = [&](const std::filesystem::path& target,
+                                    bool* exists_out,
+                                    bool* is_dir_out,
+                                    std::uint32_t* hard_links_out) -> std::wstring {
+        *exists_out = false;
+        if (is_dir_out) *is_dir_out = false;
+        if (hard_links_out) *hard_links_out = 0;
+
+        HANDLE h = CreateFileW(target.c_str(), 0,
+                               FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                               nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        if (h == INVALID_HANDLE_VALUE) {
+            const DWORD err = GetLastError();
+            if (err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND) {
+                const DWORD attrs = GetFileAttributesW(target.c_str());
+                if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT)) {
+                    throw std::runtime_error(
+                        "refusing to open dangling symlink or reparse point as database: " +
+                        options_.db_path);
+                }
+                return {};
+            }
+            throw std::runtime_error("could not inspect database path '" + options_.db_path +
+                                     "' (Win32 error " + std::to_string(err) + ")");
+        }
+        struct HandleCloser {
+            HANDLE h;
+            ~HandleCloser() { if (h != INVALID_HANDLE_VALUE) CloseHandle(h); }
+        } closer{h};
+
+        BY_HANDLE_FILE_INFORMATION bhfi{};
+        if (!GetFileInformationByHandle(h, &bhfi)) {
+            throw std::runtime_error("GetFileInformationByHandle failed for database path (Win32 error " +
+                                     std::to_string(GetLastError()) + ")");
+        }
+        const DWORD needed = GetFinalPathNameByHandleW(h, nullptr, 0, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+        if (needed == 0) {
+            throw std::runtime_error("GetFinalPathNameByHandleW failed for database path (Win32 error " +
+                                     std::to_string(GetLastError()) + ")");
+        }
+        std::wstring buf(needed, L'\0');
+        const DWORD written = GetFinalPathNameByHandleW(h, buf.data(), needed, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+        if (written == 0 || written >= needed) {
+            throw std::runtime_error("GetFinalPathNameByHandleW returned unexpected length (Win32 error " +
+                                     std::to_string(GetLastError()) + ")");
+        }
+        buf.resize(written);
+        *exists_out = true;
+        if (is_dir_out) *is_dir_out = (bhfi.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        if (hard_links_out) *hard_links_out = static_cast<std::uint32_t>(bhfi.nNumberOfLinks);
+        return normalize_and_verify_final_win32_path(std::move(buf));
+    };
+
+    bool target_exists = false;
+    bool target_is_dir = false;
+    std::uint32_t target_links = 0;
+    std::wstring resolved_wide = query_final_existing(abs_raw, &target_exists, &target_is_dir, &target_links);
+
+    if (target_exists) {
+        if (target_is_dir) {
+            throw std::runtime_error("database path points to a directory: " + options_.db_path);
+        }
+        // Reject multi-hard-link SQLite DBs on BOTH writable and read-only opens (SQLite WAL/SHM safety).
+        if (target_links > 1) {
+            throw std::runtime_error(
+                "refusing database open: database file has multiple hard links (" +
+                std::to_string(target_links) + ")");
+        }
+    } else {
+        // Walk up to the deepest existing ancestor (must be a directory!), resolve it via
+        // kernel GetFinalPathNameByHandleW, then append the remaining non-existent leaf components.
+        std::vector<std::filesystem::path> tail;
+        std::filesystem::path probe = abs_norm;
+        std::wstring base_wide;
+        bool anc_is_dir = false;
+        while (true) {
+            if (!probe.has_filename() || probe == probe.parent_path()) {
+                throw std::runtime_error("could not resolve existing ancestor for database path: " +
+                                         options_.db_path);
+            }
+            tail.push_back(probe.filename());
+            probe = probe.parent_path();
+            bool anc_exists = false;
+            base_wide = query_final_existing(probe, &anc_exists, &anc_is_dir, nullptr);
+            if (anc_exists) break;
+        }
+        if (!anc_is_dir) {
+            throw std::runtime_error("database path parent is not a directory: " + options_.db_path);
+        }
+        std::filesystem::path rebuilt(base_wide);
+        for (auto it = tail.rbegin(); it != tail.rend(); ++it) {
+            rebuilt /= *it;
+        }
+        resolved_wide = rebuilt.lexically_normal().wstring();
+        validate_win32_local_path(resolved_wide, options_.db_path);
+        if (resolved_wide.size() > kMaxWin32CanonicalDbChars) {
+            throw std::runtime_error(
+                "canonical database path exceeds standard Win32 MAX_PATH budget when including branch lock suffix: " +
+                options_.db_path);
+        }
+    }
+
+    const auto u8 = core::wide_to_utf8_checked(resolved_wide);
+    if (!u8 || u8->empty()) {
+        throw std::runtime_error("could not convert canonical database path to UTF-8");
+    }
+    canonical_db_path_ = *u8;
+#else
+    if (!options_.read_only && raw_fs.has_parent_path() && !raw_fs.parent_path().empty()) {
+        std::filesystem::create_directories(raw_fs.parent_path());
+    }
     // Resolve symlinks and relative segments into a single canonical host path used by BOTH
     // SQLite and OS/process branch locking (fixes P0-1 symlink alias bypass; fail-closed on errors).
     std::error_code ec;
@@ -569,8 +800,8 @@ void SqliteWorkspace::resolve_canonical_db_path() {
                                  "': " + ec.message());
     }
 
-    // Refuse writable open when multiple hard links alias the same SQLite DB file (fail-closed).
-    if (!options_.read_only) {
+    // Refuse database open (both writable and read-only) when multiple hard links alias the same SQLite DB.
+    {
         std::error_code ex_ec;
         const bool exists = std::filesystem::exists(resolved, ex_ec);
         if (ex_ec) {
@@ -585,7 +816,7 @@ void SqliteWorkspace::resolve_canonical_db_path() {
             }
             if (links > 1) {
                 throw std::runtime_error(
-                    "refusing writable open: database file has multiple hard links (" +
+                    "refusing database open: database file has multiple hard links (" +
                     std::to_string(links) + ")");
             }
         }
@@ -596,6 +827,7 @@ void SqliteWorkspace::resolve_canonical_db_path() {
         throw std::runtime_error("could not convert canonical database path to UTF-8");
     }
     canonical_db_path_ = *u8;
+#endif
 }
 
 bool SqliteWorkspace::probe_branch_lock_held() const {
@@ -705,6 +937,112 @@ SqliteWorkspace::SqliteWorkspace(CoreOptions options)
     resolve_canonical_db_path();
     acquire_branch_lock();
 
+    // Capture pre-open file identity under the branch lock, then after sqlite3_open_v2 inspect
+    // SQLite's ACTUAL live OS file handle (SQLITE_FCNTL_WIN32_GET_HANDLE + SQLITE_FCNTL_HAS_MOVED)
+    // to prove the open DB handle matches canonical_db_path_, single hard-link, and file ID.
+#ifdef _WIN32
+    struct WinFileIdentity {
+        bool valid = false;
+        DWORD vol_serial = 0;
+        DWORD idx_high = 0;
+        DWORD idx_low = 0;
+    };
+    auto inspect_win32_handle_identity = [&](HANDLE h, const char* stage) -> WinFileIdentity {
+        BY_HANDLE_FILE_INFORMATION bhfi{};
+        if (!GetFileInformationByHandle(h, &bhfi)) {
+            throw std::runtime_error(std::string(stage) + ": GetFileInformationByHandle failed (Win32 error " +
+                                     std::to_string(GetLastError()) + ")");
+        }
+        if (bhfi.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            throw std::runtime_error(std::string(stage) + ": database handle points to a directory");
+        }
+        if (bhfi.nNumberOfLinks > 1) {
+            throw std::runtime_error(std::string(stage) + ": database file has multiple hard links (" +
+                                     std::to_string(bhfi.nNumberOfLinks) + ")");
+        }
+        const DWORD needed = GetFinalPathNameByHandleW(h, nullptr, 0, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+        if (needed == 0) {
+            throw std::runtime_error(std::string(stage) + ": GetFinalPathNameByHandleW failed (Win32 error " +
+                                     std::to_string(GetLastError()) + ")");
+        }
+        std::wstring buf(needed, L'\0');
+        const DWORD written = GetFinalPathNameByHandleW(h, buf.data(), needed, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+        if (written == 0 || written >= needed) {
+            throw std::runtime_error(std::string(stage) + ": GetFinalPathNameByHandleW length mismatch");
+        }
+        buf.resize(written);
+        if (buf.rfind(L"\\\\?\\UNC\\", 0) == 0 || buf.rfind(L"\\\\?\\", 0) != 0 || buf.size() < 7) {
+            throw std::runtime_error(std::string(stage) + ": database handle resolved outside local Win32 namespace");
+        }
+        const std::wstring local = buf.substr(4);
+        const UINT dtype = GetDriveTypeW(local.substr(0, 3).c_str());
+        if (dtype == DRIVE_REMOTE || dtype == DRIVE_UNKNOWN || dtype == DRIVE_NO_ROOT_DIR) {
+            throw std::runtime_error(std::string(stage) + ": database handle points to remote/unavailable drive");
+        }
+        const auto cur_u8 = core::wide_to_utf8_checked(local);
+        if (!cur_u8 || core::make_path_key_utf8(*cur_u8) != core::make_path_key_utf8(canonical_db_path_)) {
+            throw std::runtime_error(std::string(stage) + ": open database handle path differs from canonical lock target");
+        }
+        return WinFileIdentity{true, bhfi.dwVolumeSerialNumber, bhfi.nFileIndexHigh, bhfi.nFileIndexLow};
+    };
+
+    WinFileIdentity pre_open_id;
+    if (canonical_db_path_ != ":memory:") {
+        try {
+            const auto canon_fs = core::host_fs_path(canonical_db_path_);
+            HANDLE h = CreateFileW(canon_fs.c_str(), 0,
+                                   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                   nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+            if (h == INVALID_HANDLE_VALUE) {
+                const DWORD err = GetLastError();
+                if (err != ERROR_FILE_NOT_FOUND && err != ERROR_PATH_NOT_FOUND) {
+                    throw std::runtime_error("pre-open database identity check failed (Win32 error " +
+                                             std::to_string(err) + ")");
+                }
+                const DWORD attrs = GetFileAttributesW(canon_fs.c_str());
+                if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT)) {
+                    throw std::runtime_error("database path became a dangling reparse point after lock");
+                }
+            } else {
+                struct Closer {
+                    HANDLE h;
+                    ~Closer() { CloseHandle(h); }
+                } closer{h};
+                pre_open_id = inspect_win32_handle_identity(h, "pre-open check");
+            }
+        } catch (...) {
+            release_branch_lock();
+            throw;
+        }
+    }
+#else
+    auto verify_posix_db_path = [&](bool must_exist) {
+        if (canonical_db_path_ == ":memory:") return;
+        const auto canon_fs = core::host_fs_path(canonical_db_path_);
+        std::error_code ec;
+        if (!std::filesystem::exists(canon_fs, ec) || ec) {
+            if (!must_exist && !ec) return;
+            throw std::runtime_error("post-lock database identity check failed");
+        }
+        const auto cur = std::filesystem::canonical(canon_fs, ec);
+        if (ec) throw std::runtime_error("post-lock canonicalization failed");
+        const auto cur_u8 = core::wide_to_utf8_checked(cur.wstring());
+        if (!cur_u8 || *cur_u8 != canonical_db_path_) {
+            throw std::runtime_error("post-lock check: database target changed after canonicalization");
+        }
+        const auto links = std::filesystem::hard_link_count(cur, ec);
+        if (ec || links > 1) {
+            throw std::runtime_error("post-lock check: database file has multiple hard links");
+        }
+    };
+    try {
+        verify_posix_db_path(false);
+    } catch (...) {
+        release_branch_lock();
+        throw;
+    }
+#endif
+
     const int flags = options_.read_only
                           ? (SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX)
                           : (SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX);
@@ -717,6 +1055,32 @@ SqliteWorkspace::SqliteWorkspace(CoreOptions options)
     }
 
     try {
+        if (canonical_db_path_ != ":memory:") {
+#ifdef _WIN32
+            HANDLE sqlite_h = INVALID_HANDLE_VALUE;
+            const int fc_rc = sqlite3_file_control(db_, "main", SQLITE_FCNTL_WIN32_GET_HANDLE, &sqlite_h);
+            if (fc_rc != SQLITE_OK || sqlite_h == nullptr || sqlite_h == INVALID_HANDLE_VALUE) {
+                throw std::runtime_error(
+                    "could not obtain live SQLite Win32 handle for post-open identity verification");
+            }
+            const auto open_id = inspect_win32_handle_identity(sqlite_h, "post-open SQLite handle check");
+            if (pre_open_id.valid &&
+                (open_id.vol_serial != pre_open_id.vol_serial ||
+                 open_id.idx_high != pre_open_id.idx_high ||
+                 open_id.idx_low != pre_open_id.idx_low)) {
+                throw std::runtime_error(
+                    "post-open SQLite handle check: underlying file identity changed during sqlite3_open_v2");
+            }
+#else
+            verify_posix_db_path(true);
+#endif
+            int has_moved = 0;
+            if (sqlite3_file_control(db_, "main", SQLITE_FCNTL_HAS_MOVED, &has_moved) == SQLITE_OK &&
+                has_moved != 0) {
+                throw std::runtime_error(
+                    "post-open SQLite check: database file was moved, renamed, or replaced");
+            }
+        }
         exec_sql("PRAGMA foreign_keys = ON;");
         exec_sql("PRAGMA busy_timeout = 5000;");
         if (!options_.read_only && canonical_db_path_ != ":memory:") {

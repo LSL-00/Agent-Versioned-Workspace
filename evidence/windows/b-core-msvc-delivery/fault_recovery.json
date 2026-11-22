@@ -9,15 +9,15 @@
       "barrier": {
         "stage": "write",
         "fault_point": 1,
-        "utc_time_ns": 1795351773708676900
+        "utc_time_ns": 1795360430486324300
       },
       "kill_exit_code": 1,
       "unclean_shutdown_detected": true,
       "uncommitted_events": 0,
       "rolled_back_to_sha256": "6833264d60117f1caece2421c508528a78477f357e4b12e2c82ccc8322d4a526",
       "verify_ok": true,
-      "recovery_and_verify_ms": 24.8504,
-      "kill_to_recovered_ms": 25.887,
+      "recovery_and_verify_ms": 23.3278,
+      "kill_to_recovered_ms": 24.3101,
       "post_recovery_write_version": "v3"
     },
     {
@@ -26,7 +26,7 @@
       "barrier": {
         "stage": "restore",
         "fault_point": 2,
-        "utc_time_ns": 1795351773898487000
+        "utc_time_ns": 1795360430673780800
       },
       "kill_exit_code": 1,
       "checkpoint_rev": 2,
@@ -48,8 +48,8 @@
       "missing_objects": 0,
       "corrupt_objects": 0,
       "objects_verified": 6,
-      "recovery_and_verify_ms": 23.3743,
-      "kill_to_verified_ms": 29.6637,
+      "recovery_and_verify_ms": 22.5634,
+      "kill_to_verified_ms": 24.1525,
       "post_recovery_write_ok": true
     },
     {
@@ -67,6 +67,8 @@
       "result": "PASS",
       "same_branch_second_writer_rejected": true,
       "symlink_alias_checked": true,
+      "symlink_rejection_error": "branch 'main' is locked by another active writer process (win32=32)",
+      "symlink_post_release_same_db_ok": true,
       "ro_owner_state_under_lock": "active_owner",
       "rejection_error": "branch 'main' is locked by another active writer process (win32=32)",
       "other_branch_concurrent_write_ok": true,
@@ -75,8 +77,8 @@
     {
       "window": "windows_named_pipe_control",
       "result": "PASS",
-      "pipe_name": "proj62-test-21604",
-      "client_pid_observed": 17844,
+      "pipe_name": "proj62-test-14140",
+      "client_pid_observed": 3268,
       "duplicate_pipe_rejected": true,
       "missing_req_id_nonzero_exit": true,
       "delayed_read_250ms_ok": true,
