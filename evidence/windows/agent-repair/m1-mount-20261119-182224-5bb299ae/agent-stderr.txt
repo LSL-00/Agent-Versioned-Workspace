@@ -1,0 +1,7 @@
+2026-11-19T10:22:25.527023Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+2026-11-19T10:22:42.229221Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=windows_sandbox reason=failed_to_write_file path=unknown
+2026-11-19T10:22:42.229437Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 3.5 seconds
+Output:
+Failed to write file W:\agent-repair\totals.py
+

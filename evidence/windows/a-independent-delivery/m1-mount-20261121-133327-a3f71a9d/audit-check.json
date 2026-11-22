@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "mount_instance": "8456-1795239207683968000",
+  "events": 209,
+  "content_events": 11,
+  "operation_counts": {
+    "open": 79,
+    "close": 84,
+    "lookup_error": 19,
+    "create": 5,
+    "write": 5,
+    "read": 6,
+    "rename": 3,
+    "read_empty": 3,
+    "delete_intent": 2,
+    "delete": 2,
+    "rename_error": 1
+  },
+  "first_utc_ns": 1795239207700525000,
+  "last_utc_ns": 1795239208332222400,
+  "elapsed_ns": 648255100
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "name": "version_transition",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133325-08041ca8",
+    "exit_code": 0
+  },
+  {
+    "name": "root_creation",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133326-185fa13f",
+    "exit_code": 0
+  },
+  {
+    "name": "root_namespace",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133327-a3f71a9d",
+    "exit_code": 0
+  },
+  {
+    "name": "namespace_race",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133329-238789c3",
+    "exit_code": 0
+  },
+  {
+    "name": "delete_evidence",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133332-ab444538",
+    "exit_code": 0
+  },
+  {
+    "name": "directory_toolchain",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133333-82407e07",
+    "exit_code": 0
+  },
+  {
+    "name": "git_external",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133334-6ff4152b",
+    "exit_code": 0
+  },
+  {
+    "name": "git_internal",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133337-618123eb",
+    "exit_code": 0
+  },
+  {
+    "name": "tool_attribution",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133340-5b853ef2",
+    "exit_code": 0
+  },
+  {
+    "name": "inherited_handle",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133343-e2eccb59",
+    "exit_code": 0
+  },
+  {
+    "name": "mapped_read",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133344-2fbcceb4",
+    "exit_code": 0
+  },
+  {
+    "name": "client_termination",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133345-d6532380",
+    "exit_code": 0
+  },
+  {
+    "name": "mount_restart",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133346-7ae40a25",
+    "exit_code": 0
+  },
+  {
+    "name": "cross_session",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133348-3deaaae7",
+    "exit_code": 0
+  },
+  {
+    "name": "cross_session",
+    "iteration": 2,
+    "path": "m1-mount-20261121-133350-1877b92c",
+    "exit_code": 0
+  },
+  {
+    "name": "cross_session",
+    "iteration": 3,
+    "path": "m1-mount-20261121-133353-46e8b575",
+    "exit_code": 0
+  },
+  {
+    "name": "maintenance",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133355-cc37bfd8",
+    "exit_code": 0
+  },
+  {
+    "name": "maintenance",
+    "iteration": 2,
+    "path": "m1-mount-20261121-133357-e0788055",
+    "exit_code": 0
+  },
+  {
+    "name": "maintenance",
+    "iteration": 3,
+    "path": "m1-mount-20261121-133358-af2924f1",
+    "exit_code": 0
+  },
+  {
+    "name": "failure_audit",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133359-2fcd152d",
+    "exit_code": 0
+  },
+  {
+    "name": "failure_audit",
+    "iteration": 2,
+    "path": "m1-mount-20261121-133400-add00232",
+    "exit_code": 0
+  },
+  {
+    "name": "failure_audit",
+    "iteration": 3,
+    "path": "m1-mount-20261121-133401-343b2b4a",
+    "exit_code": 0
+  },
+  {
+    "name": "benchmark",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133402-68b7bfd3",
+    "exit_code": 0
+  },
+  {
+    "name": "real_agent_pair",
+    "iteration": 1,
+    "path": "m1-mount-20261121-133413-e2e05309",
+    "exit_code": 0
+  }
+]

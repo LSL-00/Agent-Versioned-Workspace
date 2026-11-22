@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "root": "W:\\",
+  "termination": {
+    "controller_pid": 1804,
+    "holder_pid": 30684,
+    "termination_exit_code": 1,
+    "open_before_termination_error": 32,
+    "reopen_error": 0,
+    "kill_to_reopen_ns": 3784100,
+    "flushed_sha256": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677",
+    "read_while_held": "ABCD",
+    "read_after_termination": "ABCD",
+    "subsequent_write": "WXYZ",
+    "writes": [
+      {
+        "operation": "write",
+        "pid": 1804,
+        "file_id": 1,
+        "volume_id": 0,
+        "offset": 0,
+        "length": 4,
+        "bytes_hex": "41424344",
+        "sha256": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677",
+        "time_ns": 1795239226074041800
+      },
+      {
+        "operation": "write",
+        "pid": 1804,
+        "file_id": 1,
+        "volume_id": 0,
+        "offset": 0,
+        "length": 4,
+        "bytes_hex": "5758595a",
+        "sha256": "21e32f5321cad49ab4cf78ba5ed231e0f36d0c78d34108fda1be939f33fba149",
+        "time_ns": 1795239226143486700
+      }
+    ]
+  }
+}

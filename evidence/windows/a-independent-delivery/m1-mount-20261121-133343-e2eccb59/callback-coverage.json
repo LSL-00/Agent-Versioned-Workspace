@@ -1,0 +1,73 @@
+{
+  "result": "MATCHED_HANDLE_ORIGINS",
+  "cases": [
+    {
+      "case": "inherited",
+      "actual_reader_pid": 11860,
+      "expected_opener_pid": 4624,
+      "actual_bytes_hex": "4243",
+      "callbacks": [
+        {
+          "op": "read",
+          "file_id": "1",
+          "open_id": "4",
+          "offset": "1",
+          "length": "2",
+          "version": "v1",
+          "sequence": "1",
+          "opener_pid": "4624",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "15",
+          "utc_time_ns": "1795239223811049400",
+          "elapsed_ns": "277764900",
+          "before_version": "v1",
+          "after_version": "v1",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "3",
+          "mount_instance": "7164-1795239223533286500",
+          "opener_created_filetime": "134397128236836612",
+          "opener_executable": "E:\\Creativity\\python.exe"
+        }
+      ],
+      "opener_match": true
+    },
+    {
+      "case": "own_open",
+      "actual_reader_pid": 11860,
+      "expected_opener_pid": 11860,
+      "actual_bytes_hex": "44",
+      "callbacks": [
+        {
+          "op": "read",
+          "file_id": "1",
+          "open_id": "5",
+          "offset": "3",
+          "length": "1",
+          "version": "v1",
+          "sequence": "2",
+          "opener_pid": "11860",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "17",
+          "utc_time_ns": "1795239223811425000",
+          "elapsed_ns": "278139700",
+          "before_version": "v1",
+          "after_version": "v1",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "3",
+          "mount_instance": "7164-1795239223533286500",
+          "opener_created_filetime": "134397128237506374",
+          "opener_executable": "E:\\Creativity\\python.exe"
+        }
+      ],
+      "opener_match": true
+    }
+  ]
+}

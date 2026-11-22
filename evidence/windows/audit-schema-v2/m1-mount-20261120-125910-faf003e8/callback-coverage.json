@@ -1,0 +1,208 @@
+{
+  "result": "MEASURED",
+  "observations": [
+    {
+      "operation": "open_and_map",
+      "version": "v2",
+      "pid": 12088,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_first",
+      "version": "v2",
+      "pid": 12088,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "9",
+          "offset": "0",
+          "length": "4096",
+          "version": "v2",
+          "sequence": "2",
+          "opener_pid": "12088",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "19",
+          "utc_time_ns": "1795150750527329600",
+          "elapsed_ns": "271425300",
+          "before_version": "v2",
+          "after_version": "v2",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "2",
+          "mount_instance": "42040-1795150750255905200"
+        }
+      ],
+      "matching_sequences": [
+        "2"
+      ]
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 12088,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 12088,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 12088,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 12088,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "ordinary_read",
+      "version": "v2",
+      "pid": 12088,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "10",
+          "offset": "65",
+          "length": "2",
+          "version": "v2",
+          "sequence": "3",
+          "opener_pid": "12088",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "21",
+          "utc_time_ns": "1795150750527939400",
+          "elapsed_ns": "272034900",
+          "before_version": "v2",
+          "after_version": "v2",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "2",
+          "mount_instance": "42040-1795150750255905200"
+        }
+      ],
+      "matching_sequences": [
+        "3"
+      ]
+    },
+    {
+      "operation": "open_and_map",
+      "version": "v3",
+      "pid": 44460,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_first",
+      "version": "v3",
+      "pid": 44460,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "14",
+          "offset": "0",
+          "length": "4096",
+          "version": "v3",
+          "sequence": "5",
+          "opener_pid": "44460",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "32",
+          "utc_time_ns": "1795150750593346200",
+          "elapsed_ns": "337441700",
+          "before_version": "v3",
+          "after_version": "v3",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "2",
+          "mount_instance": "42040-1795150750255905200"
+        }
+      ],
+      "matching_sequences": [
+        "5"
+      ]
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 44460,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 44460,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 44460,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 44460,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "ordinary_read",
+      "version": "v3",
+      "pid": 44460,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "15",
+          "offset": "65",
+          "length": "2",
+          "version": "v3",
+          "sequence": "6",
+          "opener_pid": "44460",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "34",
+          "utc_time_ns": "1795150750594112600",
+          "elapsed_ns": "338208100",
+          "before_version": "v3",
+          "after_version": "v3",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "2",
+          "mount_instance": "42040-1795150750255905200"
+        }
+      ],
+      "matching_sequences": [
+        "6"
+      ]
+    }
+  ],
+  "target_reads_outside_windows": []
+}

@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-20",
+  "base_commit": "059c778a6f8ce755301553df7b89fa86606d98c3",
+  "os_build": "26200",
+  "python_version": "Python 3.8.3",
+  "powershell_version": "7.6.9",
+  "agent_version": "codex-cli 0.170.0",
+  "agent_sha256": "8D06DC231DBA649C7D48D3EECAB239C452A1AC498C41DD6492A6F301B90A22CE",
+  "agent_package": "@openai/codex@0.170.0-win32-x64",
+  "agent_license": "Apache-2.0",
+  "package_sha512": "78D9421AF49328C7A0AA8D51D0F3DF01FD23390A7C3867D61FC597D94C93B5137A13F60E79C267CF89F55FD9486F4D8EF1975AFCBBFAFD6493EFEF26B9F4D54B",
+  "mount_sha256": "B942DDC641D121A94E541D8793213A127C457E80D789849A6C2BC130349B22FD",
+  "mount_backend": "memory",
+  "agent_access": "fixture_tools",
+  "model": "CLI default, not pinned"
+}

@@ -1,0 +1,67 @@
+{
+  "exit": 0,
+  "root": {
+    "pid": 18180,
+    "created_filetime": "134396230660446807"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 18180
+    },
+    {
+      "kind": "new_process",
+      "pid": 48704
+    },
+    {
+      "kind": "new_process",
+      "pid": 52184
+    },
+    {
+      "kind": "new_process",
+      "pid": 52092
+    },
+    {
+      "kind": "new_process",
+      "pid": 46724
+    },
+    {
+      "kind": "new_process",
+      "pid": 19288
+    },
+    {
+      "kind": "exit_process",
+      "pid": 19288
+    },
+    {
+      "kind": "exit_process",
+      "pid": 52092
+    },
+    {
+      "kind": "exit_process",
+      "pid": 46724
+    },
+    {
+      "kind": "exit_process",
+      "pid": 18180
+    }
+  ],
+  "command": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--sandbox",
+    "workspace-write",
+    "--config",
+    "windows.sandbox=\"unelevated\"",
+    "--json",
+    "--config",
+    "mcp_servers.repair.command=\"E:\\\\Creativity\\\\python.exe\"",
+    "--config",
+    "mcp_servers.repair.args=[\"-B\", \"I:\\\\2026OS\\\\tests\\\\agent_repair_truth.py\", \"--fixture-tools\", \"W:\\\\agent-repair\"]",
+    "--config",
+    "mcp_servers.repair.default_tools_approval_mode=\"approve\"",
+    "-"
+  ]
+}

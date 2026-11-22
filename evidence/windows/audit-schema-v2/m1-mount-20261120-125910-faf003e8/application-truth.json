@@ -1,0 +1,126 @@
+{
+  "result": "PASS",
+  "root": "W:\\",
+  "writer_pid": 49156,
+  "size": 4096,
+  "offset": 65,
+  "length": 2,
+  "epochs": [
+    {
+      "pid": 12088,
+      "file_id": 4,
+      "setup_window": [
+        2342,
+        2491
+      ],
+      "operations": [
+        {
+          "operation": "mapped_first",
+          "bytes_hex": "4243",
+          "log_window": [
+            2491,
+            2618
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "4243",
+          "log_window": [
+            2618,
+            2618
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "4243",
+          "log_window": [
+            2618,
+            2618
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "4243",
+          "log_window": [
+            2618,
+            2618
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "4243",
+          "log_window": [
+            2618,
+            2618
+          ]
+        },
+        {
+          "operation": "ordinary_read",
+          "bytes_hex": "4243",
+          "log_window": [
+            2768,
+            2894
+          ]
+        }
+      ]
+    },
+    {
+      "pid": 44460,
+      "file_id": 4,
+      "setup_window": [
+        4052,
+        4202
+      ],
+      "operations": [
+        {
+          "operation": "mapped_first",
+          "bytes_hex": "5859",
+          "log_window": [
+            4202,
+            4330
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "5859",
+          "log_window": [
+            4330,
+            4330
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "5859",
+          "log_window": [
+            4330,
+            4330
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "5859",
+          "log_window": [
+            4330,
+            4330
+          ]
+        },
+        {
+          "operation": "mapped_repeat",
+          "bytes_hex": "5859",
+          "log_window": [
+            4330,
+            4330
+          ]
+        },
+        {
+          "operation": "ordinary_read",
+          "bytes_hex": "5859",
+          "log_window": [
+            4480,
+            4606
+          ]
+        }
+      ]
+    }
+  ]
+}

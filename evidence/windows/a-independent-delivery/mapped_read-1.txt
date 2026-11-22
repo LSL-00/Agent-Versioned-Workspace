@@ -1,0 +1,4 @@
+PASS I:\2026OS\results\m1-mount-20261121-133344-2fbcceb4\application-truth.json
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133344-2fbcceb4
+MEASURED I:\2026OS\results\m1-mount-20261121-133344-2fbcceb4\callback-coverage.json
+PASS: 60 events, 6 versioned content operations

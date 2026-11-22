@@ -1,0 +1,167 @@
+[
+  {
+    "path": "src/windows-fs/build.ps1",
+    "git_blob": "a94d8c3397b26b5b31b4b43e29fbaa9a71a3d115",
+    "runtime_sha256": "B949D9AC643513BAD7C08118A3130142C2B9F91614252729422CDD6C4277F6D1"
+  },
+  {
+    "path": "src/windows-fs/memory_workspace.hpp",
+    "git_blob": "32561e6b8a4cd4dba2e1a42d5240d58ae255825a",
+    "runtime_sha256": "3C5293F8D91C73E8FA46985070FCAC7E1B3D2131882AA009862712D22CE919F4"
+  },
+  {
+    "path": "src/windows-fs/mount.cpp",
+    "git_blob": "bb45bb3916f72754527846f7e7d440dac37f5cf6",
+    "runtime_sha256": "F6E55744EB7A3316625E0B3CD9D1CFA98D075F014FC41AAC361AC9D043CADF49"
+  },
+  {
+    "path": "contracts/workspace_backend.hpp",
+    "git_blob": "939997e865507c7b28ecd9a8c32833c6d3b6343d",
+    "runtime_sha256": "90F21E7AD181552A4049F83D4813475B3EA05B98CD200133A1956BF10A26761A"
+  },
+  {
+    "path": "contracts/workspace_io.hpp",
+    "git_blob": "5d92f776b42a0f9826b904cb9bd7c1e65736ac37",
+    "runtime_sha256": "4486E6165AA2937D7971D69188F9234745DAF849F83761D731B8181724678235"
+  },
+  {
+    "path": "tests/agent_repair_truth.py",
+    "git_blob": "6706f763a2dc3c310ba9941a90327fcf2f11b6b9",
+    "runtime_sha256": "CD792BAD8E642660C82F688A3258E6DBA85F0E99E1EE2D0FAFBF046B0EAAF361"
+  },
+  {
+    "path": "tests/attribution_ground_truth.py",
+    "git_blob": "1891c41b5d71ea684cc90b42e60ea00e5938d20b",
+    "runtime_sha256": "AF0C1577D4D30F12D01DAA06EFF44FD623E28BAE3E1A2224F115978DB8AC7D66"
+  },
+  {
+    "path": "tests/check_agent_pair.py",
+    "git_blob": "26b96e7e7813fa546aa25bc59bfa0ca225f5a494",
+    "runtime_sha256": "3BA119BF2770A36F98BF451080BAE9E632A4AA07F8276581E6B7D804870023EB"
+  },
+  {
+    "path": "tests/check_audit_log.py",
+    "git_blob": "bb8c05b3a8c6dd233e4fabed9124f7cc07078913",
+    "runtime_sha256": "DF341787A059372A591BEB8894167603F2561E99E9D7147670EEB37356372AF7"
+  },
+  {
+    "path": "tests/check_cross_session_attribution.py",
+    "git_blob": "9ee6f7bf614f54ecace3f9e0db35d3675a6ad11f",
+    "runtime_sha256": "B78E49233DF9484A18FB1FF81C9EE4B4DD4032E7CC77CF0F69CCB21FA8989ECC"
+  },
+  {
+    "path": "tests/check_m1_callbacks.py",
+    "git_blob": "e687a49b95f9b03066f752f53246075923c0cf48",
+    "runtime_sha256": "60340151A54E199714FA2155ECF864D46AB88822C3616752434D96796F0E17F8"
+  },
+  {
+    "path": "tests/check_mount_attribution.py",
+    "git_blob": "9eb73e2f6df49e92f1c739cbe0566546831b4bea",
+    "runtime_sha256": "AA3497622E9D308DE8F711E0488D67302A4A18B5C4D93448771C1E11CCEC886A"
+  },
+  {
+    "path": "tests/cross_session_truth.py",
+    "git_blob": "32a41737a8d5585edee3d72a13d2a1f2a535b34f",
+    "runtime_sha256": "47C543E65D3086E386BD8192B8FC9517A2A5BB699E0E1B464CD250AF3F8DB337"
+  },
+  {
+    "path": "tests/delete_evidence_truth.py",
+    "git_blob": "40e6bdb57559744b529702933227c948b7222d78",
+    "runtime_sha256": "0965D200F0386F6DE7574B9AEBEF2A64DDCDBE906E39ADC645067E18277A6A59"
+  },
+  {
+    "path": "tests/directory_workflow_truth.py",
+    "git_blob": "551709ed16ff3e9ed6f77485ff6b1d8facde9488",
+    "runtime_sha256": "CDA1AAA3EEFB693E4E16DE8CFA4337DA79F611212BE959056A9A2E10C9C6594B"
+  },
+  {
+    "path": "tests/failure_audit_truth.py",
+    "git_blob": "2d6ff4592bf49abd6e91d24552c27c5c8b7738fc",
+    "runtime_sha256": "29660F3927EA75646EAA6AC567566EAAC2E17926ED0E28DBC336BD7823F62D6F"
+  },
+  {
+    "path": "tests/git_and_termination_truth.py",
+    "git_blob": "886686727125ab315a4d00c209ca4744bfcac15f",
+    "runtime_sha256": "997A702F8DC46484D457A7D5EC13D87FCD52F0C92713D7557ABAE6606AD647FD"
+  },
+  {
+    "path": "tests/inherited_handle_truth.py",
+    "git_blob": "fd1815c42f3ae72b771b75e500730593ad8280ba",
+    "runtime_sha256": "092AAB60872870D5E84334E990F3984A42F43149C810CC52B1C0CE5EB09077CF"
+  },
+  {
+    "path": "tests/maintenance_truth.py",
+    "git_blob": "07907f7c2a34b2a1877b688fe48a1498e0a45c7a",
+    "runtime_sha256": "788ACA774074FE3EDF035FA8B23D15852236B51C43C67718F1B165AC31B1D5BE"
+  },
+  {
+    "path": "tests/mapped_read_truth.py",
+    "git_blob": "db7c7e2e3135935c74d179adcbb677f566afd2ca",
+    "runtime_sha256": "406A7BE7C5BDD12CD01AA5EB02B248BE6CDA26DC879D3DCCEE175D871038734D"
+  },
+  {
+    "path": "tests/namespace_race_truth.py",
+    "git_blob": "75d5da33f4379dc0bd7ad7b35b08da222ad51fdf",
+    "runtime_sha256": "5C37C7979CDC427A6CD70CC20E311547C2637D68EC9C89525DE841F5F04CB859"
+  },
+  {
+    "path": "tests/root_creation_truth.py",
+    "git_blob": "8961efebc2080096225297230e5b6356435803f7",
+    "runtime_sha256": "CD78B6C9293BD9469E51422B262F9DE829DF746EF3704A4468C610152B1D41E5"
+  },
+  {
+    "path": "tests/root_namespace_truth.py",
+    "git_blob": "4836254511216ed256b7a081f229f7d85eadfbf4",
+    "runtime_sha256": "6EC99B1B1BC1DB6841815508736CFECBA8600B84FAD4ABE378DB796FD42FC452"
+  },
+  {
+    "path": "tests/run_a_acceptance.ps1",
+    "git_blob": "a79ce6137e54e1f210f77657decbe1ba6c2092ef",
+    "runtime_sha256": "1F3F1F041BD6EE2D6839B67299C76E01039988CD102F49B9E0239E5CDA4F8F24"
+  },
+  {
+    "path": "tests/run_m1_mount.ps1",
+    "git_blob": "8f17cae76a630187c037f54b17e276c1874947fb",
+    "runtime_sha256": "23E589BA8035F9860022A896932C235699D01092363F904098AED693C61153EC"
+  },
+  {
+    "path": "tests/run_windows_experiments.ps1",
+    "git_blob": "55d5a5f01036031f8d3275e8e04f9a2db23c91fd",
+    "runtime_sha256": "E78E0D9F10A3F549F8F70853F1543ECDDC7CB661244C2967EE49F6D9DF213461"
+  },
+  {
+    "path": "tests/two_process_io.py",
+    "git_blob": "a8e63970da83785f9a19a95c609f054601fc7f0d",
+    "runtime_sha256": "D1A9B43A6533D12545A20CD7EBC650A48A2404DE05071057A012C162BC550813"
+  },
+  {
+    "path": "tests/version_transition_truth.py",
+    "git_blob": "d9183f7af48733678faf100dc9974462fc6d1a91",
+    "runtime_sha256": "418D40FB1CCE7E57A1DE61A9739C1053F3F45A3B685AF02FAFEB23482188B297"
+  },
+  {
+    "path": "tests/windows_concurrency_truth.py",
+    "git_blob": "cba67c80fba02f3ccfd623b770e4d62968df9981",
+    "runtime_sha256": "FFD2EB086FEAE629DCAAB121F05872B177DB609BAA4E1EF0E3F683366172F10F"
+  },
+  {
+    "path": "tests/windows_file_smoke.ps1",
+    "git_blob": "e3394e53b2ef56cf18f620207df445c36a499912",
+    "runtime_sha256": "0EA65BD2821BC388C58252DB026DD9BF55F4589B2A878F22E7A56031E97551E9"
+  },
+  {
+    "path": "tests/windows_process_job.py",
+    "git_blob": "d5fb25fddb295b0ce4846cd2e7155730064d2288",
+    "runtime_sha256": "D2CBBFC328AC522C17007F20DB0D330F270E209B087046775E6DE6EC3140BD9F"
+  },
+  {
+    "path": "tests/workspace_benchmark.py",
+    "git_blob": "1a47d6fd3e9315934c13db045727d8a62f73f331",
+    "runtime_sha256": "9153B3D82ADE8DF6BD3F01719DBF848CEAD19154A822C1E307F3AEA51E198076"
+  },
+  {
+    "path": "tests/workspace_io_contract.cpp",
+    "git_blob": "5be11df5866fd5729f4b9d1aa4c29a56c08c9eda",
+    "runtime_sha256": "BA85D05026ECAC73EC55C8AA5AE855F5C0201E675D78BCA6F8551426B1AC95CE"
+  }
+]

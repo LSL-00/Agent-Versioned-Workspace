@@ -1,0 +1,4 @@
+PASS: three actors, two versions, repeated read on one open, and an unregistered control
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133350-1877b92c
+MATCH {'correct': 6, 'negative_unknown': 1} I:\2026OS\results\m1-mount-20261121-133350-1877b92c\callback-coverage.json
+PASS: 116 events, 7 versioned content operations

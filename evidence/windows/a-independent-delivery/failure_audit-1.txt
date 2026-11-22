@@ -1,0 +1,3 @@
+PASS: binary and spaced Unicode paths; failed writes preserve bytes and version; EOF and errors audited
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133359-2fcd152d
+PASS: 85 events, 8 versioned content operations

@@ -4,15 +4,27 @@
 
 当用户和多个编码智能体在同一个工作区修改代码时，我们希望知道是谁读写了哪个文件版本、改坏后能恢复到哪里，以及先前的测试结论还适不适用于现在的文件。项目计划在保留 Git 提交流程的同时，记录两次提交之间的文件操作和版本变化。
 
-**团队约定在 Windows 原生环境完成开发、联调、评测和演示。** 下文的命令从普通 Windows 终端（PowerShell）运行，检出仓库和测试基线放在本地 NTFS 目录。环境约定与设计见[实施计划与三人分工](proj62-实施计划与三人分工.md)。
+**团队约定在 Windows 原生环境完成开发、联调、评测和演示。** 下文的命令从普通 Windows 终端（PowerShell）运行，检出仓库和测试基线放在本地 NTFS 目录。环境约定与设计见[实施计划与三人分工](docs/proj62-实施计划与三人分工.md)。
 
 ## 当前进展
 
-**截至 2026-11-19，A 已在 Windows x64 实测 WinFsp 挂载、目录树读写、并发改名和删除、Python 单元测试，以及包含变基和完整性检查的 Git 工作流。** 后端在挂载进程内保存最新内容；进程重新启动后会回到初始状态。B 的持久化历史、检查点和恢复，以及 C 的真实 Agent 接入与全量归因评测仍待联调。
+设计方案、三人分工、成员 A 的工作总结和实验记录统一放在 [docs 文档目录](docs/)。
 
-4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
+[成员 A 阶段工作总结与任务交接](docs/proj62-A-阶段工作总结与任务交接.md)汇总了职责、代码位置、实验数据、复跑步骤、已知限制，以及现阶段 A/B/C 的接入任务和通过条件。
 
-两个受控会话的 Python 和 Git 进程已完成归因对照。继承句柄和延期删除用例说明，部分回调只能确定句柄打开者。只读内存映射在原生 NTFS 和 WinFsp 上各测三轮。在 WinFsp 上，从映射中首次取 2 字节时挂载层记录了 4096 字节以及对应文件版本，同一映射中接下来的 24 次重复读取均无新增回调。[归因实验记录](M1-归因实测记录.md) · [内存映射原始数据](evidence/windows/mapped-read)
+**截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 后端在挂载进程内保存最新内容，进程重新启动后会回到初始状态。B 尚未实现，持久化历史和恢复事务将在 WorkspaceBackend 接口上联调。C 的正式启动器和第二台 Windows 实际复现仍待完成。[A 独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
+
+独立验收包含扩展 C++ 契约和 18 种配置、共 24 次挂载实验。两个 Codex 会话通过 MCP 文件工具在同一挂载盘同时修复各自项目。schema 3 记录打开者进程创建时间及可执行路径，失败请求和 EOF 保留状态码。活动句柄释放后可以进入维护状态，阻止新打开并等待 B 执行管理事务。[验收数据](evidence/windows/a-independent-delivery)
+
+4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](docs/M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
+
+两个受控会话的 Python 和 Git 进程已完成归因对照。继承句柄和延期删除用例说明，部分回调只能确定句柄打开者。只读内存映射在原生 NTFS 和 WinFsp 上各测三轮。在 WinFsp 上，从映射中首次取 2 字节时挂载层记录了 4096 字节以及对应文件版本，同一映射中接下来的 24 次重复读取均无新增回调。[归因实验记录](docs/M1-归因实测记录.md) · [内存映射原始数据](evidence/windows/mapped-read)
+
+三主体交叉读写实验在同一个 WinFsp 工作区验证用户、甲乙两个 PowerShell 会话及其 Python 和 Git 工具。三轮中 18 条已登记操作均匹配主体、工具和版本，3 条未登记读取均保留为未知。[A3 实验记录](docs/M1-归因实测记录.md) · [原始数据](evidence/windows/cross-session)
+
+真实 Codex CLI 0.170.0 通过自研文件工具适配，在 W: 连续三轮修复了 Python 函数并通过两个测试。挂载日志能关联旧源码读取、修复写入和测试子进程读取新版本。原生沙箱工具的 WinFsp 写入存在 Access denied 兼容性问题，失败记录和适配范围已归档。[Agent 实验记录](docs/M1-归因实测记录.md) · [原始数据](evidence/windows/agent-repair)
+
+早期 schema 2 回归中的 10460 条事件及 659 条内容事件均通过自动审计校验。schema 3 在此基础上增加错误、空读及打开者进程实例字段，历史数据仍可复算，持久化审计由 B 的后端联调确认。[审计实验记录](docs/M1-归因实测记录.md) · [schema 2 原始数据](evidence/windows/audit-schema-v2)
 
 ## 目录与分工
 
@@ -28,7 +40,7 @@
 - **C → A 会话登记。** C 提供会话 ID、根进程 PID、创建时间和工具身份。A 提供可复跑的挂载入口、事件字段和证据覆盖范围，C 据此核对应用实际读到的结果。
 - **C ↔ B 管理与查询。** 对齐请求 ID、分支与目标修订，以及检查点、恢复、查询和派生的返回值。C 控制故障触发时机并提供预期结果，B 验证重启后已确认的版本和引用完整。ReadSet 记录读取时观察到的文件及其版本。
 
-完整职责、请求与响应样例及验收条件见[实施计划与三人分工](proj62-实施计划与三人分工.md)第 4 节。
+完整职责、请求与响应样例及验收条件见[实施计划与三人分工](docs/proj62-实施计划与三人分工.md)第 4 节。
 
 ## 在 Windows 上构建与验证
 
@@ -73,9 +85,25 @@ New-Item -ItemType Directory -Force .\build\ntfs-baseline | Out-Null
 .\tests\run_m1_mount.ps1 -Drive W: -GitWorkflow -InTreeGit
 .\tests\run_m1_mount.ps1 -Drive W: -Attribution -TrackJob
 .\tests\run_m1_mount.ps1 -Drive W: -MappedRead
+.\tests\run_m1_mount.ps1 -Drive W: -CrossSession
+.\tests\run_m1_mount.ps1 -Drive W: -Maintenance
+.\tests\run_m1_mount.ps1 -Drive W: -FailureAudit
 ~~~
 
-本仓库的 evidence/windows 保存了精选的 NTFS 基线 JSON 和性能实验原始数据。性能目录名对应实验记录中的本机运行编号。每个目录的 application-truth.json 包含原始样本；启用分段诊断的用例另附 profile.json。完整 TSV 可用实验记录中的命令重新生成。[实验说明](M1-自研挂载原型记录.md)
+每项正常挂载实验会在卸载后输出 `audit-check.json`，校验当前日志的事件序号、时间和内容版本链。强杀重启、关闭日志的诊断按各自实验口径收集结果。
+
+真实 Agent 实验需要已登录的独立 Codex CLI 0.170.0。将本机的独立 CLI 路径填入下面的变量。首次实验中，Windows 原生沙箱读写存在兼容性限制；`-AgentFixtureTools` 使用本项目实现的三个 MCP 工具读取测试文件、写入 Agent 生成的函数并启动固定测试。该次进程的工具授权限于这三个工具。默认模型由 CLI 选择，本轮未固定模型标识。
+
+~~~powershell
+$agent = 'C:\path\to\standalone\codex.exe'
+pwsh -NoProfile -File .\tests\run_m1_mount.ps1 -Drive W: -AgentRepair -AgentExecutable $agent -AgentFixtureTools
+pwsh -NoProfile -File .\tests\run_m1_mount.ps1 -Drive W: -AgentPair -AgentExecutable $agent -AgentFixtureTools
+pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $agent
+~~~
+
+复跑从同一份含错误的函数开始，先确认测试失败，随后收集 Agent 工具输出、源码差异及测试结果，再独立执行测试。应用真值、Job 成员记录、完整回调与成功或失败结果均保存到挂载外的运行目录。[实测环境、七轮尝试与数据说明](docs/M1-归因实测记录.md)
+
+本仓库的 evidence/windows 保存了精选的 NTFS 基线 JSON 和性能实验原始数据。性能目录名对应实验记录中的本机运行编号。每个目录的 application-truth.json 包含原始样本；启用分段诊断的用例另附 profile.json。完整 TSV 可用实验记录中的命令重新生成。[实验说明](docs/M1-自研挂载原型记录.md)
 
 ## 提交分支与联调流程
 

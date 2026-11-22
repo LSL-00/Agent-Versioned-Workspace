@@ -1,0 +1,216 @@
+{
+  "result": "MEASURED",
+  "observations": [
+    {
+      "operation": "open_and_map",
+      "version": "v2",
+      "pid": 38804,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_first",
+      "version": "v2",
+      "pid": 38804,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "9",
+          "offset": "0",
+          "length": "4096",
+          "version": "v2",
+          "sequence": "2",
+          "opener_pid": "38804",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "20",
+          "utc_time_ns": "1795239224899192600",
+          "elapsed_ns": "259070400",
+          "before_version": "v2",
+          "after_version": "v2",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "3",
+          "mount_instance": "35928-1795239224640123100",
+          "opener_created_filetime": "134397128248412463",
+          "opener_executable": "E:\\Creativity\\python.exe"
+        }
+      ],
+      "matching_sequences": [
+        "2"
+      ]
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 38804,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 38804,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 38804,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v2",
+      "pid": 38804,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "ordinary_read",
+      "version": "v2",
+      "pid": 38804,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "10",
+          "offset": "65",
+          "length": "2",
+          "version": "v2",
+          "sequence": "3",
+          "opener_pid": "38804",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "22",
+          "utc_time_ns": "1795239224899907600",
+          "elapsed_ns": "259785400",
+          "before_version": "v2",
+          "after_version": "v2",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "3",
+          "mount_instance": "35928-1795239224640123100",
+          "opener_created_filetime": "134397128248412463",
+          "opener_executable": "E:\\Creativity\\python.exe"
+        }
+      ],
+      "matching_sequences": [
+        "3"
+      ]
+    },
+    {
+      "operation": "open_and_map",
+      "version": "v3",
+      "pid": 36608,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_first",
+      "version": "v3",
+      "pid": 36608,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "14",
+          "offset": "0",
+          "length": "4096",
+          "version": "v3",
+          "sequence": "5",
+          "opener_pid": "36608",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "34",
+          "utc_time_ns": "1795239224967135300",
+          "elapsed_ns": "327013400",
+          "before_version": "v3",
+          "after_version": "v3",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "3",
+          "mount_instance": "35928-1795239224640123100",
+          "opener_created_filetime": "134397128249080794",
+          "opener_executable": "E:\\Creativity\\python.exe"
+        }
+      ],
+      "matching_sequences": [
+        "5"
+      ]
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 36608,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 36608,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 36608,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "mapped_repeat",
+      "version": "v3",
+      "pid": 36608,
+      "target_reads": [],
+      "matching_sequences": []
+    },
+    {
+      "operation": "ordinary_read",
+      "version": "v3",
+      "pid": 36608,
+      "target_reads": [
+        {
+          "op": "read",
+          "file_id": "4",
+          "open_id": "15",
+          "offset": "65",
+          "length": "2",
+          "version": "v3",
+          "sequence": "6",
+          "opener_pid": "36608",
+          "evidence": "opening_process",
+          "old_path": "",
+          "new_path": "",
+          "replaced_file_id": "",
+          "event_sequence": "36",
+          "utc_time_ns": "1795239224967832000",
+          "elapsed_ns": "327709800",
+          "before_version": "v3",
+          "after_version": "v3",
+          "status": "SUCCESS",
+          "branch": "main",
+          "schema_version": "3",
+          "mount_instance": "35928-1795239224640123100",
+          "opener_created_filetime": "134397128249080794",
+          "opener_executable": "E:\\Creativity\\python.exe"
+        }
+      ],
+      "matching_sequences": [
+        "6"
+      ]
+    }
+  ],
+  "target_reads_outside_windows": []
+}

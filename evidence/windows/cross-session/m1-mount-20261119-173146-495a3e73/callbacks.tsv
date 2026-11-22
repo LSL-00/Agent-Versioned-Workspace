@@ -1,0 +1,102 @@
+op	file_id	open_id	offset	length	version	sequence	opener_pid	evidence	old_path	new_path	replaced_file_id
+open	2	1	0	0		0	27712	opening_process		\	
+close	2	1	0	0		0	27712	opening_process			
+open	1	2	0	0		0	39916	opening_process		\sample.bin	
+close	1	2	0	0		0	39916	opening_process			
+open	2	3	0	0		0	19712	opening_process		\	
+close	2	3	0	0		0	19712	opening_process			
+open	2	4	0	0		0	19712	opening_process		\	
+close	2	4	0	0		0	19712	opening_process			
+create	3	5	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl	
+close	3	5	0	0		0	19712	opening_process			
+open	2	6	0	0		0	27312	opening_process		\	
+close	2	6	0	0		0	27312	opening_process			
+open	2	7	0	0		0	27312	opening_process		\	
+close	2	7	0	0		0	27312	opening_process			
+open	2	8	0	0		0	27312	opening_process		\	
+close	2	8	0	0		0	27312	opening_process			
+open	2	9	0	0		0	27312	opening_process		\	
+close	2	9	0	0		0	27312	opening_process			
+open	2	10	0	0		0	18604	opening_process		\	
+close	2	10	0	0		0	18604	opening_process			
+open	2	11	0	0		0	4272	opening_process		\	
+close	2	11	0	0		0	4272	opening_process			
+open	2	12	0	0		0	4272	opening_process		\	
+close	2	12	0	0		0	4272	opening_process			
+open	2	13	0	0		0	4272	opening_process		\	
+close	2	13	0	0		0	4272	opening_process			
+open	2	14	0	0		0	4272	opening_process		\	
+close	2	14	0	0		0	4272	opening_process			
+open	3	15	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl	
+close	3	15	0	0		0	19712	opening_process			
+open	3	16	0	0		0	19712	opening_process		\PROJ62-CROSS-JTMF_UWL	
+close	3	16	0	0		0	19712	opening_process			
+create	4	17	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+write	4	17	0	4	v2	1	19712	opening_process			
+close	4	17	0	0		0	19712	opening_process			
+open	4	18	0	0		0	40328	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+read	4	18	1	2	v2	2	40328	opening_process			
+open	3	19	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl	
+close	3	19	0	0		0	19712	opening_process			
+open	3	20	0	0		0	19712	opening_process		\PROJ62-CROSS-JTMF_UWL	
+close	3	20	0	0		0	19712	opening_process			
+open	4	21	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+write	4	21	0	4	v3	3	19712	opening_process			
+close	4	21	0	0		0	19712	opening_process			
+open	4	22	0	0		0	4132	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+read	4	22	1	2	v3	4	4132	opening_process			
+open	3	23	0	0		0	4132	opening_process		\proj62-cross-jtmf_uwl	
+close	3	23	0	0		0	4132	opening_process			
+open	3	24	0	0		0	16136	opening_process		\proj62-cross-jtmf_uwl	
+open	3	25	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+open	3	26	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+close	3	26	0	0		0	41180	opening_process			
+open	3	27	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+close	3	27	0	0		0	41180	opening_process			
+open	3	28	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+close	3	28	0	0		0	41180	opening_process			
+open	3	29	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+close	3	29	0	0		0	41180	opening_process			
+open	3	30	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+close	3	30	0	0		0	41180	opening_process			
+open	2	31	0	0		0	41180	opening_process		\	
+close	2	31	0	0		0	41180	opening_process			
+open	3	32	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+close	3	32	0	0		0	41180	opening_process			
+open	3	33	0	0		0	41180	opening_process		\proj62-cross-jtmf_uwl	
+close	3	33	0	0		0	41180	opening_process			
+open	4	34	0	0		0	41180	opening_process		\PROJ62-CROSS-JTMF_UWL\sample.bin	
+read	4	34	0	4	v3	5	41180	opening_process			
+close	4	34	0	0		0	41180	opening_process			
+close	3	25	0	0		0	41180	opening_process			
+close	3	24	0	0		0	16136	opening_process			
+open	4	35	0	0		0	4132	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+close	4	35	0	0		0	4132	opening_process			
+read	4	18	1	2	v3	6	40328	opening_process			
+open	4	36	0	0		0	23592	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+read	4	36	1	2	v3	7	23592	opening_process			
+close	4	36	0	0		0	23592	opening_process			
+close	4	22	0	0		0	4132	opening_process			
+close	4	18	0	0		0	40328	opening_process			
+open	3	37	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl	
+close	3	37	0	0		0	19712	opening_process			
+open	3	38	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl	
+close	3	38	0	0		0	19712	opening_process			
+open	4	39	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+close	4	39	0	0		0	19712	opening_process			
+open	3	40	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl	
+close	3	40	0	0		0	19712	opening_process			
+open	3	41	0	0		0	19712	opening_process		\PROJ62-CROSS-JTMF_UWL	
+close	3	41	0	0		0	19712	opening_process			
+open	4	42	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl\sample.bin	
+delete_intent	4	42	0	0		0	19712	opening_process	\PROJ62-CROSS-JTMF_UWL\SAMPLE.BIN		
+delete	4	42	0	0	v3	8	19712	opening_process	\PROJ62-CROSS-JTMF_UWL\SAMPLE.BIN		
+close	4	42	0	0		0	19712	opening_process			
+open	2	43	0	0		0	19712	opening_process		\	
+close	2	43	0	0		0	19712	opening_process			
+open	2	44	0	0		0	19712	opening_process		\	
+close	2	44	0	0		0	19712	opening_process			
+open	3	45	0	0		0	19712	opening_process		\proj62-cross-jtmf_uwl	
+delete_intent	3	45	0	0		0	19712	opening_process	\PROJ62-CROSS-JTMF_UWL		
+delete	3	45	0	0	v1	9	19712	opening_process	\PROJ62-CROSS-JTMF_UWL		
+close	3	45	0	0		0	19712	opening_process			

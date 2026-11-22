@@ -1,0 +1,11 @@
+{
+  "os_build": "26200",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics      ",
+  "logical_processors": 16,
+  "physical_memory_bytes": 16419332096,
+  "compiler": "g++.exe (Rev6, Built by MSYS2 project) 16.2.0",
+  "git": "git version 2.45.1.windows.1",
+  "winfsp": "2.1.25156.ddca7bd",
+  "backend": "memory",
+  "performance_log": "Per-round raw samples are in the benchmark application-truth.json"
+}

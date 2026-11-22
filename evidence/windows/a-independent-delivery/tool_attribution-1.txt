@@ -1,0 +1,81 @@
+PASS: 2 PowerShell roots, 2 Python tools, 1 Git tool, 4 checked reads
+{
+  "result": "MATCHED_OBSERVED_READS",
+  "direct_launch_matches": 2,
+  "matched_tools": 3,
+  "total_tools": 3,
+  "tools": [
+    {
+      "session": "alpha",
+      "tool": "python",
+      "launch_pid": 26688,
+      "matched_process_pid": 26688,
+      "identity_evidence": "launch_pid",
+      "matched_open_ids": [
+        "20"
+      ],
+      "reads": [
+        {
+          "offset": 1,
+          "length": 2,
+          "sequence": 1,
+          "version": "v1"
+        },
+        {
+          "offset": 1,
+          "length": 2,
+          "sequence": 2,
+          "version": "v1"
+        }
+      ],
+      "expected_read_ranges_match": true
+    },
+    {
+      "session": "beta",
+      "tool": "python",
+      "launch_pid": 12900,
+      "matched_process_pid": 12900,
+      "identity_evidence": "launch_pid",
+      "matched_open_ids": [
+        "38"
+      ],
+      "reads": [
+        {
+          "offset": 1,
+          "length": 2,
+          "sequence": 3,
+          "version": "v1"
+        },
+        {
+          "offset": 1,
+          "length": 2,
+          "sequence": 4,
+          "version": "v1"
+        }
+      ],
+      "expected_read_ranges_match": true
+    },
+    {
+      "session": "beta",
+      "tool": "git",
+      "launch_pid": 37224,
+      "matched_process_pid": 15128,
+      "identity_evidence": "job_membership_and_git_trace",
+      "matched_open_ids": [
+        "51"
+      ],
+      "reads": [
+        {
+          "offset": 0,
+          "length": 4,
+          "sequence": 5,
+          "version": "v1"
+        }
+      ],
+      "expected_read_ranges_match": true
+    }
+  ],
+  "reads_from_other_pids": []
+}
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133340-5b853ef2
+PASS: 110 events, 5 versioned content operations

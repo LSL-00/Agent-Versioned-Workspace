@@ -1,0 +1,8 @@
+{
+  "mount_sha256": "E3C0AB7382727DA176A2B7388B2EA15445BC39F5FAD72846651A6DBEB85625FA",
+  "base_commit": "059c778a6f8ce755301553df7b89fa86606d98c3",
+  "schema": 2,
+  "backend": "memory",
+  "branch": "main",
+  "date": "2026-11-20"
+}

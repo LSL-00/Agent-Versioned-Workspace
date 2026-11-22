@@ -1,0 +1,3 @@
+PASS: shared read, conflicting write open, terminate holder, reopen and overwrite
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133345-d6532380
+PASS: 56 events, 5 versioned content operations

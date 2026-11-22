@@ -1,0 +1,2 @@
+# Byte offsets in the truth report refer to these original TSV files.
+callbacks.tsv -text whitespace=-blank-at-eol

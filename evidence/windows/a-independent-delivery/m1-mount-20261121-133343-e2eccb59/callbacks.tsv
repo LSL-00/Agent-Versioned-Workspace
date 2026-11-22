@@ -1,0 +1,20 @@
+op	file_id	open_id	offset	length	version	sequence	opener_pid	evidence	old_path	new_path	replaced_file_id	event_sequence	utc_time_ns	elapsed_ns	before_version	after_version	status	branch	schema_version	mount_instance	opener_created_filetime	opener_executable
+open	2	1	0	0		0	33408	opening_process		\		1	1795239223547531900	14247300			SUCCESS	main	3	7164-1795239223533286500	134397100696916284	C:\Users\慕语请\AppData\Local\Microsoft\OneDrive\26.212.1029.0006\OneDrive.Sync.Service.exe
+close	2	1	0	0		0	33408	opening_process				2	1795239223548007800	14722500			SUCCESS	main	3	7164-1795239223533286500	134397100696916284	C:\Users\慕语请\AppData\Local\Microsoft\OneDrive\26.212.1029.0006\OneDrive.Sync.Service.exe
+lookup_error	0	0	0	0		0	15724	request_process		\autorun.inf		3	1795239223659044300	125759400			0xC0000034	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+lookup_error	0	0	0	0		0	15724	request_process		\autorun.inf		4	1795239223659422400	126137100			0xC0000034	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+lookup_error	0	0	0	0		0	15724	request_process		\autorun.inf		5	1795239223659559100	126273700			0xC0000034	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+lookup_error	0	0	0	0		0	15724	request_process		\autorun.inf		6	1795239223659671400	126386100			0xC0000034	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+lookup_error	0	0	0	0		0	15724	request_process		\autorun.inf		7	1795239223659839800	126554500			0xC0000034	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+open	2	2	0	0		0	15724	opening_process		\		8	1795239223660330400	127045000			SUCCESS	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+close	2	2	0	0		0	15724	opening_process				9	1795239223660506400	127221200			SUCCESS	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+lookup_error	0	0	0	0		0	15724	request_process		\AutoRun.inf		10	1795239223661003500	127718200			0xC0000034	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+lookup_error	0	0	0	0		0	15724	request_process		\AutoRun.inf		11	1795239223661167000	127881700			0xC0000034	main	3	7164-1795239223533286500	134397099030068164	C:\Windows\explorer.exe
+open	1	3	0	0		0	34580	opening_process		\sample.bin		12	1795239223678801500	145516500			SUCCESS	main	3	7164-1795239223533286500	134397128229120063	C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1118-904-0_26.1118.904.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.exe
+close	1	3	0	0		0	34580	opening_process				13	1795239223678995300	145710100			SUCCESS	main	3	7164-1795239223533286500	134397128229120063	C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1118-904-0_26.1118.904.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.exe
+open	1	4	0	0		0	4624	opening_process		\sample.bin		14	1795239223749615800	216330800			SUCCESS	main	3	7164-1795239223533286500	134397128236836612	E:\Creativity\python.exe
+read	1	4	1	2	v1	1	4624	opening_process				15	1795239223811049400	277764900	v1	v1	SUCCESS	main	3	7164-1795239223533286500	134397128236836612	E:\Creativity\python.exe
+open	1	5	0	0		0	11860	opening_process		\sample.bin		16	1795239223811319100	278033900			SUCCESS	main	3	7164-1795239223533286500	134397128237506374	E:\Creativity\python.exe
+read	1	5	3	1	v1	2	11860	opening_process				17	1795239223811425000	278139700	v1	v1	SUCCESS	main	3	7164-1795239223533286500	134397128237506374	E:\Creativity\python.exe
+close	1	5	0	0		0	11860	opening_process				18	1795239223811523000	278237600			SUCCESS	main	3	7164-1795239223533286500	134397128237506374	E:\Creativity\python.exe
+close	1	4	0	0		0	4624	opening_process				19	1795239223828928900	295644200			SUCCESS	main	3	7164-1795239223533286500	134397128236836612	E:\Creativity\python.exe

@@ -1,0 +1,26 @@
+{
+  "result": "GAPS_OBSERVED",
+  "agent_exit": 0,
+  "agent_test": null,
+  "independent_test": {
+    "exit": 1,
+    "stdout": "PROJ62_TEST_PID=13636\n",
+    "stderr": "F.\n======================================================================\nFAIL: test_discount (__main__.TotalsTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"test_totals.py\", line 9, in test_discount\n    self.assertEqual(total_after_discount(1000, 15), 850)\nAssertionError: 1150 != 850\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "test_unchanged": true,
+  "initial_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+  "repaired_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+  "initial_file_id": 4,
+  "repaired_file_id": 4,
+  "log_window": [
+    8589,
+    109045
+  ],
+  "coverage": {
+    "agent_initial_reads": [],
+    "agent_source_writes": [],
+    "test_source_reads": [],
+    "test_process_in_job": false,
+    "root_in_job": true
+  }
+}

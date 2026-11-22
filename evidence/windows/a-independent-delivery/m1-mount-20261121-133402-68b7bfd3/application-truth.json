@@ -1,0 +1,84 @@
+{
+  "platform": "Windows-10-10.0.26100-SP0",
+  "python": "3.8.3",
+  "roots": {
+    "baseline": "I:\\2026OS\\results\\m1-mount-20261121-133402-68b7bfd3",
+    "mount": "W:\\"
+  },
+  "parameters": {
+    "file_count": 1000,
+    "file_bytes": 4096,
+    "repeats": 3,
+    "sync_each": false,
+    "warmup_per_group": 1,
+    "split_write": false,
+    "mount_logging": "on"
+  },
+  "raw": [
+    {
+      "write_ns": 299265900,
+      "read_verify_ns": 62147500,
+      "total_ns": 361413400,
+      "bytes_each_direction": 4096000,
+      "run": 1,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 608278700,
+      "read_verify_ns": 295191800,
+      "total_ns": 903470500,
+      "bytes_each_direction": 4096000,
+      "run": 1,
+      "group": "mount"
+    },
+    {
+      "write_ns": 597341300,
+      "read_verify_ns": 286874500,
+      "total_ns": 884215800,
+      "bytes_each_direction": 4096000,
+      "run": 2,
+      "group": "mount"
+    },
+    {
+      "write_ns": 282317800,
+      "read_verify_ns": 46974100,
+      "total_ns": 329291900,
+      "bytes_each_direction": 4096000,
+      "run": 2,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 282371500,
+      "read_verify_ns": 53810300,
+      "total_ns": 336181800,
+      "bytes_each_direction": 4096000,
+      "run": 3,
+      "group": "baseline"
+    },
+    {
+      "write_ns": 590959300,
+      "read_verify_ns": 294856900,
+      "total_ns": 885816200,
+      "bytes_each_direction": 4096000,
+      "run": 3,
+      "group": "mount"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "median_total_ns": 336181800,
+      "median_write_ns": 282371500,
+      "median_read_verify_ns": 53810300,
+      "min_total_ns": 329291900,
+      "max_total_ns": 361413400
+    },
+    "mount": {
+      "median_total_ns": 885816200,
+      "median_write_ns": 597341300,
+      "median_read_verify_ns": 294856900,
+      "min_total_ns": 884215800,
+      "max_total_ns": 903470500
+    }
+  },
+  "mount_overhead_ratio": 1.6349320516458654
+}

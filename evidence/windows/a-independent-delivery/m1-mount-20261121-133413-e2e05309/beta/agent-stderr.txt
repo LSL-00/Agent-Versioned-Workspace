@@ -1,0 +1,2 @@
+2026-11-21T05:34:13.813356Z ERROR codex_skills_extension::host_service: failed to install system skills: io error while remove existing system skills dir: 拒绝访问。 (os error 5)
+2026-11-21T05:34:17.980597Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell

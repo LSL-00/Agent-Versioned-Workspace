@@ -1,0 +1,184 @@
+{
+  "user": {
+    "pid": 33520,
+    "created_filetime": "134395543011867913"
+  },
+  "sessions": {
+    "alpha": {
+      "root": {
+        "pid": 38564,
+        "created_filetime": "134395543012653769"
+      },
+      "python": {
+        "pid": 14244,
+        "created_filetime": "134395543015056972"
+      },
+      "job_notifications": [
+        {
+          "kind": "new_process",
+          "pid": 38564
+        },
+        {
+          "kind": "new_process",
+          "pid": 14244
+        },
+        {
+          "kind": "exit_process",
+          "pid": 14244
+        },
+        {
+          "kind": "exit_process",
+          "pid": 38564
+        }
+      ]
+    },
+    "beta": {
+      "root": {
+        "pid": 39496,
+        "created_filetime": "134395543015763140"
+      },
+      "python": {
+        "pid": 33556,
+        "created_filetime": "134395543018136719"
+      },
+      "job_notifications": [
+        {
+          "kind": "new_process",
+          "pid": 39496
+        },
+        {
+          "kind": "new_process",
+          "pid": 33556
+        },
+        {
+          "kind": "new_process",
+          "pid": 27552
+        },
+        {
+          "kind": "new_process",
+          "pid": 16192
+        },
+        {
+          "kind": "exit_process",
+          "pid": 16192
+        },
+        {
+          "kind": "exit_process",
+          "pid": 27552
+        },
+        {
+          "kind": "exit_process",
+          "pid": 33556
+        },
+        {
+          "kind": "exit_process",
+          "pid": 39496
+        }
+      ],
+      "git_trace": [
+        {
+          "event": "version",
+          "sid": "20261119T093141.916306Z-H4a31c5fb-P00003f40",
+          "thread": "main",
+          "time": "2026-11-19T09:31:41.922816Z",
+          "file": "common-main.c",
+          "line": 55,
+          "evt": "3",
+          "exe": "2.45.1.windows.1"
+        },
+        {
+          "event": "start",
+          "sid": "20261119T093141.916306Z-H4a31c5fb-P00003f40",
+          "thread": "main",
+          "time": "2026-11-19T09:31:41.922816Z",
+          "file": "common-main.c",
+          "line": 56,
+          "t_abs": 0.007236,
+          "argv": [
+            "git.exe",
+            "hash-object",
+            "--no-filters",
+            "--",
+            "sample.bin"
+          ]
+        },
+        {
+          "event": "data_json",
+          "sid": "20261119T093141.916306Z-H4a31c5fb-P00003f40",
+          "thread": "main",
+          "time": "2026-11-19T09:31:41.946817Z",
+          "file": "compat/win32/trace2_win32_process_info.c",
+          "line": 120,
+          "repo": 0,
+          "t_abs": 0.031301,
+          "t_rel": 0.031301,
+          "nesting": 1,
+          "category": "process",
+          "key": "windows/ancestry",
+          "value": [
+            "git.exe",
+            "python.exe",
+            "pwsh.exe",
+            "python.exe",
+            "pwsh.exe",
+            "pwsh.exe",
+            "codex.exe",
+            "ChatGPT.exe",
+            "sihost.exe",
+            "svchost.exe",
+            "(truncated)"
+          ]
+        },
+        {
+          "event": "cmd_name",
+          "sid": "20261119T093141.916306Z-H4a31c5fb-P00003f40",
+          "thread": "main",
+          "time": "2026-11-19T09:31:41.946817Z",
+          "file": "git.c",
+          "line": 466,
+          "name": "hash-object",
+          "hierarchy": "hash-object"
+        },
+        {
+          "event": "data_json",
+          "sid": "20261119T093141.916306Z-H4a31c5fb-P00003f40",
+          "thread": "main",
+          "time": "2026-11-19T09:31:41.948815Z",
+          "file": "compat/win32/trace2_win32_process_info.c",
+          "line": 168,
+          "repo": 0,
+          "t_abs": 0.033895,
+          "t_rel": 0.033895,
+          "nesting": 1,
+          "category": "process",
+          "key": "windows/memory",
+          "value": {
+            "PageFaultCount": 10208,
+            "PeakWorkingSetSize": 10301440,
+            "PeakPagefileUsage": 36765696
+          }
+        },
+        {
+          "event": "exit",
+          "sid": "20261119T093141.916306Z-H4a31c5fb-P00003f40",
+          "thread": "main",
+          "time": "2026-11-19T09:31:41.948815Z",
+          "file": "git.c",
+          "line": 724,
+          "t_abs": 0.033917,
+          "code": 0
+        },
+        {
+          "event": "atexit",
+          "sid": "20261119T093141.916306Z-H4a31c5fb-P00003f40",
+          "thread": "main",
+          "time": "2026-11-19T09:31:41.948815Z",
+          "file": "trace2/tr2_tgt_event.c",
+          "line": 205,
+          "t_abs": 0.033927,
+          "code": 0
+        }
+      ]
+    }
+  }
+}

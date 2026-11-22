@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "stdout": "PROJ62_TEST_PID=42140\n",
+  "stderr": "F.\n======================================================================\nFAIL: test_discount (__main__.TotalsTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"test_totals.py\", line 9, in test_discount\n    self.assertEqual(total_after_discount(1000, 15), 850)\nAssertionError: 1150 != 850\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nFAILED (failures=1)\n"
+}

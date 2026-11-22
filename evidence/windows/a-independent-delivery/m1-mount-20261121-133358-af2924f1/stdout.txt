@@ -1,0 +1,5 @@
+Mounted at W:. Press Enter to stop.
+{"control":"busy","active_handles":1}
+{"control":"prepared","active_handles":0}
+{"control":"already_prepared","active_handles":0}
+{"control":"resumed","active_handles":0}

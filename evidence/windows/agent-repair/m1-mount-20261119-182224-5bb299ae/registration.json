@@ -1,0 +1,141 @@
+{
+  "exit": 0,
+  "root": {
+    "pid": 10876,
+    "created_filetime": "134395573453478210"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 10876
+    },
+    {
+      "kind": "new_process",
+      "pid": 11588
+    },
+    {
+      "kind": "new_process",
+      "pid": 39180
+    },
+    {
+      "kind": "new_process",
+      "pid": 29468
+    },
+    {
+      "kind": "new_process",
+      "pid": 34956
+    },
+    {
+      "kind": "new_process",
+      "pid": 26340
+    },
+    {
+      "kind": "new_process",
+      "pid": 24568
+    },
+    {
+      "kind": "exit_process",
+      "pid": 29468
+    },
+    {
+      "kind": "exit_process",
+      "pid": 34956
+    },
+    {
+      "kind": "exit_process",
+      "pid": 26340
+    },
+    {
+      "kind": "exit_process",
+      "pid": 24568
+    },
+    {
+      "kind": "new_process",
+      "pid": 19268
+    },
+    {
+      "kind": "new_process",
+      "pid": 33980
+    },
+    {
+      "kind": "new_process",
+      "pid": 38104
+    },
+    {
+      "kind": "new_process",
+      "pid": 42900
+    },
+    {
+      "kind": "exit_process",
+      "pid": 38104
+    },
+    {
+      "kind": "exit_process",
+      "pid": 42900
+    },
+    {
+      "kind": "exit_process",
+      "pid": 19268
+    },
+    {
+      "kind": "exit_process",
+      "pid": 33980
+    },
+    {
+      "kind": "new_process",
+      "pid": 16180
+    },
+    {
+      "kind": "new_process",
+      "pid": 19796
+    },
+    {
+      "kind": "exit_process",
+      "pid": 16180
+    },
+    {
+      "kind": "exit_process",
+      "pid": 19796
+    },
+    {
+      "kind": "new_process",
+      "pid": 10144
+    },
+    {
+      "kind": "new_process",
+      "pid": 42876
+    },
+    {
+      "kind": "exit_process",
+      "pid": 10144
+    },
+    {
+      "kind": "exit_process",
+      "pid": 42876
+    },
+    {
+      "kind": "exit_process",
+      "pid": 11588
+    },
+    {
+      "kind": "exit_process",
+      "pid": 39180
+    },
+    {
+      "kind": "exit_process",
+      "pid": 10876
+    }
+  ],
+  "command": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--sandbox",
+    "workspace-write",
+    "--config",
+    "windows.sandbox=\"unelevated\"",
+    "--json",
+    "-"
+  ]
+}

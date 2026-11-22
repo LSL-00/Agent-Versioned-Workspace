@@ -1,0 +1,18 @@
+{
+  "baseline": {
+    "median_total_ns": 336181800,
+    "median_write_ns": 282371500,
+    "median_read_verify_ns": 53810300,
+    "min_total_ns": 329291900,
+    "max_total_ns": 361413400
+  },
+  "mount": {
+    "median_total_ns": 885816200,
+    "median_write_ns": 597341300,
+    "median_read_verify_ns": 294856900,
+    "min_total_ns": 884215800,
+    "max_total_ns": 903470500
+  }
+}
+Evidence directory: I:\2026OS\results\m1-mount-20261121-133402-68b7bfd3
+PASS: 84087 events, 8000 versioned content operations

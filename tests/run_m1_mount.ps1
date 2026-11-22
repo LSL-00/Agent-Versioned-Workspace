@@ -6,6 +6,13 @@ param(
     [switch] $TrackJob,
     [switch] $InheritedHandle,
     [switch] $MappedRead,
+    [switch] $CrossSession,
+    [switch] $Maintenance,
+    [switch] $FailureAudit,
+    [switch] $AgentRepair,
+    [switch] $AgentPair,
+    [string] $AgentExecutable,
+    [switch] $AgentFixtureTools,
     [switch] $ClientTermination,
     [switch] $MountRestart,
     [switch] $RootCreation,
@@ -26,10 +33,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (@($Attribution, $InheritedHandle, $MappedRead, $ClientTermination, $MountRestart, $RootCreation, $RootNamespace, $NamespaceRace, $DeleteEvidence, $DirectoryWorkflow, $GitWorkflow, $Benchmark).Where({ $_ }).Count -gt 1) { throw 'Choose one workload per mount.' }
+if (@($Attribution, $InheritedHandle, $MappedRead, $CrossSession, $Maintenance, $FailureAudit, $AgentRepair, $AgentPair, $ClientTermination, $MountRestart, $RootCreation, $RootNamespace, $NamespaceRace, $DeleteEvidence, $DirectoryWorkflow, $GitWorkflow, $Benchmark).Where({ $_ }).Count -gt 1) { throw 'Choose one workload per mount.' }
 if (($BenchmarkSplit -or $BenchmarkNoLog) -and -not $Benchmark) { throw 'Benchmark diagnostics require Benchmark.' }
 if ($BenchmarkLegacyLookup -and -not $BenchmarkSplit) { throw 'Legacy lookup requires split benchmark diagnostics.' }
 if ($InTreeGit -and -not $GitWorkflow) { throw 'InTreeGit requires GitWorkflow.' }
+if (($AgentFixtureTools -or $AgentExecutable) -and -not ($AgentRepair -or $AgentPair)) { throw 'Agent options require AgentRepair or AgentPair.' }
+if ($AgentPair -and -not $AgentFixtureTools) { throw 'AgentPair currently requires AgentFixtureTools.' }
 $project = Split-Path -Parent $PSScriptRoot
 $root = $Drive + '\'
 if ([IO.DriveInfo]::GetDrives().Name -contains $root -or
@@ -54,6 +63,11 @@ New-Item -ItemType Directory -Path $run | Out-Null
 $callbacks = Join-Path $run 'callbacks.tsv'
 $truth = Join-Path $run 'application-truth.json'
 $coverage = Join-Path $run 'callback-coverage.json'
+$registration = Join-Path $run 'registration.json'
+$agent = if ($AgentRepair -or $AgentPair) {
+    if ($AgentExecutable) { (Resolve-Path -LiteralPath $AgentExecutable).Path }
+    else { (Get-Command codex.exe -CommandType Application -ErrorAction Stop).Source }
+}
 
 $phases = if ($MountRestart) { 'before-restart', 'after-restart' } else { 'normal' }
 foreach ($phase in $phases) {
@@ -167,6 +181,89 @@ foreach ($phase in $phases) {
             & python -B (Join-Path $PSScriptRoot 'git_and_termination_truth.py') --root $root --termination-only --existing-sample --output $truth
             $coverageExit = $LASTEXITCODE
             if ($coverageExit -ne 0) { throw "Client termination experiment failed. See $run" }
+        } elseif ($FailureAudit) {
+            & python -B (Join-Path $PSScriptRoot 'failure_audit_truth.py') --root $root --callbacks $callbacks --output $truth
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Failure audit workload failed. See $run" }
+        } elseif ($Maintenance) {
+            $clientConfig = [Diagnostics.ProcessStartInfo]::new((Get-Command python -CommandType Application | Select-Object -First 1).Source)
+            $clientConfig.UseShellExecute = $false
+            $clientConfig.CreateNoWindow = $true
+            $clientConfig.RedirectStandardInput = $true
+            $clientConfig.RedirectStandardOutput = $true
+            $clientConfig.RedirectStandardError = $true
+            foreach ($arg in @('-B', (Join-Path $PSScriptRoot 'maintenance_truth.py'), '--root', $root,
+                               '--callbacks', $callbacks, '--output', $truth)) { $clientConfig.ArgumentList.Add($arg) }
+            $client = [Diagnostics.Process]::Start($clientConfig)
+            $clientError = $client.StandardError.ReadToEndAsync()
+            try {
+                while ($true) {
+                    $lineTask = $client.StandardOutput.ReadLineAsync()
+                    if (-not $lineTask.Wait(15000)) { throw 'Maintenance client response timed out.' }
+                    $line = $lineTask.GetAwaiter().GetResult()
+                    if ($null -eq $line) { break }
+                    $message = $line | ConvertFrom-Json
+                    if ($message.mount_control) {
+                        $process.StandardInput.WriteLine($message.mount_control)
+                        $process.StandardInput.Flush()
+                        $client.StandardInput.WriteLine('ack')
+                        $client.StandardInput.Flush()
+                    }
+                }
+                if (-not $client.WaitForExit(5000) -or $client.ExitCode -ne 0) {
+                    throw ('Maintenance client failed: ' + $clientError.GetAwaiter().GetResult())
+                }
+            } finally {
+                if (-not $client.HasExited) { $client.Kill(); $client.WaitForExit() }
+                $client.Dispose()
+            }
+            $coverageExit = 0
+        } elseif ($AgentPair) {
+            $clients = @()
+            try {
+                foreach ($label in @('alpha', 'beta')) {
+                    $folder = New-Item -ItemType Directory -Path (Join-Path $run $label)
+                    $clientConfig = [Diagnostics.ProcessStartInfo]::new((Get-Command python -CommandType Application | Select-Object -First 1).Source)
+                    $clientConfig.UseShellExecute = $false
+                    $clientConfig.CreateNoWindow = $true
+                    $clientConfig.RedirectStandardOutput = $true
+                    $clientConfig.RedirectStandardError = $true
+                    foreach ($arg in @('-B', (Join-Path $PSScriptRoot 'agent_repair_truth.py'), '--root', $root,
+                        '--callbacks', $callbacks, '--output', (Join-Path $folder.FullName 'application-truth.json'),
+                        '--codex', $agent, '--use-fixture-tools', '--project-name', ('agent-' + $label))) {
+                        $clientConfig.ArgumentList.Add($arg)
+                    }
+                    $client = [Diagnostics.Process]::Start($clientConfig)
+                    $clients += [pscustomobject]@{Process=$client; Output=$client.StandardOutput.ReadToEndAsync();
+                        Error=$client.StandardError.ReadToEndAsync(); Folder=$folder.FullName}
+                }
+                foreach ($client in $clients) {
+                    if (-not $client.Process.WaitForExit(220000)) { throw 'Agent pair timed out.' }
+                    [IO.File]::WriteAllText((Join-Path $client.Folder 'controller-output.txt'), $client.Output.GetAwaiter().GetResult())
+                    [IO.File]::WriteAllText((Join-Path $client.Folder 'controller-error.txt'), $client.Error.GetAwaiter().GetResult())
+                    if ($client.Process.ExitCode -ne 0) { throw ('Agent pair member failed. See ' + $client.Folder) }
+                }
+                & python -B (Join-Path $PSScriptRoot 'check_agent_pair.py') --run $run --output $truth
+                $coverageExit = $LASTEXITCODE
+                if ($coverageExit -ne 0) { throw 'Agent pair evidence check failed.' }
+            } finally {
+                foreach ($client in $clients) {
+                    if (-not $client.Process.HasExited) { $client.Process.Kill(); $client.Process.WaitForExit() }
+                    $client.Process.Dispose()
+                }
+            }
+        } elseif ($AgentRepair) {
+            $truthArguments = @('--root', $root, '--callbacks', $callbacks, '--output', $truth, '--codex', $agent)
+            if ($AgentFixtureTools) { $truthArguments += '--use-fixture-tools' }
+            & python -B (Join-Path $PSScriptRoot 'agent_repair_truth.py') @truthArguments
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -notin @(0, 2)) { throw "Agent repair workload failed. See $run" }
+        } elseif ($CrossSession) {
+            $truthArguments = @('--root', $root, '--callbacks', $callbacks, '--output', $truth, '--registration', $registration)
+            if ($GitExecutable) { $truthArguments += @('--git-executable', $GitExecutable) }
+            & python -B (Join-Path $PSScriptRoot 'cross_session_truth.py') @truthArguments
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "Cross-session workload failed. See $run" }
         } elseif ($MappedRead) {
             & python -B (Join-Path $PSScriptRoot 'mapped_read_truth.py') --root $root --callbacks $callbacks --output $truth
             $coverageExit = $LASTEXITCODE
@@ -224,5 +321,13 @@ foreach ($phase in $phases) {
 if ($MappedRead) {
     & python -B (Join-Path $PSScriptRoot 'mapped_read_truth.py') --compare $truth --callbacks $callbacks --output $coverage
     $coverageExit = $LASTEXITCODE
+}
+if ($CrossSession) {
+    & python -B (Join-Path $PSScriptRoot 'check_cross_session_attribution.py') --truth $truth --registration $registration --callbacks $callbacks --output $coverage
+    $coverageExit = $LASTEXITCODE
+}
+if (-not $MountRestart -and -not $BenchmarkNoLog) {
+    & python -B (Join-Path $PSScriptRoot 'check_audit_log.py') --callbacks $callbacks --output (Join-Path $run 'audit-check.json')
+    if ($LASTEXITCODE -ne 0) { throw "Audit log check failed. See $run" }
 }
 exit $coverageExit

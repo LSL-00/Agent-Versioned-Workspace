@@ -1,0 +1,43 @@
+{
+  "exit": 0,
+  "root": {
+    "pid": 37332,
+    "created_filetime": "134395570186516707"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 37332
+    },
+    {
+      "kind": "new_process",
+      "pid": 25472
+    },
+    {
+      "kind": "new_process",
+      "pid": 11772
+    },
+    {
+      "kind": "exit_process",
+      "pid": 25472
+    },
+    {
+      "kind": "exit_process",
+      "pid": 11772
+    },
+    {
+      "kind": "exit_process",
+      "pid": 37332
+    }
+  ],
+  "command": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--sandbox",
+    "workspace-write",
+    "--json",
+    "-"
+  ]
+}
