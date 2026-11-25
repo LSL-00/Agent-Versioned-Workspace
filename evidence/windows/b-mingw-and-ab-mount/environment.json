@@ -1,0 +1,23 @@
+{
+  "captured_utc": "2026-11-22T15:17:41.6750406Z",
+  "hostname": "SISI",
+  "os": "Microsoft Windows 11 Home China",
+  "os_version": "10.0.26100",
+  "os_build": "26100",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "logical_processors": 12,
+  "filesystem": "NTFS",
+  "gcc_version": "g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+  "dlltool_version": "GNU D:\\tools\\winlibs\\mingw64\\bin\\dlltool.exe (Binutils for MinGW-W64 x86_64, built by Brecht Sanders, r3) 2.47.20260726",
+  "pwsh_version": "PowerShell 7.7.0",
+  "python_version": "Python 3.12.4",
+  "git_version": "git version 2.39.1.windows.1",
+  "winfsp_dll_file_version": "2.1.25156.ddca7bd",
+  "winfsp_dll_product_version": "2025",
+  "winfsp_launcher_status": "Running",
+  "binaries": {
+    "msvc_core_sha256": "B78D183ADAB75B6B468CF7CFF1E53F3221CF63988C64A46D5E89BB153CB27D87",
+    "mingw_core_sha256": "396AB67BCB25958058B4C42492111EB7FA3E13D0F1123B23F284AAC98C714CFB",
+    "mount_exe_sha256": "88AFBCA8B22AD6356F512E1A142A5B33E732CCBF7AFB65DB9144CEC98C8660CA"
+  }
+}

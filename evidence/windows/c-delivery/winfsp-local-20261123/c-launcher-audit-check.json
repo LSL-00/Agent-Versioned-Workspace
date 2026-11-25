@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "mount_instance": "24208-1795397129035369400",
+  "branch": "main",
+  "events": 68,
+  "content_events": 4,
+  "operation_counts": {
+    "open": 31,
+    "close": 31,
+    "read": 3,
+    "read_empty": 1,
+    "write": 1,
+    "flush": 1
+  },
+  "first_utc_ns": 1795397129075842700,
+  "last_utc_ns": 1795397130060539200,
+  "elapsed_ns": 1000125700,
+  "db_reconciliation": {
+    "db_restore_events": 0,
+    "expected_restore_transitions": 0,
+    "tsv_restore_file_rows": 0
+  }
+}

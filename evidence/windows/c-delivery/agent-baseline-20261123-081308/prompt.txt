@@ -1,0 +1,4 @@
+Repair this synthetic Python project using the repair tools.
+Use read_sources to inspect totals.py and test_totals.py. Fix the arithmetic in
+totals.py using replace_totals and leave test_totals.py unchanged. Use run_tests
+to execute the supplied tests and report the outcome. Use only these three tools.

@@ -1,0 +1,64 @@
+{
+  "schema": "proj62.c-b-pipe-integration/v1",
+  "result": "PASS",
+  "pipe": "proj62-c-integration-32872",
+  "assertions": {
+    "launch_exit_zero": true,
+    "registered_before_resume": true,
+    "pid_matches": true,
+    "created_filetime_matches": true,
+    "session_matches": true,
+    "task_matches": true,
+    "real_command_is_root": true,
+    "workspace_status_ok": true,
+    "workspace_branch_main": true,
+    "rejected_rpc_is_preserved": true
+  },
+  "registration": {
+    "schema": "proj62.session-registration/v1",
+    "run_id": "880b68eb-951d-437b-8ea7-407985883f62",
+    "session_id": "c-pipe-session",
+    "task_id": "c-pipe-task",
+    "branch_id": "main",
+    "actor": "agent",
+    "root": {
+      "pid": 21048,
+      "created_filetime": "134398699723091875",
+      "executable": "D:\\anaconda3\\python.exe"
+    },
+    "command_process": {
+      "pid": 21048,
+      "created_filetime": "134398699723091875",
+      "executable": "D:\\anaconda3\\python.exe"
+    },
+    "job_notifications": [
+      {
+        "kind": "new_process",
+        "pid": 21048
+      },
+      {
+        "kind": "exit_process",
+        "pid": 21048
+      }
+    ],
+    "command": [
+      "D:\\anaconda3\\python.exe",
+      "-c",
+      "print('c-b-registered-child-ok')"
+    ],
+    "cwd": "C:\\Users\\sunny\\Documents\\ChatGPT\\os比赛",
+    "exit_code": 0,
+    "timed_out": false,
+    "control_plane": {
+      "pipe": "proj62-c-integration-32872",
+      "response": {
+        "status": "ok",
+        "pid": 21048,
+        "created_filetime": 134398699723091875,
+        "session": "c-pipe-session",
+        "task_id": "c-pipe-task",
+        "protocol_version": 1
+      }
+    }
+  }
+}

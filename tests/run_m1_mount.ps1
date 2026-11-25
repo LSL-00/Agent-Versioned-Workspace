@@ -11,6 +11,7 @@ param(
     [switch] $FailureAudit,
     [switch] $AgentRepair,
     [switch] $AgentPair,
+    [switch] $CLauncher,
     [string] $AgentExecutable,
     [switch] $AgentFixtureTools,
     [switch] $ClientTermination,
@@ -29,17 +30,31 @@ param(
     [switch] $BenchmarkFlush,
     [switch] $BenchmarkSplit,
     [switch] $BenchmarkNoLog,
-    [switch] $BenchmarkLegacyLookup
+    [switch] $BenchmarkLegacyLookup,
+    [string] $PersistentDb,
+    [string] $Branch = 'main',
+    [string] $PipeName,
+    [string] $CoreCli
 )
 
 $ErrorActionPreference = 'Stop'
-if (@($Attribution, $InheritedHandle, $MappedRead, $CrossSession, $Maintenance, $FailureAudit, $AgentRepair, $AgentPair, $ClientTermination, $MountRestart, $RootCreation, $RootNamespace, $NamespaceRace, $DeleteEvidence, $DirectoryWorkflow, $GitWorkflow, $Benchmark).Where({ $_ }).Count -gt 1) { throw 'Choose one workload per mount.' }
+if (@($Attribution, $InheritedHandle, $MappedRead, $CrossSession, $Maintenance, $FailureAudit, $AgentRepair, $AgentPair, $CLauncher, $ClientTermination, $MountRestart, $RootCreation, $RootNamespace, $NamespaceRace, $DeleteEvidence, $DirectoryWorkflow, $GitWorkflow, $Benchmark).Where({ $_ }).Count -gt 1) { throw 'Choose one workload per mount.' }
 if (($BenchmarkSplit -or $BenchmarkNoLog) -and -not $Benchmark) { throw 'Benchmark diagnostics require Benchmark.' }
 if ($BenchmarkLegacyLookup -and -not $BenchmarkSplit) { throw 'Legacy lookup requires split benchmark diagnostics.' }
 if ($InTreeGit -and -not $GitWorkflow) { throw 'InTreeGit requires GitWorkflow.' }
 if (($AgentFixtureTools -or $AgentExecutable) -and -not ($AgentRepair -or $AgentPair)) { throw 'Agent options require AgentRepair or AgentPair.' }
 if ($AgentPair -and -not $AgentFixtureTools) { throw 'AgentPair currently requires AgentFixtureTools.' }
+if ($PipeName -and -not $PersistentDb) { throw 'PipeName requires PersistentDb.' }
 $project = Split-Path -Parent $PSScriptRoot
+if ($CLauncher -and $PersistentDb -and -not $PipeName) {
+    $PipeName = 'proj62-c-mounted-' + $PID + '-' + [guid]::NewGuid().ToString('N').Substring(0,8)
+}
+if ($PipeName -and -not $CoreCli) {
+    $CoreCli = Join-Path $project 'build\core-mingw\proj62_core.exe'
+}
+if ($PipeName -and -not (Test-Path -LiteralPath $CoreCli -PathType Leaf)) {
+    throw "B core CLI missing: $CoreCli"
+}
 $root = $Drive + '\'
 if ([IO.DriveInfo]::GetDrives().Name -contains $root -or
     (Get-PSDrive -Name $Drive.Substring(0,1) -ErrorAction SilentlyContinue)) {
@@ -91,6 +106,17 @@ foreach ($phase in $phases) {
     }
     if ($BenchmarkSplit) { $config.ArgumentList.Add((Join-Path $phaseDir 'profile.json')) }
     if ($BenchmarkLegacyLookup) { $config.ArgumentList.Add('--legacy-directory') }
+    if ($PersistentDb) {
+        $config.ArgumentList.Add('--db')
+        $config.ArgumentList.Add($PersistentDb)
+        $config.ArgumentList.Add('--branch')
+        $config.ArgumentList.Add($Branch)
+        $config.ArgumentList.Add('--seed-sample')
+        if ($PipeName) {
+            $config.ArgumentList.Add('--pipe')
+            $config.ArgumentList.Add($PipeName)
+        }
+    }
     $config.Environment['Path'] = $WinFspBin + ';' + $env:Path
     $process = [Diagnostics.Process]::Start($config)
     $stdout = $process.StandardOutput.ReadToEndAsync()
@@ -126,9 +152,10 @@ foreach ($phase in $phases) {
                 initial_bytes = $before
                 bytes_after_flush = $after
             }
-            if ($before -ne 'ABCD' -or $after -ne $payload) {
+            $expectedBefore = if ($PersistentDb -and $phase -eq 'after-restart') { 'WXYZ' } else { 'ABCD' }
+            if ($before -ne $expectedBefore -or $after -ne $payload) {
                 $observation | ConvertTo-Json | Set-Content (Join-Path $phaseDir 'observation.json') -Encoding utf8
-                throw "Unexpected mounted sample content in $phase. See $phaseDir"
+                throw "Unexpected mounted sample content in $phase (got '$before' expected '$expectedBefore'). See $phaseDir"
             }
             if ($phase -eq 'before-restart') {
                 $restartTimer = [Diagnostics.Stopwatch]::StartNew()
@@ -258,6 +285,12 @@ foreach ($phase in $phases) {
             & python -B (Join-Path $PSScriptRoot 'agent_repair_truth.py') @truthArguments
             $coverageExit = $LASTEXITCODE
             if ($coverageExit -notin @(0, 2)) { throw "Agent repair workload failed. See $run" }
+        } elseif ($CLauncher) {
+            $cLauncherArgs = @('--root', $root, '--events', (Join-Path $run 'c-events.jsonl'), '--output', $truth)
+            if ($PipeName) { $cLauncherArgs += @('--pipe', $PipeName, '--core-cli', $CoreCli) }
+            & python -B (Join-Path $PSScriptRoot 'c_launcher_truth.py') @cLauncherArgs
+            $coverageExit = $LASTEXITCODE
+            if ($coverageExit -ne 0) { throw "C launcher workload failed. See $run" }
         } elseif ($CrossSession) {
             $truthArguments = @('--root', $root, '--callbacks', $callbacks, '--output', $truth, '--registration', $registration)
             if ($GitExecutable) { $truthArguments += @('--git-executable', $GitExecutable) }
@@ -326,8 +359,14 @@ if ($CrossSession) {
     & python -B (Join-Path $PSScriptRoot 'check_cross_session_attribution.py') --truth $truth --registration $registration --callbacks $callbacks --output $coverage
     $coverageExit = $LASTEXITCODE
 }
+if ($CLauncher) {
+    & python -B (Join-Path $PSScriptRoot 'check_c_launcher_attribution.py') --truth $truth --callbacks $callbacks --output $coverage
+    $coverageExit = $LASTEXITCODE
+}
 if (-not $MountRestart -and -not $BenchmarkNoLog) {
-    & python -B (Join-Path $PSScriptRoot 'check_audit_log.py') --callbacks $callbacks --output (Join-Path $run 'audit-check.json')
+    $auditArgs = @('--callbacks', $callbacks, '--branch', $Branch, '--output', (Join-Path $run 'audit-check.json'))
+    if ($PersistentDb) { $auditArgs += @('--db', $PersistentDb) }
+    & python -B (Join-Path $PSScriptRoot 'check_audit_log.py') @auditArgs
     if ($LASTEXITCODE -ne 0) { throw "Audit log check failed. See $run" }
 }
 exit $coverageExit

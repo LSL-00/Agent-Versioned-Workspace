@@ -1,0 +1,69 @@
+{
+  "exit": 0,
+  "root": {
+    "pid": 28112,
+    "created_filetime": "134398707673472156"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 28112
+    },
+    {
+      "kind": "new_process",
+      "pid": 37416
+    },
+    {
+      "kind": "new_process",
+      "pid": 35524
+    },
+    {
+      "kind": "new_process",
+      "pid": 37864
+    },
+    {
+      "kind": "new_process",
+      "pid": 32828
+    },
+    {
+      "kind": "new_process",
+      "pid": 34536
+    },
+    {
+      "kind": "exit_process",
+      "pid": 34536
+    },
+    {
+      "kind": "exit_process",
+      "pid": 37864
+    },
+    {
+      "kind": "exit_process",
+      "pid": 32828
+    },
+    {
+      "kind": "exit_process",
+      "pid": 28112
+    }
+  ],
+  "command": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--sandbox",
+    "workspace-write",
+    "--config",
+    "windows.sandbox=\"unelevated\"",
+    "--json",
+    "--config",
+    "mcp_servers.repair.command=\"D:\\\\anaconda3\\\\python.exe\"",
+    "--config",
+    "mcp_servers.repair.args=[\"-B\", \"C:\\\\Users\\\\sunny\\\\Documents\\\\ChatGPT\\\\os\\u6bd4\\u8d5b\\\\tests\\\\agent_repair_truth.py\", \"--fixture-tools\", \"W:\\\\agent-repair\"]",
+    "--config",
+    "mcp_servers.repair.default_tools_approval_mode=\"approve\"",
+    "-"
+  ],
+  "started_ns": 1795397167339249500,
+  "finished_ns": 1795397199818726800
+}

@@ -10,9 +10,13 @@
 
 设计方案、三人分工、成员 A 的工作总结和实验记录统一放在 [docs 文档目录](docs/)。
 
-[成员 A 阶段工作总结与任务交接](docs/proj62-A-阶段工作总结与任务交接.md)汇总了职责、代码位置、实验数据、复跑步骤、已知限制，以及现阶段 A/B/C 的接入任务和通过条件。
+[成员 A 阶段工作总结与任务交接](docs/proj62-A-阶段工作总结与任务交接.md)与[成员 B 阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)分别汇总了 A/B 的职责、代码位置、实验数据、复跑步骤、已知限制与联调交接任务。
 
-**截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 后端在挂载进程内保存最新内容，进程重新启动后会回到初始状态。B 尚未实现，持久化历史和恢复事务将在 WorkspaceBackend 接口上联调。C 的正式启动器和第二台 Windows 实际复现仍待完成。[A 独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
+**截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 挂载层默认使用进程内存后端以保持 A 既有 24 项实验可复跑。[A 独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
+
+**截至 2026-11-22，B 的持久化版本核心（C++20 + 内置官方 SQLite 3.54.1 Amalgamation）及 A+B 真实 WinFsp 2.1 持久化挂载联调已在分支 `b/version-core` 完成实现与原生 Windows 11 实测验收**，包含 Win32 内核规范路径单分支排他所有权、内容去重与自动历史、时间旅行恢复、分支派生、ReadSet 按版本区间追踪与派生知识失效、单快照完整性校验、Windows 本机可取消重叠 I/O Named Pipe 控制面，以及 `mount.cpp` 的可选 `--db` / `--branch` / `--pipe` 接入。已在原生 Windows 11 Build 26100 NTFS 同时通过 **MSVC 14.41 x64** 与 **MinGW-w64 GCC 16.2.0** 双工具链验收（零告警、8 组 C++ 单元与契约测试、6 窗口强杀/符号链接分支锁/Named Pipe 边界验证、跨工具链共享库一致性），并在 **WinFsp 2.1.25156** 真实挂载下通过成员 A 内存后端零回归（12/12 PASS）、`run_m1_mount.ps1 -PersistentDb` 持久化全套及 `--db` 双向审计对账（12/12 PASS + 3 组成对归因对照）、5 组（覆盖 7 项场景）A+B 端到端真挂载集成测试（含 `W:`/`X:` 双分支同时挂载、真实挂载强杀重启、真实 Win32 `FILE_FLAG_DELETE_ON_CLOSE` 打开期强杀故障门控、在线 Named Pipe 维护恢复与 ReadSet/知识失效），以及同机 1,000 文件 NTFS vs WinFsp 内存 vs WinFsp SQLite WAL FULL 挂载基准。[MSVC 验收证据](evidence/windows/b-core-msvc-delivery) · [MinGW 与 WinFsp A+B 联调证据](evidence/windows/b-mingw-and-ab-mount) · [B 设计方案与联调计划](docs/proj62-B-设计方案与Windows联调计划.md)
+
+**截至 2026-11-23，C 已接入 B 的正式 Named Pipe 控制面并完成本机 WinFsp 持久化总评测。** 在线启动器先以 `CREATE_SUSPENDED` 创建真实目标进程，使用 PID 与 Windows 创建 FILETIME 完成 `register_session` 后才恢复执行；`workspace call` 统一覆盖状态、历史、差异、检查点、恢复、派生、ReadSet、知识与校验请求。本机已通过 C 快速验收、C↔B 注册/查询、3/3 挂载主体归因、A+B 7 项真实挂载场景、单个真实 Codex 持久化修复，以及两个重叠真实 Codex 会话的并发修复；单 Agent 与双 Agent 分别记录 4,965/38 和 9,889/76 条事件/版本化内容操作。[C 实施与验收](docs/proj62-C-实施与验收.md) · [本机精选证据](evidence/windows/c-delivery/winfsp-local-20261123)
 
 独立验收包含扩展 C++ 契约和 18 种配置、共 24 次挂载实验。两个 Codex 会话通过 MCP 文件工具在同一挂载盘同时修复各自项目。schema 3 记录打开者进程创建时间及可执行路径，失败请求和 EOF 保留状态码。活动句柄释放后可以进入维护状态，阻止新打开并等待 B 执行管理事务。[验收数据](evidence/windows/a-independent-delivery)
 
@@ -31,7 +35,7 @@
 | 成员 | 负责范围 | 联调时交付 |
 | --- | --- | --- |
 | A | [`src/windows-fs/`](src/windows-fs/)，Windows 挂载、文件语义和操作归因 | 标准化文件请求、可观测的进程证据、错误码和已知覆盖边界 |
-| B | `src/core/`（规划），C++ 版本核心和 SQLite 事务，负责历史、检查点、恢复、派生和 ReadSet | 给 A 返回字节与对应版本、写入前后版本和事件顺序；给 C 提供管理与查询接口、恢复状态和故障测试入口 |
+| B | [`src/core/`](src/core/)，C++20 版本核心和内置 SQLite 3.54.1 事务，负责历史、检查点、恢复、派生、ReadSet、知识失效与 Named Pipe 控制面 | 给 A 返回字节与对应版本、写入前后版本和事件顺序；给 C 提供管理与查询接口、恢复状态、本机管道和故障测试入口 |
 | C | Agent 接入、CLI、端到端测试和基准。现有实验入口在 [`tests/`](tests/) | 可复现的 Agent 任务、独立记录的预期结果，以及原生 NTFS 对照 |
 
 公共接口放在 [`contracts/`](contracts/)。三条交接线分别推进：
@@ -58,6 +62,20 @@ if ($LASTEXITCODE -ne 0) { throw 'Workspace I/O contract build failed.' }
 ```
 
 预期同一文件的两次打开得到不同句柄。覆写前读到 `BC@v1`，覆写后读到 `XY@v2`。测试还会核对事件顺序、写入权限和句柄关闭。这个用例可以独立于 WinFsp 运行，供 A/B 联调时复用。
+
+### 构建与验收 B 版本核心
+
+成员 B 核心内置官方 SQLite 3.54.1 Amalgamation（[`third_party/sqlite/`](third_party/sqlite/THIRD_PARTY_NOTICE.md)），可在原生 Windows 上使用 **MSVC 2022** 或 **MinGW-w64** 一键构建并运行 8 组单元测试、6 窗口强杀/符号链接分支锁/Named Pipe 真值测试及 NTFS 性能基准（无需预先安装 WinFsp）：
+
+```powershell
+.\tests\run_b_acceptance.ps1 -Toolchain MSVC
+# 或在 MinGW-w64 (GCC 16.2.0) 环境中：
+.\tests\run_b_acceptance.ps1 -Toolchain MinGW
+# A+B 真实 WinFsp 2.1 持久化挂载 7 项端到端集成测试（需先运行 .\src\windows-fs\build.ps1）：
+python -B .\tests\ab_persistent_mount_truth.py --mount-exe .\build\windows-fs\proj62_mount.exe --core-cli .\build\core-mingw\proj62_core.exe --drive W: --second-drive X: --output .\results\ab_integration.json
+```
+
+构建含持久化选项的 WinFsp 挂载程序（`.\src\windows-fs\build.ps1`，产物位于 `build\windows-fs\proj62_mount.exe`）后，可通过位置参数 `W: .\results\mount.tsv` 搭配 `--db <path> --branch <name> --pipe <name>` 启用 SQLite 持久化后端与本机命名管道控制面；省略 `--db` 时默认保持 A 的内存后端行为。详情见[成员 B 阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)。
 
 ### 运行 Windows 原生基线
 

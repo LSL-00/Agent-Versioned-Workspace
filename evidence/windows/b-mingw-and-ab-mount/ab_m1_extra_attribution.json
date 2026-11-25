@@ -1,0 +1,68 @@
+[
+  {
+    "case": "attribution_trackjob",
+    "memory": {
+      "label": "mem:attribution_trackjob",
+      "exit_code": 2,
+      "passed": false,
+      "audit_check_ok": true,
+      "duration_ms": 2536.53,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230210-79898982",
+      "tail": "    {\n      \"opener_pid\": 2396,\n      \"open_id\": 50,\n      \"offset\": 0,\n      \"length\": 4,\n      \"version\": \"v1\",\n      \"sequence\": 5\n    }\n  ]\n}\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230210-79898982\nPASS: 108 events, 5 versioned content operations"
+    },
+    "sqlite": {
+      "label": "sqlite:attribution_trackjob",
+      "exit_code": 2,
+      "passed": false,
+      "audit_check_ok": true,
+      "duration_ms": 2516.43,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230213-6a129498",
+      "tail": "    {\n      \"opener_pid\": 21676,\n      \"open_id\": 50,\n      \"offset\": 0,\n      \"length\": 4,\n      \"version\": \"v1\",\n      \"sequence\": 5\n    }\n  ]\n}\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230213-6a129498\nPASS: 108 events, 5 versioned content operations"
+    },
+    "exit_code_parity": true
+  },
+  {
+    "case": "cross_session",
+    "memory": {
+      "label": "mem:cross_session",
+      "exit_code": 2,
+      "passed": false,
+      "audit_check_ok": true,
+      "duration_ms": 2430.33,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230215-cb3de043",
+      "tail": "PASS: three actors, two versions, repeated read on one open, and an unregistered control\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230215-cb3de043\nGAPS_OBSERVED {'correct': 2, 'unknown': 4, 'negative_unknown': 1} D:\\proj62-b\\results\\m1-mount-20261122-230215-cb3de043\\callback-coverage.json\nPASS: 93 events, 7 versioned content operations"
+    },
+    "sqlite": {
+      "label": "sqlite:cross_session",
+      "exit_code": 2,
+      "passed": false,
+      "audit_check_ok": true,
+      "duration_ms": 2445.4,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230218-6ab30971",
+      "tail": "PASS: three actors, two versions, repeated read on one open, and an unregistered control\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230218-6ab30971\nGAPS_OBSERVED {'correct': 2, 'unknown': 4, 'negative_unknown': 1} D:\\proj62-b\\results\\m1-mount-20261122-230218-6ab30971\\callback-coverage.json\nPASS: 93 events, 7 versioned content operations"
+    },
+    "exit_code_parity": true
+  },
+  {
+    "case": "inherited_handle",
+    "memory": {
+      "label": "mem:inherited_handle",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 975.19,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230220-0aeb522c",
+      "tail": "MATCHED_HANDLE_ORIGINS\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230220-0aeb522c\nPASS: 8 events, 2 versioned content operations"
+    },
+    "sqlite": {
+      "label": "sqlite:inherited_handle",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1021.87,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230221-a841efc8",
+      "tail": "MATCHED_HANDLE_ORIGINS\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230221-a841efc8\nPASS: 8 events, 2 versioned content operations"
+    },
+    "exit_code_parity": true
+  }
+]

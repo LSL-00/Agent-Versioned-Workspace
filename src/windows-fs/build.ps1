@@ -32,6 +32,25 @@ EXPORTS
 
 & dlltool -m i386:x86-64 -d $definition -l $library
 if ($LASTEXITCODE -ne 0) { throw 'WinFsp import library creation failed.' }
-& g++ -std=c++20 -Wall -Wextra -Werror -municode -isystem $includePath (Join-Path $PSScriptRoot 'mount.cpp') $library -ladvapi32 -o $executable
+
+$project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$sqliteSrc = Join-Path $project 'third_party\sqlite\sqlite3.c'
+$sqliteHdr = Join-Path $project 'third_party\sqlite\sqlite3.h'
+$sqliteObj = Join-Path $buildPath 'sqlite3.o'
+$sqliteStamp = Join-Path $buildPath 'sqlite3.stamp'
+$stampValue = 'mingw-x64|' + (& gcc --version | Select-Object -First 1) + '|' + (Get-Item $sqliteSrc).LastWriteTimeUtc.Ticks + '|' + (Get-Item $sqliteHdr).LastWriteTimeUtc.Ticks
+if (-not (Test-Path -LiteralPath $sqliteObj) -or -not (Test-Path -LiteralPath $sqliteStamp) -or ((Get-Content -Raw $sqliteStamp) -ne $stampValue)) {
+    & gcc -O2 -w -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_FTS5 -c $sqliteSrc -o $sqliteObj
+    if ($LASTEXITCODE -ne 0) { throw 'SQLite compilation failed.' }
+    Set-Content -NoNewline -LiteralPath $sqliteStamp -Value $stampValue
+}
+
+$coreSources = @(
+    (Join-Path $project 'src\core\sha256.cpp'),
+    (Join-Path $project 'src\core\diff_engine.cpp'),
+    (Join-Path $project 'src\core\sqlite_workspace.cpp')
+)
+
+& g++ -std=c++20 -O2 -Wall -Wextra -Werror -DNOMINMAX -municode -isystem $includePath (Join-Path $PSScriptRoot 'mount.cpp') @coreSources $sqliteObj $library -ladvapi32 -o $executable
 if ($LASTEXITCODE -ne 0) { throw 'Mount build failed.' }
 Get-Item -LiteralPath $executable

@@ -1,0 +1,52 @@
+{
+  "schema": "proj62.c-attribution-report/v1",
+  "result": "PASS",
+  "denominator": 3,
+  "correct": 3,
+  "missed": 0,
+  "ambiguous": 0,
+  "accuracy": 1.0,
+  "matches": [
+    {
+      "step": "alpha_before",
+      "session": "alpha",
+      "expected_pid": 1996,
+      "candidate_sequences": [
+        "2"
+      ],
+      "identity_candidate_sequences": [
+        "2",
+        "4"
+      ],
+      "time_delta_ns": 0,
+      "outcome": "correct"
+    },
+    {
+      "step": "beta_write",
+      "session": "beta",
+      "expected_pid": 1664,
+      "candidate_sequences": [
+        "3"
+      ],
+      "identity_candidate_sequences": [
+        "3"
+      ],
+      "time_delta_ns": 1613500,
+      "outcome": "correct"
+    },
+    {
+      "step": "alpha_after",
+      "session": "alpha",
+      "expected_pid": 1996,
+      "candidate_sequences": [
+        "4"
+      ],
+      "identity_candidate_sequences": [
+        "2",
+        "4"
+      ],
+      "time_delta_ns": 1750400,
+      "outcome": "correct"
+    }
+  ]
+}

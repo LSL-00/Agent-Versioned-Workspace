@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "agent_exit": 0,
+  "access": "fixture_tools",
+  "observation_scope": "native_agent_only",
+  "agent_test": {
+    "pid": 26756,
+    "command": "repair.run_tests (python -B test_totals.py)",
+    "output": "PROJ62_TEST_PID=26756\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "independent_test": {
+    "exit": 0,
+    "stdout": "PROJ62_TEST_PID=19224\n",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "test_unchanged": true,
+  "initial_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+  "repaired_sha256": "1958083c7f486ac04fe243138c998044a4fd0444fb9a0b6983a989aa4f2d92b2",
+  "initial_file_id": 30117822508213353,
+  "repaired_file_id": 30117822508213353,
+  "log_window": [
+    null,
+    null
+  ],
+  "coverage": {
+    "status": "not_measured_native_ntfs"
+  }
+}

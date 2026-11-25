@@ -1,3 +1,6 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #if defined(__MINGW32__)
 #undef _ReadWriteBarrier
@@ -6,6 +9,11 @@
 #include <sddl.h>
 
 #include "memory_workspace.hpp"
+#include "../core/core_json.hpp"
+#include "../core/path_utils.hpp"
+#include "../core/rpc_dispatch.hpp"
+#include "../core/sqlite_workspace.hpp"
+#include "../core/win_pipe_server.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -14,6 +22,8 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <sstream>
+#include <unordered_set>
 
 namespace {
 using namespace proj62;
@@ -90,20 +100,39 @@ struct CallbackTimer {
 };
 
 struct Mount {
-    explicit Mount(WorkspaceBackend& backend) : workspace(backend) {}
+    explicit Mount(WorkspaceBackend& backend, WorkspaceAdmin* admin_iface = nullptr,
+                   SqliteWorkspace* sqlite_ptr = nullptr,
+                   std::string branch_name = "main", std::string mount_instance_id = {})
+        : workspace(backend),
+          admin(admin_iface),
+          sqlite(sqlite_ptr),
+          branch(std::move(branch_name)),
+          instance(mount_instance_id.empty()
+                       ? (std::to_string(GetCurrentProcessId()) + "-" +
+                          std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                             std::chrono::system_clock::now().time_since_epoch())
+                                             .count()))
+                       : std::move(mount_instance_id)) {}
     WorkspaceBackend& workspace;
+    WorkspaceAdmin* admin = nullptr;
+    SqliteWorkspace* sqlite = nullptr;
+    std::string branch = "main";
     std::ofstream log;
     CallbackProfile directory_profile;
     CallbackProfile named_directory_profile;
     std::mutex log_mutex;
+    // Strict universal lock order: access_mutex -> mutation_mutex.
     std::mutex access_mutex;
+    std::mutex mutation_mutex;
+    core::TrustedSessionRegistry sessions;
+    std::unordered_set<std::uint64_t> emitted_restore_events;
     std::size_t active_handles = 0;
     bool maintenance = false;
+    bool live_delete_fault = false;
+    std::atomic<bool> faulted{false};
     std::uint64_t event_sequence = 0;
     const std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
-    const std::string instance = std::to_string(GetCurrentProcessId()) + "-" +
-        std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count());
+    const std::string instance;
     PSECURITY_DESCRIPTOR security = nullptr;
 
     ~Mount() { LocalFree(security); }
@@ -136,7 +165,7 @@ struct Mount {
         if (outcome == STATUS_SUCCESS) log << "SUCCESS";
         else log << "0x" << std::hex << std::uppercase << static_cast<std::uint32_t>(outcome)
                  << std::dec << std::nouppercase;
-        log << "\tmain\t3\t" << instance << '\t';
+        log << '\t' << branch << "\t3\t" << instance << '\t';
         if (handle.opener.process_created_filetime) log << *handle.opener.process_created_filetime;
         log << '\t' << handle.opener.tool;
         log << std::endl;
@@ -252,6 +281,9 @@ NTSTATUS acquire_impl(FSP_FILE_SYSTEM* fs, PWSTR name, UINT32 options, UINT32 ac
     auto& mount = state(fs);
     std::lock_guard access_lock(mount.access_mutex);
     if (mount.maintenance) return STATUS_DEVICE_BUSY;
+    if (mount.faulted.load() && (creating || (access & (FILE_WRITE_DATA | FILE_APPEND_DATA | DELETE)))) {
+        return STATUS_IO_DEVICE_ERROR;
+    }
     const std::wstring_view path(name + 1);
     if (creating && path.empty()) return STATUS_OBJECT_NAME_COLLISION;
     const bool directory_requested = (options & FILE_DIRECTORY_FILE) != 0;
@@ -268,10 +300,24 @@ NTSTATUS acquire_impl(FSP_FILE_SYSTEM* fs, PWSTR name, UINT32 options, UINT32 ac
 
     auto handle = std::make_unique<Handle>();
     handle->opener = request_actor(Evidence::opening_process);
+    mount.sessions.enrich_actor(handle->opener);
     const bool writable = (access & (FILE_WRITE_DATA | FILE_APPEND_DATA)) != 0;
+    // Universal lock order: access_mutex (already held) -> mutation_mutex.
+    std::unique_lock mut_guard(mount.mutation_mutex, std::defer_lock);
+    if (creating || writable || (access & DELETE)) {
+        mut_guard.lock();
+        if (mount.faulted.load()) return STATUS_IO_DEVICE_ERROR;
+    }
+    const bool delete_on_close = (options & FILE_DELETE_ON_CLOSE) != 0;
     WorkspaceBackend::FileInfo opened{};
-    const auto result = creating ? mount.workspace.create(path, writable, directory_requested, attributes, handle->opener)
-                                 : mount.workspace.open_file(path, writable, &opened, handle->opener);
+    const auto result =
+        creating
+            ? ((delete_on_close && mount.sqlite)
+                   ? mount.sqlite->create_with_delete_intent(path, writable, directory_requested,
+                                                             attributes, handle->opener)
+                   : mount.workspace.create(path, writable, directory_requested, attributes,
+                                            handle->opener))
+            : mount.workspace.open_file(path, writable, &opened, handle->opener);
     if (creating && result.status == Status::conflict) return STATUS_OBJECT_NAME_COLLISION;
     if (creating && result.status == Status::not_found) return STATUS_OBJECT_PATH_NOT_FOUND;
     if (result.status != Status::ok) return status(result.status);
@@ -280,6 +326,13 @@ NTSTATUS acquire_impl(FSP_FILE_SYSTEM* fs, PWSTR name, UINT32 options, UINT32 ac
         if (!NT_SUCCESS(checked)) {
             mount.workspace.close(result.open);
             return checked;
+        }
+        if (delete_on_close && mount.sqlite) {
+            const auto u8p = core::wide_to_utf8_checked(path);
+            if (mount.sqlite->persist_delete_intent(result.file, u8p.value_or(""), true, true) != Status::ok) {
+                mount.workspace.close(result.open);
+                return STATUS_IO_DEVICE_ERROR;
+            }
         }
     }
     handle->directory = creating ? directory_requested : opened.directory;
@@ -314,6 +367,8 @@ NTSTATUS create_file(FSP_FILE_SYSTEM* fs, PWSTR name, UINT32 options, UINT32 acc
 NTSTATUS overwrite_file(FSP_FILE_SYSTEM* fs, PVOID context, UINT32, BOOLEAN, UINT64 allocation,
                         FSP_FSCTL_FILE_INFO* info) try {
     auto& mount = state(fs);
+    std::lock_guard mut_guard(mount.mutation_mutex);
+    if (mount.faulted.load()) return STATUS_IO_DEVICE_ERROR;
     const auto& handle = *static_cast<Handle*>(context);
     if (handle.directory) return STATUS_FILE_IS_A_DIRECTORY;
     if (allocation > WorkspaceBackend::max_file_size) return STATUS_DISK_FULL;
@@ -331,29 +386,78 @@ NTSTATUS open_file(FSP_FILE_SYSTEM* fs, PWSTR name, UINT32 options, UINT32 acces
 } catch (...) { return STATUS_INSUFFICIENT_RESOURCES; }
 
 NTSTATUS set_delete(FSP_FILE_SYSTEM* fs, PVOID context, PWSTR name, BOOLEAN enabled) try {
+    auto& mount = state(fs);
     const auto& handle = *static_cast<Handle*>(context);
+    std::lock_guard mut_guard(mount.mutation_mutex);
+    if (mount.faulted.load()) {
+        mount.event("delete_error", handle, 0, 0, {}, {}, name, nullptr, 0, {}, STATUS_IO_DEVICE_ERROR);
+        return STATUS_IO_DEVICE_ERROR;
+    }
     if (handle.directory) {
         if (!name) return STATUS_INVALID_PARAMETER;
-        const auto result = state(fs).workspace.set_directory_delete(handle.id, name + 1, enabled);
+        const auto result = mount.sqlite
+                                ? mount.sqlite->set_directory_delete_persistent(handle.id, name + 1, enabled != FALSE)
+                                : mount.workspace.set_directory_delete(handle.id, name + 1, enabled);
         if (result != Status::ok) {
-            const auto outcome = result == Status::conflict ? STATUS_DIRECTORY_NOT_EMPTY : status(result);
-            state(fs).event("delete_error", handle, 0, 0, {}, {}, name, nullptr, 0, {}, outcome);
+            const auto outcome = result == Status::conflict ? STATUS_DIRECTORY_NOT_EMPTY
+                                                            : (result == Status::io_error ? STATUS_IO_DEVICE_ERROR
+                                                                                          : status(result));
+            mount.event("delete_error", handle, 0, 0, {}, {}, name, nullptr, 0, {}, outcome);
             return outcome;
+        }
+    } else if (mount.sqlite) {
+        // Persist/clear ONLY delete-disposition intent (never clobbers active FILE_DELETE_ON_CLOSE intent!).
+        const auto u8p = name ? core::wide_to_utf8_checked(name + 1) : std::optional<std::string>{""};
+        if (mount.sqlite->persist_delete_intent(handle.file, u8p.value_or(""), enabled != FALSE, false) != Status::ok) {
+            mount.event("delete_error", handle, 0, 0, {}, {}, name, nullptr, 0, {}, STATUS_IO_DEVICE_ERROR);
+            return STATUS_IO_DEVICE_ERROR;
         }
     }
     // WinFsp exposes the handle context here, without the disposition caller's PID.
-    state(fs).event(enabled ? "delete_intent" : "delete_cancel", handle, 0, 0, {}, {}, name);
+    mount.event(enabled ? "delete_intent" : "delete_cancel", handle, 0, 0, {}, {}, name);
     return STATUS_SUCCESS;
 } catch (...) { return STATUS_INSUFFICIENT_RESOURCES; }
 
 void cleanup_file(FSP_FILE_SYSTEM* fs, PVOID context, PWSTR name, ULONG flags) {
-    const auto& handle = *static_cast<Handle*>(context);
     if (!(flags & FspCleanupDelete) || !name) return;
-    auto& mount = state(fs);
-    const auto result = mount.workspace.unlink(handle.id, name + 1);
-    if (result.status == Status::ok) {
-        mount.event("delete", handle, 0, 0, "v" + std::to_string(result.revision),
-                    result.sequence, name);
+    try {
+        const auto& handle = *static_cast<Handle*>(context);
+        auto& mount = state(fs);
+        // Exclusive mutation_mutex linearizes unlink completion AND faulted state publication
+        // with zero concurrency gap for in-flight or newly arriving mutating callbacks (fixes P0-3).
+        std::lock_guard mut_guard(mount.mutation_mutex);
+        if (mount.faulted.load()) {
+            mount.event("delete_error", handle, 0, 0, {}, {}, name, nullptr, 0, {}, STATUS_IO_DEVICE_ERROR);
+            return;
+        }
+        try {
+            const auto result = mount.workspace.unlink(handle.id, name + 1);
+            if (result.status == Status::ok) {
+                mount.event("delete", handle, 0, 0, "v" + std::to_string(result.revision),
+                            result.sequence, name);
+            } else {
+                const auto outcome = status(result.status);
+                if (result.status == Status::io_error) {
+                    mount.live_delete_fault = true;
+                    mount.faulted.store(true);
+                    if (mount.sqlite) {
+                        const auto p = core::wide_to_utf8_checked(name + 1);
+                        mount.sqlite->record_faulted_delete_best_effort(p.value_or("<invalid-path>"));
+                    }
+                }
+                mount.event("delete_error", handle, 0, 0, {}, {}, name, nullptr, 0, {}, outcome);
+            }
+        } catch (...) {
+            mount.live_delete_fault = true;
+            mount.faulted.store(true);
+            if (mount.sqlite) {
+                const auto p = core::wide_to_utf8_checked(name + 1);
+                mount.sqlite->record_faulted_delete_best_effort(p.value_or("<invalid-path>"));
+            }
+            mount.event("delete_error", handle, 0, 0, {}, {}, name, nullptr, 0, {}, STATUS_IO_DEVICE_ERROR);
+        }
+    } catch (...) {
+        // Void WinFsp Cleanup callback MUST NEVER throw across C ABI boundary.
     }
 }
 
@@ -362,6 +466,8 @@ NTSTATUS rename_file(FSP_FILE_SYSTEM* fs, PVOID context, PWSTR old_name, PWSTR n
     const auto& handle = *static_cast<Handle*>(context);
     if (!valid_path(old_name) || !valid_path(new_name)) return STATUS_OBJECT_PATH_NOT_FOUND;
     auto& mount = state(fs);
+    std::lock_guard mut_guard(mount.mutation_mutex);
+    if (mount.faulted.load()) return STATUS_IO_DEVICE_ERROR;
     const auto result = mount.workspace.rename(handle.id, old_name + 1, new_name + 1, replace,
                                               max_path_length - 1);
     if (result.status != Status::ok) {
@@ -391,8 +497,11 @@ NTSTATUS info_file(FSP_FILE_SYSTEM* fs, PVOID context, FSP_FSCTL_FILE_INFO* info
 NTSTATUS set_basic_info(FSP_FILE_SYSTEM* fs, PVOID context, UINT32 attributes,
                        UINT64 created, UINT64 accessed, UINT64 written, UINT64 changed,
                        FSP_FSCTL_FILE_INFO* info) try {
+    auto& mount = state(fs);
+    std::lock_guard mut_guard(mount.mutation_mutex);
+    if (mount.faulted.load()) return STATUS_IO_DEVICE_ERROR;
     const auto& handle = *static_cast<Handle*>(context);
-    file_info(*info, state(fs).workspace.set_basic_info(
+    file_info(*info, mount.workspace.set_basic_info(
         handle.id, attributes, {created, accessed, written, changed}));
     return STATUS_SUCCESS;
 } catch (...) { return STATUS_INSUFFICIENT_RESOURCES; }
@@ -430,6 +539,11 @@ NTSTATUS write_data(FSP_FILE_SYSTEM* fs, PVOID context, PVOID buffer, ULONG64 of
     *transferred = 0;
     if (handle.directory) return STATUS_FILE_IS_A_DIRECTORY;
     auto& mount = state(fs);
+    std::lock_guard mut_guard(mount.mutation_mutex);
+    if (mount.faulted.load()) {
+        mount.event("write_error", handle, offset, length, {}, {}, nullptr, nullptr, 0, {}, STATUS_IO_DEVICE_ERROR);
+        return STATUS_IO_DEVICE_ERROR;
+    }
     if (length > WorkspaceBackend::max_file_size) {
         mount.event("write_error", handle, offset, length, {}, {}, nullptr, nullptr, 0, {}, STATUS_DISK_FULL);
         return STATUS_DISK_FULL;
@@ -466,6 +580,8 @@ NTSTATUS flush(FSP_FILE_SYSTEM* fs, PVOID context, FSP_FSCTL_FILE_INFO* info) tr
 NTSTATUS resize_file(FSP_FILE_SYSTEM* fs, PVOID context, UINT64 size, BOOLEAN allocation_only,
                      FSP_FSCTL_FILE_INFO* info) try {
     auto& mount = state(fs);
+    std::lock_guard mut_guard(mount.mutation_mutex);
+    if (mount.faulted.load()) return STATUS_IO_DEVICE_ERROR;
     const auto& handle = *static_cast<Handle*>(context);
     const auto result = mount.workspace.resize(handle.id, size, allocation_only);
     if (result.status != Status::ok) {
@@ -481,12 +597,14 @@ NTSTATUS resize_file(FSP_FILE_SYSTEM* fs, PVOID context, UINT64 size, BOOLEAN al
     return STATUS_SUCCESS;
 } catch (...) { return STATUS_INSUFFICIENT_RESOURCES; }
 
-void fill_directory_entry(FSP_FSCTL_DIR_INFO& entry, const std::wstring& name,
+bool fill_directory_entry(FSP_FSCTL_DIR_INFO& entry, const std::wstring& name,
                           const WorkspaceBackend::FileInfo& file) {
+    if (name.size() > max_name_length) return false;
     const auto bytes = name.size() * sizeof(wchar_t);
     entry.Size = static_cast<UINT16>(sizeof(entry) + bytes);
     file_info(entry.FileInfo, file);
     std::memcpy(entry.FileNameBuf, name.data(), bytes);
+    return true;
 }
 
 NTSTATUS get_dir_info_by_name(FSP_FILE_SYSTEM* fs, PVOID context, PWSTR name,
@@ -500,7 +618,9 @@ NTSTATUS get_dir_info_by_name(FSP_FILE_SYSTEM* fs, PVOID context, PWSTR name,
     }
     const auto item = mount.workspace.directory_entry(handle.id, name);
     if (!item) return STATUS_OBJECT_NAME_NOT_FOUND;
-    fill_directory_entry(*entry, item->first, item->second);
+    if (!fill_directory_entry(*entry, item->first, item->second)) {
+        return STATUS_OBJECT_NAME_INVALID;
+    }
     return STATUS_SUCCESS;
 } catch (...) { return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -517,7 +637,7 @@ NTSTATUS read_directory(FSP_FILE_SYSTEM* fs, PVOID context, PWSTR, PWSTR marker,
         alignas(FSP_FSCTL_DIR_INFO) BYTE entry[sizeof(FSP_FSCTL_DIR_INFO) +
                                               max_name_length * sizeof(wchar_t)]{};
         auto* info = reinterpret_cast<FSP_FSCTL_DIR_INFO*>(entry);
-        fill_directory_entry(*info, name, file);
+        if (!fill_directory_entry(*info, name, file)) return STATUS_DATA_ERROR;
         if (!FspFileSystemAddDirInfo(info, buffer, length, transferred)) return STATUS_SUCCESS;
     }
     FspFileSystemAddDirInfo(nullptr, buffer, length, transferred);
@@ -526,16 +646,81 @@ NTSTATUS read_directory(FSP_FILE_SYSTEM* fs, PVOID context, PWSTR, PWSTR marker,
 }
 
 int wmain(int argc, wchar_t** argv) {
-    if (argc < 3 || argc > 5 || (argc == 5 && wcscmp(argv[4], L"--legacy-directory") != 0)) {
-        std::cerr << "Usage: proj62_mount.exe W: path-to-external-log.tsv|- [profile.json [--legacy-directory]]\n";
+    if (argc < 3) {
+        std::cerr << "Usage: proj62_mount.exe W: path-to-external-log.tsv|- [profile.json] "
+                     "[--legacy-directory] [--db sqlite-path] [--branch name] [--seed-sample] [--pipe name]\n";
         return 2;
     }
-    MemoryWorkspace backend;
-    Mount mount(backend);
-    const bool log_enabled = wcscmp(argv[2], L"-") != 0;
-    if (log_enabled) mount.log.open(argv[2], std::ios::out | std::ios::app);
-    mount.directory_profile.enabled = argc >= 4;
-    mount.named_directory_profile.enabled = argc >= 4;
+    const wchar_t* drive_arg = argv[1];
+    const wchar_t* log_arg = argv[2];
+    const wchar_t* profile_arg = nullptr;
+    bool legacy_directory = false;
+    std::string db_path;
+    std::string branch_name = "main";
+    bool seed_sample = false;
+    std::wstring pipe_name;
+
+    for (int i = 3; i < argc; ++i) {
+        const std::wstring_view arg(argv[i]);
+        if (arg == L"--legacy-directory") {
+            legacy_directory = true;
+        } else if (arg == L"--db" && i + 1 < argc) {
+            const auto u8 = core::wide_to_utf8_checked(argv[++i]);
+            if (!u8) { std::cerr << "Invalid UTF-16 --db path\n"; return 2; }
+            db_path = *u8;
+        } else if (arg == L"--branch" && i + 1 < argc) {
+            const auto u8 = core::wide_to_utf8_checked(argv[++i]);
+            if (!u8) { std::cerr << "Invalid UTF-16 --branch\n"; return 2; }
+            branch_name = *u8;
+        } else if (arg == L"--seed-sample") {
+            seed_sample = true;
+        } else if (arg == L"--pipe" && i + 1 < argc) {
+            pipe_name = std::wstring(L"\\\\.\\pipe\\") + argv[++i];
+        } else if (!arg.empty() && arg[0] != L'-' && !profile_arg) {
+            profile_arg = argv[i];
+        } else {
+            std::cerr << "Invalid argument.\n";
+            return 2;
+        }
+    }
+
+    const std::string instance_id = std::to_string(GetCurrentProcessId()) + "-" +
+        std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count());
+
+    std::unique_ptr<MemoryWorkspace> memory_backend;
+    std::unique_ptr<SqliteWorkspace> sqlite_backend;
+    WorkspaceBackend* backend_ptr = nullptr;
+    WorkspaceAdmin* admin_ptr = nullptr;
+    try {
+        if (!db_path.empty()) {
+            CoreOptions opts;
+            opts.db_path = db_path;
+            opts.branch = branch_name;
+            opts.seed_sample = seed_sample;
+            opts.instance_id = instance_id;
+            opts.default_read_observation_level = "winfsp_callback";
+            sqlite_backend = std::make_unique<SqliteWorkspace>(opts);
+            backend_ptr = sqlite_backend.get();
+            admin_ptr = sqlite_backend.get();
+        } else {
+            memory_backend = std::make_unique<MemoryWorkspace>();
+            backend_ptr = memory_backend.get();
+        }
+    } catch (const std::exception& error) {
+        std::cerr << "Failed to initialize workspace backend: " << error.what() << '\n';
+        return 1;
+    }
+
+    Mount mount(*backend_ptr, admin_ptr, sqlite_backend.get(), branch_name, instance_id);
+    if (sqlite_backend && sqlite_backend->startup_recovery_report().unresolved_delete_faults > 0) {
+        // Refuse silent write resumption on remount when a prior accepted delete did not complete!
+        mount.faulted.store(true);
+    }
+    const bool log_enabled = wcscmp(log_arg, L"-") != 0;
+    if (log_enabled) mount.log.open(log_arg, std::ios::out | std::ios::app);
+    mount.directory_profile.enabled = profile_arg != nullptr;
+    mount.named_directory_profile.enabled = profile_arg != nullptr;
     if ((log_enabled && !mount.log) || !make_security(&mount.security)) {
         std::cerr << "Could not open external log or construct security descriptor\n";
         return 1;
@@ -543,6 +728,157 @@ int wmain(int argc, wchar_t** argv) {
     if (log_enabled) mount.log << "op\tfile_id\topen_id\toffset\tlength\tversion\tsequence\topener_pid\tevidence\told_path\tnew_path\treplaced_file_id"
         "\tevent_sequence\tutc_time_ns\telapsed_ns\tbefore_version\tafter_version\tstatus\tbranch\tschema_version\tmount_instance"
         "\topener_created_filetime\topener_executable\n";
+
+    // Must be called while holding access_mutex + mutation_mutex; idempotently projects each
+    // newly committed restore event_id into TSV at most once. Cross-remount idempotent replays
+    // MUST NOT re-emit another mount instance's restore_file rows into this mount's TSV!
+    auto emit_restore_transitions_once = [&](const RestoreResult& rest, const Actor& actor) {
+        if (!rest.committed || rest.idempotent_replay || rest.event_id == 0) return;
+        if (!mount.emitted_restore_events.insert(rest.event_id).second) return;
+        for (const auto& t : rest.file_transitions) {
+            Handle fh;
+            fh.file = t.file_id;
+            fh.opener = actor;
+            const auto wide_p = core::utf8_to_wide("\\" + t.path);
+            mount.event("restore_file", fh, 0, 0, t.after_version, rest.sequence,
+                        nullptr, wide_p ? wide_p->c_str() : nullptr, 0,
+                        t.before_version.empty() ? std::optional<std::string>{}
+                                                 : std::optional<std::string>{t.before_version});
+        }
+    };
+
+    auto dispatch_control = [&](const std::string& verb, const std::string& arg1,
+                                const std::string& arg2, const std::string& arg3,
+                                const Actor& actor) -> json::Value {
+        std::string outcome;
+        NTSTATUS command_status = STATUS_SUCCESS;
+        auto response = json::Value::object();
+        std::size_t handles_snapshot = 0;
+
+        try {
+            if (verb == "prepare") {
+                std::lock_guard access_lock(mount.access_mutex);
+                handles_snapshot = mount.active_handles;
+                if (mount.maintenance) outcome = "already_prepared";
+                else if (mount.active_handles) {
+                    outcome = "busy";
+                    command_status = STATUS_DEVICE_BUSY;
+                } else if (mount.workspace.flush(0) != Status::ok) {
+                    outcome = "flush_failed";
+                    command_status = STATUS_UNSUCCESSFUL;
+                } else {
+                    mount.maintenance = true;
+                    outcome = "prepared";
+                }
+            } else if (verb == "resume") {
+                std::lock_guard access_lock(mount.access_mutex);
+                mount.maintenance = false;
+                handles_snapshot = mount.active_handles;
+                outcome = "resumed";
+            } else if (verb == "checkpoint" && mount.admin) {
+                std::lock_guard mut_guard(mount.mutation_mutex);
+                if (mount.faulted.load()) {
+                    outcome = "volume_faulted";
+                    command_status = STATUS_IO_DEVICE_ERROR;
+                } else {
+                    const auto cp = mount.admin->create_checkpoint(arg1, arg2, actor);
+                    outcome = cp.status == Status::ok ? "checkpoint" : "checkpoint_error";
+                    if (cp.status != Status::ok) command_status = status(cp.status);
+                    response.set("result", core::to_json(cp));
+                }
+            } else if (verb == "restore" && mount.admin) {
+                // Canonical lock order: access_mutex -> mutation_mutex held through tx & TSV emission!
+                std::lock_guard access_lock(mount.access_mutex);
+                std::lock_guard mut_guard(mount.mutation_mutex);
+                handles_snapshot = mount.active_handles;
+                if (mount.faulted.load()) {
+                    outcome = "volume_faulted";
+                    command_status = STATUS_IO_DEVICE_ERROR;
+                } else if (!mount.maintenance) {
+                    outcome = "maintenance_required";
+                    command_status = STATUS_DEVICE_BUSY;
+                } else {
+                    const auto rest = mount.admin->restore_to(arg1, arg2, actor);
+                    outcome = rest.status == Status::ok
+                                  ? (rest.idempotent_replay ? "restore_replay" : "restore")
+                                  : "restore_error";
+                    if (rest.status != Status::ok) command_status = status(rest.status);
+                    if (rest.committed) {
+                        emit_restore_transitions_once(rest, actor);
+                    }
+                    response.set("result", core::to_json(rest));
+                }
+            } else if (verb == "ack_delete_faults" && mount.sqlite) {
+                std::lock_guard access_lock(mount.access_mutex);
+                std::lock_guard mut_guard(mount.mutation_mutex);
+                if (mount.live_delete_fault) {
+                    // Never clear an active in-process Cleanup delete fault online!
+                    outcome = "remount_required";
+                    command_status = STATUS_DEVICE_BUSY;
+                    response.set("faulted", true);
+                    response.set("error", "cannot clear live in-process delete fault online; unmount and remount first");
+                } else {
+                    const auto acked = mount.sqlite->acknowledge_delete_faults();
+                    if (mount.faulted.load() && acked == 0) {
+                        outcome = "no_quarantined_faults";
+                        command_status = STATUS_UNSUCCESSFUL;
+                        response.set("acknowledged", acked);
+                        response.set("faulted", true);
+                    } else {
+                        mount.faulted.store(false);
+                        outcome = "ack_delete_faults";
+                        response.set("acknowledged", acked);
+                        response.set("faulted", false);
+                    }
+                }
+            } else if (verb == "fork" && mount.admin) {
+                std::lock_guard mut_guard(mount.mutation_mutex);
+                if (mount.faulted.load()) {
+                    outcome = "volume_faulted";
+                    command_status = STATUS_IO_DEVICE_ERROR;
+                } else {
+                    const auto fk = mount.admin->fork_branch(arg1, arg2, arg3, actor);
+                    outcome = fk.status == Status::ok ? "fork" : "fork_error";
+                    if (fk.status != Status::ok) command_status = status(fk.status);
+                    response.set("result", core::to_json(fk));
+                }
+            } else if (verb == "verify" && mount.admin) {
+                const auto vr = mount.admin->verify_integrity();
+                outcome = vr.ok ? "verify" : "verify_error";
+                if (!vr.ok) command_status = STATUS_UNSUCCESSFUL;
+                response.set("result", core::to_json(vr));
+            } else if (verb == "status" && mount.admin) {
+                bool maint = false;
+                {
+                    std::lock_guard access_lock(mount.access_mutex);
+                    maint = mount.maintenance;
+                    handles_snapshot = mount.active_handles;
+                }
+                outcome = "status";
+                response.set("branch", mount.admin->branch_name());
+                response.set("head_revision", mount.admin->head_revision());
+                response.set("maintenance", maint);
+                response.set("faulted", mount.faulted.load());
+                response.set("stats", core::to_json(mount.admin->storage_stats()));
+            } else {
+                outcome = "invalid_command";
+                command_status = STATUS_INVALID_PARAMETER;
+            }
+        } catch (const std::exception& ex) {
+            outcome = "control_error";
+            command_status = STATUS_UNSUCCESSFUL;
+            response.set("error", ex.what());
+        }
+
+        Handle control;
+        control.opener = actor;
+        mount.event(outcome.c_str(), control, 0, 0, {}, {}, nullptr, nullptr, 0, {}, command_status);
+        response.set("status", command_status == STATUS_SUCCESS ? "ok" : outcome);
+        response.set("control", outcome);
+        response.set("active_handles", static_cast<std::uint64_t>(handles_snapshot));
+        return response;
+    };
+
     FSP_FSCTL_VOLUME_PARAMS params{};
     params.SectorSize = WorkspaceBackend::allocation_unit;
     params.SectorsPerAllocationUnit = 1;
@@ -569,7 +905,7 @@ int wmain(int argc, wchar_t** argv) {
     callbacks.Read = read_data;
     callbacks.Write = write_data;
     callbacks.ReadDirectory = read_directory;
-    if (argc != 5) {
+    if (!legacy_directory) {
         params.PassQueryDirectoryFileName = 1;
         callbacks.GetDirInfoByName = get_dir_info_by_name;
     }
@@ -579,37 +915,73 @@ int wmain(int argc, wchar_t** argv) {
     auto result = FspFileSystemCreate(device, &params, &callbacks, &fs);
     if (NT_SUCCESS(result)) {
         fs->UserContext = &mount;
-        result = FspFileSystemSetMountPoint(fs, argv[1]);
+        result = FspFileSystemSetMountPoint(fs, const_cast<PWSTR>(drive_arg));
         if (NT_SUCCESS(result)) result = FspFileSystemStartDispatcher(fs, 0);
         if (NT_SUCCESS(result)) {
-            std::wcout << L"Mounted at " << argv[1] << L". Press Enter to stop.\n";
+            std::unique_ptr<core::WinNamedPipeServer> pipe_server;
+            if (!pipe_name.empty()) {
+                core::RpcHooks hooks;
+                hooks.sessions = &mount.sessions;
+                hooks.is_faulted = [&]() { return mount.faulted.load(); };
+                hooks.is_maintenance = [&]() {
+                    std::lock_guard access_lock(mount.access_mutex);
+                    return mount.maintenance;
+                };
+                hooks.active_handles = [&]() {
+                    std::lock_guard access_lock(mount.access_mutex);
+                    return mount.active_handles;
+                };
+                hooks.prepare_maintenance = [&](const Actor& actor) {
+                    return dispatch_control("prepare", "", "", "", actor);
+                };
+                hooks.resume_maintenance = [&](const Actor& actor) {
+                    return dispatch_control("resume", "", "", "", actor);
+                };
+                hooks.restore_with_maintenance = [&](const std::string& target,
+                                                     const std::string& req_id,
+                                                     const Actor& actor) {
+                    return dispatch_control("restore", target, req_id, "", actor);
+                };
+                hooks.ack_delete_faults = [&](const Actor& actor) {
+                    return dispatch_control("ack_delete_faults", "", "", "", actor);
+                };
+                pipe_server = std::make_unique<core::WinNamedPipeServer>(
+                    pipe_name, [&, hooks](const json::Value& req, std::uint32_t client_pid) -> json::Value {
+                        const auto op = req.get("op") ? req.get("op")->as_string() : "";
+                        if (!sqlite_backend) {
+                            Actor a;
+                            a.pid = client_pid;
+                            a.evidence = Evidence::request_process;
+                            mount.sessions.enrich_actor(a);
+                            return dispatch_control(op, "", "", "", a);
+                        }
+                        // Hold mutation_mutex ONLY for direct mutating ops that do not acquire access_mutex
+                        // (restore acquires access_mutex -> mutation_mutex in canonical order via restore_with_maintenance).
+                        std::unique_lock mut_guard(mount.mutation_mutex, std::defer_lock);
+                        if (op == "checkpoint" || op == "fork" || op == "knowledge_record") {
+                            mut_guard.lock();
+                        }
+                        return core::dispatch_admin_rpc(*sqlite_backend, req, client_pid, hooks);
+                    });
+                std::string perr;
+                if (!pipe_server->start(&perr)) {
+                    std::cerr << "Error: named pipe server failed to start: " << perr << '\n';
+                    FspFileSystemStopDispatcher(fs);
+                    FspFileSystemDelete(fs);
+                    return 1;
+                }
+            }
+
+            std::wcout << L"Mounted at " << drive_arg << L". Press Enter to stop.\n";
             std::string command;
             while (std::getline(std::cin, command) && !command.empty()) {
-                std::lock_guard access_lock(mount.access_mutex);
-                std::string outcome;
-                NTSTATUS command_status = STATUS_SUCCESS;
-                if (command == "prepare") {
-                    if (mount.maintenance) outcome = "already_prepared";
-                    else if (mount.active_handles) {
-                        outcome = "busy";
-                        command_status = STATUS_DEVICE_BUSY;
-                    } else if (mount.workspace.flush(0) != Status::ok) {
-                        outcome = "flush_failed";
-                        command_status = STATUS_UNSUCCESSFUL;
-                    }
-                    else { mount.maintenance = true; outcome = "prepared"; }
-                } else if (command == "resume") {
-                    mount.maintenance = false;
-                    outcome = "resumed";
-                } else {
-                    outcome = "invalid_command";
-                    command_status = STATUS_INVALID_PARAMETER;
-                }
-                Handle control;
-                mount.event(outcome.c_str(), control, 0, 0, {}, {}, nullptr, nullptr, 0, {}, command_status);
-                std::cout << "{\"control\":\"" << outcome << "\",\"active_handles\":"
-                          << mount.active_handles << "}\n" << std::flush;
+                std::istringstream iss(command);
+                std::string verb, a1, a2, a3;
+                iss >> verb >> a1 >> a2 >> a3;
+                const auto resp = dispatch_control(verb, a1, a2, a3, Actor{});
+                std::cout << resp.dump() << '\n' << std::flush;
             }
+            if (pipe_server) pipe_server->stop();
             FspFileSystemStopDispatcher(fs);
         }
         FspFileSystemDelete(fs);
@@ -619,7 +991,7 @@ int wmain(int argc, wchar_t** argv) {
         return 1;
     }
     if (mount.directory_profile.enabled) {
-        std::ofstream output(std::filesystem::path(argv[3]), std::ios::out | std::ios::trunc);
+        std::ofstream output(std::filesystem::path(profile_arg), std::ios::out | std::ios::trunc);
         output << "{\"read_directory_calls\":" << mount.directory_profile.calls.load()
                << ",\"read_directory_wall_ns\":" << mount.directory_profile.nanoseconds.load()
                << ",\"directory_entries_prepared\":" << mount.directory_profile.entries.load()

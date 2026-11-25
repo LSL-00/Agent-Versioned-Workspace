@@ -1,0 +1,116 @@
+{
+  "suite": "ab_m1_persistent_suite",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "cases": [
+    {
+      "label": "sqlite:default_version_transition",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1067.43,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230153-6836b705",
+      "tail": "      \"case\": \"short_read\",\n      \"actual_bytes_hex\": \"5a\",\n      \"expected_version\": \"v3\",\n      \"covering_sequences\": [\n        5\n      ],\n      \"observation\": \"covered_range\"\n    }\n  ]\n}\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230153-6836b705\nPASS: 19 events, 5 versioned content operations"
+    },
+    {
+      "label": "sqlite:root_creation",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 926.06,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230154-772222fe",
+      "tail": "PASS: root create, reopen, list, duplicate rejection, append and truncate\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230154-772222fe\nPASS: 52 events, 13 versioned content operations"
+    },
+    {
+      "label": "sqlite:root_namespace",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1394.61,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230155-bb932d44",
+      "tail": "PASS: rename, delete, held handles, path reuse, replacement and operation order\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230155-bb932d44\nPASS: 137 events, 11 versioned content operations"
+    },
+    {
+      "label": "sqlite:namespace_race",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 3416.14,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230156-d8e4c1df",
+      "tail": "{\"result\": \"PASS\", \"rounds\": 24, \"overlaps\": 24, \"outcomes\": {\"both_success\": 24}, \"violating_rounds\": 0, \"qpc_ticks_per_second\": 10000000, \"delete_cleanup_opener_mismatches\": 24}\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230156-d8e4c1df\nPASS: 506 events, 24 versioned content operations"
+    },
+    {
+      "label": "sqlite:directory_workflow",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1293.71,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230159-c49c51cb",
+      "tail": "PASS: nested files, directory listing, subtree rename and Python unittest\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230159-c49c51cb\nPASS: 1055 events, 18 versioned content operations"
+    },
+    {
+      "label": "sqlite:delete_evidence",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1087.64,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230201-50272e33",
+      "tail": "PASS: direct deletion, inherited-handle deletion and cancellation\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230201-50272e33\nPASS: 53 events, 4 versioned content operations"
+    },
+    {
+      "label": "sqlite:maintenance",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 912.37,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230202-d72be4d1",
+      "tail": "Evidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230202-d72be4d1\nPASS: 15 events, 2 versioned content operations"
+    },
+    {
+      "label": "sqlite:failure_audit",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 933.31,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230203-74249a04",
+      "tail": "PASS: binary and spaced Unicode paths; failed writes preserve bytes and version; EOF and errors audited\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230203-74249a04\nPASS: 73 events, 14 versioned content operations"
+    },
+    {
+      "label": "sqlite:mount_restart",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": null,
+      "duration_ms": 926.23,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230204-939c34cc",
+      "tail": "Evidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230204-939c34cc"
+    },
+    {
+      "label": "sqlite:client_termination",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1005.93,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230205-6ebc3424",
+      "tail": "PASS: shared read, conflicting write open, terminate holder, reopen and overwrite\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230205-6ebc3424\nPASS: 36 events, 5 versioned content operations"
+    },
+    {
+      "label": "sqlite:mapped_read",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 1177.87,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230206-2df3b52f",
+      "tail": "PASS D:\\proj62-b\\results\\m1-mount-20261122-230206-2df3b52f\\application-truth.json\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230206-2df3b52f\nMEASURED D:\\proj62-b\\results\\m1-mount-20261122-230206-2df3b52f\\callback-coverage.json\nPASS: 44 events, 6 versioned content operations"
+    },
+    {
+      "label": "sqlite:git_workflow_in_tree",
+      "exit_code": 0,
+      "passed": true,
+      "audit_check_ok": true,
+      "duration_ms": 3324.47,
+      "evidence_dir": "D:\\proj62-b\\results\\m1-mount-20261122-230207-b0dbe0ae",
+      "tail": "PASS: Git commit/switch/rebase/reset/fsck\nEvidence directory: D:\\proj62-b\\results\\m1-mount-20261122-230207-b0dbe0ae\nPASS: 7201 events, 939 versioned content operations"
+    }
+  ]
+}

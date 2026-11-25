@@ -1,0 +1,341 @@
+{
+  "result": "PASS",
+  "environment": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.12.4",
+    "cpu_count": 12,
+    "compiler": "MSVC-x64",
+    "sqlite_version": "3.54.1 (amalgamation, WAL)"
+  },
+  "parameters": {
+    "small_files_count": 1000,
+    "small_file_bytes": 4096,
+    "unique_payloads": true,
+    "fsync_baseline_files": 100,
+    "repeats": 3,
+    "warmup": true,
+    "alternating_order": true,
+    "final_flush_timed": true
+  },
+  "small_files_benchmark": {
+    "native_buffered_fs": {
+      "median_total_ms": 299.2401,
+      "min_total_ms": 294.3314,
+      "max_total_ms": 303.7737,
+      "median_write_ms": 272.6602,
+      "median_read_ms": 27.5585,
+      "raw_runs": [
+        {
+          "write_ns": 272660200,
+          "read_ns": 26579900,
+          "total_ns": 299240100,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "repeat": 1
+        },
+        {
+          "write_ns": 276215200,
+          "read_ns": 27558500,
+          "total_ns": 303773700,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "repeat": 2
+        },
+        {
+          "write_ns": 266233800,
+          "read_ns": 28097600,
+          "total_ns": 294331400,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "repeat": 3
+        }
+      ]
+    },
+    "native_fsync_fs_subset": {
+      "median_total_ms": 96.6324,
+      "min_total_ms": 89.2768,
+      "max_total_ms": 120.8529,
+      "median_write_ms": 93.8846,
+      "median_read_ms": 2.6673,
+      "raw_runs": [
+        {
+          "write_ns": 86657500,
+          "read_ns": 2619300,
+          "total_ns": 89276800,
+          "total_read_bytes": 409600,
+          "bytes_verified": true,
+          "repeat": 1
+        },
+        {
+          "write_ns": 93884600,
+          "read_ns": 2747800,
+          "total_ns": 96632400,
+          "total_read_bytes": 409600,
+          "bytes_verified": true,
+          "repeat": 2
+        },
+        {
+          "write_ns": 118185600,
+          "read_ns": 2667300,
+          "total_ns": 120852900,
+          "total_read_bytes": 409600,
+          "bytes_verified": true,
+          "repeat": 3
+        }
+      ]
+    },
+    "sqlite_core_wal_sync_normal": {
+      "median_total_ms": 920.494,
+      "min_total_ms": 907.3937,
+      "max_total_ms": 927.0288,
+      "median_write_ms": 769.0651,
+      "median_read_ms": 148.6655,
+      "raw_runs": [
+        {
+          "write_ns": 769065100,
+          "read_ns": 151428900,
+          "total_ns": 920494000,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "verify_ok": true,
+          "verify_ns": 265323500,
+          "stats": {
+            "logical_bytes": 4096000,
+            "unique_content_bytes": 4096000,
+            "live_allocated_bytes": 4096000,
+            "content_object_count": 1001,
+            "revision_count": 2001,
+            "event_count": 3000,
+            "branch_count": 1,
+            "checkpoint_count": 0,
+            "readset_count": 1000,
+            "knowledge_count": 0,
+            "db_file_bytes": 9801728,
+            "wal_file_bytes": 4235392,
+            "shm_file_bytes": 32768
+          },
+          "repeat": 1
+        },
+        {
+          "write_ns": 759382600,
+          "read_ns": 148011100,
+          "total_ns": 907393700,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "verify_ok": true,
+          "verify_ns": 265923800,
+          "stats": {
+            "logical_bytes": 4096000,
+            "unique_content_bytes": 4096000,
+            "live_allocated_bytes": 4096000,
+            "content_object_count": 1001,
+            "revision_count": 2001,
+            "event_count": 3000,
+            "branch_count": 1,
+            "checkpoint_count": 0,
+            "readset_count": 1000,
+            "knowledge_count": 0,
+            "db_file_bytes": 9801728,
+            "wal_file_bytes": 4235392,
+            "shm_file_bytes": 32768
+          },
+          "repeat": 2
+        },
+        {
+          "write_ns": 778363300,
+          "read_ns": 148665500,
+          "total_ns": 927028800,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "verify_ok": true,
+          "verify_ns": 277192800,
+          "stats": {
+            "logical_bytes": 4096000,
+            "unique_content_bytes": 4096000,
+            "live_allocated_bytes": 4096000,
+            "content_object_count": 1001,
+            "revision_count": 2001,
+            "event_count": 3000,
+            "branch_count": 1,
+            "checkpoint_count": 0,
+            "readset_count": 1000,
+            "knowledge_count": 0,
+            "db_file_bytes": 9801728,
+            "wal_file_bytes": 4255992,
+            "shm_file_bytes": 32768
+          },
+          "repeat": 3
+        }
+      ]
+    },
+    "sqlite_core_wal_sync_full": {
+      "median_total_ms": 2586.5822,
+      "min_total_ms": 2585.1638,
+      "max_total_ms": 2586.7348,
+      "median_write_ms": 1896.6971,
+      "median_read_ms": 690.0377,
+      "raw_runs": [
+        {
+          "write_ns": 1896697100,
+          "read_ns": 690037700,
+          "total_ns": 2586734800,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "verify_ok": true,
+          "verify_ns": 267830300,
+          "stats": {
+            "logical_bytes": 4096000,
+            "unique_content_bytes": 4096000,
+            "live_allocated_bytes": 4096000,
+            "content_object_count": 1001,
+            "revision_count": 2001,
+            "event_count": 3000,
+            "branch_count": 1,
+            "checkpoint_count": 0,
+            "readset_count": 1000,
+            "knowledge_count": 0,
+            "db_file_bytes": 9801728,
+            "wal_file_bytes": 4235392,
+            "shm_file_bytes": 32768
+          },
+          "repeat": 1
+        },
+        {
+          "write_ns": 1904947900,
+          "read_ns": 680215900,
+          "total_ns": 2585163800,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "verify_ok": true,
+          "verify_ns": 266917200,
+          "stats": {
+            "logical_bytes": 4096000,
+            "unique_content_bytes": 4096000,
+            "live_allocated_bytes": 4096000,
+            "content_object_count": 1001,
+            "revision_count": 2001,
+            "event_count": 3000,
+            "branch_count": 1,
+            "checkpoint_count": 0,
+            "readset_count": 1000,
+            "knowledge_count": 0,
+            "db_file_bytes": 9801728,
+            "wal_file_bytes": 4235392,
+            "shm_file_bytes": 32768
+          },
+          "repeat": 2
+        },
+        {
+          "write_ns": 1885022800,
+          "read_ns": 701559400,
+          "total_ns": 2586582200,
+          "total_read_bytes": 4096000,
+          "bytes_verified": true,
+          "verify_ok": true,
+          "verify_ns": 264874600,
+          "stats": {
+            "logical_bytes": 4096000,
+            "unique_content_bytes": 4096000,
+            "live_allocated_bytes": 4096000,
+            "content_object_count": 1001,
+            "revision_count": 2001,
+            "event_count": 3000,
+            "branch_count": 1,
+            "checkpoint_count": 0,
+            "readset_count": 1000,
+            "knowledge_count": 0,
+            "db_file_bytes": 9801728,
+            "wal_file_bytes": 4235392,
+            "shm_file_bytes": 32768
+          },
+          "repeat": 3
+        }
+      ]
+    },
+    "overhead_ratio_sync_normal_vs_native_buffered": 2.0761051075708106,
+    "overhead_ratio_sync_full_vs_native_buffered": 7.643835501993216
+  },
+  "storage_and_scaling_sync_full": {
+    "repeated_identical_100x16k": {
+      "elapsed_ns": 94754700,
+      "stats": {
+        "logical_bytes": 1638400,
+        "unique_content_bytes": 16384,
+        "live_allocated_bytes": 16384,
+        "content_object_count": 2,
+        "revision_count": 102,
+        "event_count": 101,
+        "branch_count": 1,
+        "checkpoint_count": 0,
+        "readset_count": 0,
+        "knowledge_count": 0,
+        "db_file_bytes": 270336,
+        "wal_file_bytes": 4177712,
+        "shm_file_bytes": 32768
+      }
+    },
+    "unique_writes_100x16k": {
+      "elapsed_ns": 100661400,
+      "stats": {
+        "logical_bytes": 1638400,
+        "unique_content_bytes": 1638400,
+        "live_allocated_bytes": 16384,
+        "content_object_count": 101,
+        "revision_count": 102,
+        "event_count": 101,
+        "branch_count": 1,
+        "checkpoint_count": 0,
+        "readset_count": 0,
+        "knowledge_count": 0,
+        "db_file_bytes": 1953792,
+        "wal_file_bytes": 4194192,
+        "shm_file_bytes": 32768
+      }
+    },
+    "large_1m_20x64b_partial_updates": {
+      "elapsed_ns": 217797100,
+      "verify_ns": 94069600,
+      "verify_ok": true,
+      "stats": {
+        "logical_bytes": 22020096,
+        "unique_content_bytes": 22020096,
+        "live_allocated_bytes": 1048576,
+        "content_object_count": 22,
+        "revision_count": 23,
+        "event_count": 22,
+        "branch_count": 1,
+        "checkpoint_count": 0,
+        "readset_count": 0,
+        "knowledge_count": 0,
+        "db_file_bytes": 22241280,
+        "wal_file_bytes": 5108832,
+        "shm_file_bytes": 32768
+      }
+    },
+    "session_scaling": [
+      {
+        "sessions": 1,
+        "ops_per_session": 50,
+        "total_write_read_pairs": 50,
+        "elapsed_ns": 117284600,
+        "throughput_pairs_per_sec": 426.313
+      },
+      {
+        "sessions": 2,
+        "ops_per_session": 50,
+        "total_write_read_pairs": 100,
+        "elapsed_ns": 176591300,
+        "throughput_pairs_per_sec": 566.279
+      },
+      {
+        "sessions": 4,
+        "ops_per_session": 50,
+        "total_write_read_pairs": 200,
+        "elapsed_ns": 326540900,
+        "throughput_pairs_per_sec": 612.481
+      }
+    ]
+  }
+}

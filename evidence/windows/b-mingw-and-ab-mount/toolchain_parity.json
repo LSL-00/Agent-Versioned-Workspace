@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "file_id_msvc": 3,
+  "file_id_mingw": 3,
+  "version_msvc": "v2",
+  "version_mingw": "v2",
+  "sha256_msvc": "85d5d0c9e29f65e3fe6fbf25b7939530fb5b397ec258df70e9cf0068a673a45b",
+  "sha256_mingw": "85d5d0c9e29f65e3fe6fbf25b7939530fb5b397ec258df70e9cf0068a673a45b",
+  "checkpoint_durable": true,
+  "msvc_verify_ok": true,
+  "mingw_verify_ok": true
+}

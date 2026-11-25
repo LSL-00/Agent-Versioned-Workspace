@@ -1,0 +1,35 @@
+{
+  "schema": "proj62.c-acceptance/v1",
+  "utc": "2026-11-23T01:13:12.3062913+00:00",
+  "drive": "W:",
+  "skip_mount": true,
+  "with_agent": false,
+  "result": "PASS",
+  "steps": [
+    {
+      "name": "c_build",
+      "status": "PASS",
+      "elapsed_ms": 437.3185
+    },
+    {
+      "name": "c_unit_tests",
+      "status": "PASS",
+      "elapsed_ms": 1960.7574
+    },
+    {
+      "name": "c_launcher_demo",
+      "status": "PASS",
+      "elapsed_ms": 1721.287
+    },
+    {
+      "name": "git_native_baseline",
+      "status": "PASS",
+      "elapsed_ms": 911.8652
+    },
+    {
+      "name": "c_b_named_pipe_registration",
+      "status": "PASS",
+      "elapsed_ms": 949.154
+    }
+  ]
+}

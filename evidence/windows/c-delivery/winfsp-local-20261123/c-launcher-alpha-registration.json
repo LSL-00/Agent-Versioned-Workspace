@@ -1,0 +1,52 @@
+{
+  "schema": "proj62.session-registration/v1",
+  "run_id": "ea8f6adb-fdd4-4f01-90fa-711f97ad1fe8",
+  "session_id": "alpha",
+  "task_id": "alpha-mounted-task",
+  "branch_id": "main",
+  "actor": "agent",
+  "root": {
+    "pid": 1996,
+    "created_filetime": "134398707293733513",
+    "executable": "D:\\anaconda3\\python.exe"
+  },
+  "command_process": {
+    "pid": 1996,
+    "created_filetime": "134398707293733513",
+    "executable": "D:\\anaconda3\\python.exe"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 1996
+    },
+    {
+      "kind": "exit_process",
+      "pid": 1996
+    }
+  ],
+  "command": [
+    "D:\\anaconda3\\python.exe",
+    "-B",
+    "C:\\Users\\sunny\\Documents\\ChatGPT\\os比赛\\tests\\c_launcher_truth.py",
+    "--alpha-worker",
+    "W:\\sample.bin",
+    "C:\\Users\\sunny\\Documents\\ChatGPT\\os比赛\\results\\m1-mount-20261123-092528-af89cdab\\alpha.ready",
+    "C:\\Users\\sunny\\Documents\\ChatGPT\\os比赛\\results\\m1-mount-20261123-092528-af89cdab\\alpha.release",
+    "C:\\Users\\sunny\\Documents\\ChatGPT\\os比赛\\results\\m1-mount-20261123-092528-af89cdab\\alpha.json"
+  ],
+  "cwd": "C:\\Users\\sunny\\Documents\\ChatGPT\\os比赛",
+  "exit_code": 0,
+  "timed_out": false,
+  "control_plane": {
+    "pipe": "proj62-c-mounted-6684-6c76d5cf",
+    "response": {
+      "status": "ok",
+      "pid": 1996,
+      "created_filetime": 134398707293733513,
+      "session": "alpha",
+      "task_id": "alpha-mounted-task",
+      "protocol_version": 1
+    }
+  }
+}

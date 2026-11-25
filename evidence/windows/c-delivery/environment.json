@@ -1,0 +1,13 @@
+{
+  "schema": "proj62.environment/v1",
+  "utc": "2026-11-23T00:15:29.064Z",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.3 | packaged by conda-forge | (main, Apr 15 2024, 18:20:11) [MSC v.1938 64 bit (AMD64)]",
+  "commands": {
+    "git": "C:\\Program Files\\Git\\cmd\\git.EXE",
+    "python": "D:\\anaconda3\\python.EXE",
+    "pwsh": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.EXE",
+    "powershell": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.EXE",
+    "codex": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE"
+  }
+}

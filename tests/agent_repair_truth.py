@@ -242,13 +242,15 @@ def run(root, output, callbacks, codex, timeout, use_fixture_tools, project_name
     (output / "repair.diff").write_text("".join(diff), encoding="utf-8")
     verification = run_tests(project)
     source_id_after = source.stat().st_ino
-    coverage = analyze_callbacks(callbacks, source_id_before, source_id_after, (start, stop), registration, test)
+    coverage = (analyze_callbacks(callbacks, source_id_before, source_id_after, (start, stop), registration, test)
+                if callbacks else {"status": "not_measured_native_ntfs"})
     test_unchanged = tests.read_bytes() == TEST
-    coverage_ok = all(coverage.values())
-    complete = registration["exit"] == 0 and test and verification["exit"] == 0 and test_unchanged \
-        and repaired != SOURCE and coverage_ok
+    coverage_ok = all(coverage.values()) if callbacks else True
+    complete = (registration["exit"] == 0 and test and verification["exit"] == 0
+                and test_unchanged and repaired != SOURCE and coverage_ok)
     return {"result": "PASS" if complete else "GAPS_OBSERVED", "agent_exit": registration["exit"],
             "access": "fixture_tools" if use_fixture_tools else "native_tools",
+            "observation_scope": "mounted_callbacks" if callbacks else "native_agent_only",
             "agent_test": test, "independent_test": verification, "test_unchanged": test_unchanged,
             "initial_sha256": hashlib.sha256(SOURCE).hexdigest(),
             "repaired_sha256": hashlib.sha256(repaired).hexdigest(),
@@ -260,6 +262,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture-tools", type=Path)
     parser.add_argument("--use-fixture-tools", action="store_true")
+    parser.add_argument("--native-baseline", action="store_true",
+                        help="run the Agent task on NTFS without claiming mount callback coverage")
     for name in ("root", "callbacks", "output"):
         parser.add_argument("--" + name, type=Path)
     parser.add_argument("--codex")
@@ -269,8 +273,8 @@ def main():
     if args.fixture_tools:
         fixture_tools(args.fixture_tools)
         return
-    if not all((args.root, args.callbacks, args.output, args.codex)):
-        parser.error("supply --root, --callbacks, --output, and --codex")
+    if not all((args.root, args.output, args.codex)) or (not args.native_baseline and not args.callbacks):
+        parser.error("supply --root, --output, --codex, and either --callbacks or --native-baseline")
     result = run(Path(os.path.abspath(args.root)), args.output.parent.resolve(),
                  args.callbacks, args.codex, args.timeout, args.use_fixture_tools, args.project_name)
     save_json(args.output, result)

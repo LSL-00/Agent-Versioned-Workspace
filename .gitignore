@@ -1,7 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+artifacts/
+.venv/
 /build/
 /results/
-__pycache__/
-*.pyc
 *.msi
 *.tsv
 !/evidence/windows/mapped-read/*/callbacks.tsv
