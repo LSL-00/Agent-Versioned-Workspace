@@ -1,0 +1,10 @@
+{
+  "schema": "proj62.session-registration/v1",
+  "request_id": "9b57e2aa-2e12-4ec9-b955-c03ec8d28ab1",
+  "session_id": "alpha",
+  "branch_id": "main",
+  "actor": "agent",
+  "root_pid": 1234,
+  "root_process_start_ns": 1794950000000000000,
+  "evidence": "c_launcher_gate"
+}

@@ -1,0 +1,165 @@
+{
+  "exit": 0,
+  "root": {
+    "pid": 32840,
+    "created_filetime": "134398663883660639"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 32840
+    },
+    {
+      "kind": "new_process",
+      "pid": 10660
+    },
+    {
+      "kind": "new_process",
+      "pid": 35564
+    },
+    {
+      "kind": "new_process",
+      "pid": 6472
+    },
+    {
+      "kind": "new_process",
+      "pid": 33624
+    },
+    {
+      "kind": "new_process",
+      "pid": 28708
+    },
+    {
+      "kind": "new_process",
+      "pid": 15536
+    },
+    {
+      "kind": "new_process",
+      "pid": 5688
+    },
+    {
+      "kind": "new_process",
+      "pid": 31096
+    },
+    {
+      "kind": "new_process",
+      "pid": 3640
+    },
+    {
+      "kind": "new_process",
+      "pid": 31148
+    },
+    {
+      "kind": "new_process",
+      "pid": 32064
+    },
+    {
+      "kind": "exit_process",
+      "pid": 31096
+    },
+    {
+      "kind": "exit_process",
+      "pid": 6472
+    },
+    {
+      "kind": "exit_process",
+      "pid": 33624
+    },
+    {
+      "kind": "exit_process",
+      "pid": 31148
+    },
+    {
+      "kind": "exit_process",
+      "pid": 28708
+    },
+    {
+      "kind": "exit_process",
+      "pid": 15536
+    },
+    {
+      "kind": "exit_process",
+      "pid": 32064
+    },
+    {
+      "kind": "exit_process",
+      "pid": 5688
+    },
+    {
+      "kind": "exit_process",
+      "pid": 3640
+    },
+    {
+      "kind": "new_process",
+      "pid": 32476
+    },
+    {
+      "kind": "new_process",
+      "pid": 28480
+    },
+    {
+      "kind": "new_process",
+      "pid": 35000
+    },
+    {
+      "kind": "exit_process",
+      "pid": 35000
+    },
+    {
+      "kind": "exit_process",
+      "pid": 32476
+    },
+    {
+      "kind": "exit_process",
+      "pid": 28480
+    },
+    {
+      "kind": "new_process",
+      "pid": 31072
+    },
+    {
+      "kind": "new_process",
+      "pid": 6460
+    },
+    {
+      "kind": "new_process",
+      "pid": 26756
+    },
+    {
+      "kind": "exit_process",
+      "pid": 26756
+    },
+    {
+      "kind": "exit_process",
+      "pid": 31072
+    },
+    {
+      "kind": "exit_process",
+      "pid": 6460
+    },
+    {
+      "kind": "exit_process",
+      "pid": 32840
+    }
+  ],
+  "command": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--sandbox",
+    "workspace-write",
+    "--config",
+    "windows.sandbox=\"unelevated\"",
+    "--json",
+    "--config",
+    "mcp_servers.repair.command=\"D:\\\\anaconda3\\\\python.exe\"",
+    "--config",
+    "mcp_servers.repair.args=[\"-B\", \"C:\\\\Users\\\\sunny\\\\Documents\\\\ChatGPT\\\\os\\u6bd4\\u8d5b\\\\tests\\\\agent_repair_truth.py\", \"--fixture-tools\", \"C:\\\\Users\\\\sunny\\\\Documents\\\\ChatGPT\\\\os\\u6bd4\\u8d5b\\\\artifacts\\\\agent-baseline-20261123-081308\\\\workspace\\\\agent-repair\"]",
+    "--config",
+    "mcp_servers.repair.default_tools_approval_mode=\"approve\"",
+    "-"
+  ],
+  "started_ns": 1795392788359897200,
+  "finished_ns": 1795392815356224700
+}
