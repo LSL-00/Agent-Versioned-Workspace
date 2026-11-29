@@ -1,0 +1,10 @@
+[
+  {
+    "path": "tests/c_registered_repair_truth.py",
+    "sha256": "a4145d11f016c38370daef2c701d66e7cbb01618e2212fbc10efe5a908b4d9aa"
+  },
+  {
+    "path": "tests/agent_repair_truth.py",
+    "sha256": "f7e4bb0fc619f5bc09124707011fd6c789dc36388e7c97e8ad15d7e180087702"
+  }
+]

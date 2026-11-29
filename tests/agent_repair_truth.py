@@ -50,7 +50,8 @@ to execute the supplied tests and report the outcome. Use only these three tools
 """
 
 
-def fixture_tools(project):
+def fixture_tools(project, test_runner=None):
+    test_runner = test_runner or run_tests
     tools = [
         {"name": "read_sources", "description": "Read the two Python files in the fixture",
          "inputSchema": {"type": "object", "properties": {}}},
@@ -67,7 +68,7 @@ def fixture_tools(project):
             return {path.name: path.read_text(encoding="utf-8")
                     for path in (source, project / "test_totals.py")}
         if name == "run_tests":
-            return run_tests(project)
+            return test_runner(project)
         if name != "replace_totals":
             raise ValueError("unknown fixture tool")
 

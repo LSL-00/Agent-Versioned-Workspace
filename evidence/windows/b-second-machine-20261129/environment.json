@@ -1,0 +1,16 @@
+{
+  "commit": "a698881778c7db84d4b8aab730488c678a64012a",
+  "bundle_sha256": "85bd6ee7062c573f50fd242abc608de768060fe22af8cb34130ec945151ee92f",
+  "checkout_clean": true,
+  "preexisting_build": false,
+  "preexisting_results": false,
+  "windows_build": 26100,
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "filesystem": "NTFS",
+  "git": "git version 2.39.1.windows.1",
+  "python": "Python 3.12.4",
+  "gcc": "16.2.0",
+  "powershell": "7.7.0",
+  "winfsp": "2.1.25156.ddca7bd",
+  "utc_started": "2026-11-29T04:01:49.6941937Z"
+}

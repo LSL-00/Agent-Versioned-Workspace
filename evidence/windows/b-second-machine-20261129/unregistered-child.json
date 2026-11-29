@@ -1,0 +1,22 @@
+{
+  "root_pid": 21468,
+  "test_pid": 20428,
+  "source_reads": [
+    {
+      "actor_pid": 20428,
+      "session": "",
+      "task_id": "",
+      "file_version": "v4",
+      "content_sha256": "c4f4cb63049f73031b3aacd27720e48e74b84e7025537ed1f42553b31db16064",
+      "observation_level": "winfsp_callback"
+    },
+    {
+      "actor_pid": 21468,
+      "session": "repair-session-a1b213d0c6e44e35b5a02f42c51c9961",
+      "task_id": "repair-a1b213d0c6e44e35b5a02f42c51c9961",
+      "file_version": "v2",
+      "content_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+      "observation_level": "winfsp_callback"
+    }
+  ]
+}
