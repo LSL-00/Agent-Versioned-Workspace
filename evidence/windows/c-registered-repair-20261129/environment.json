@@ -1,0 +1,20 @@
+{
+  "collected_at": "2026-11-29T09:10:16.8579708Z",
+  "baseline_commit": "0f915b6ac9fcfe02dc8dec8020c48ffc6d91792f",
+  "pr": "https://github.com/LSL-00/Agent-Versioned-Workspace/pull/8",
+  "windows_caption": "Microsoft Windows 11 Home China",
+  "windows_version": "10.0.26200",
+  "windows_build": "26200",
+  "architecture": "x64",
+  "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+  "workspace_filesystem": "NTFS",
+  "winfsp_file_version": "2.1.25156.ddca7bd",
+  "winfsp_product_version": "2025",
+  "codex_version": "codex-cli 0.171.0-alpha.13.2",
+  "codex_login": "Logged in using ChatGPT",
+  "python_version": "3.12.3",
+  "git_version": "2.54.0.windows.1",
+  "powershell_version": "7.6.9",
+  "core_sha256": "18A0740A5830D4D37ECC0BC155E1ECEFE01D7A91EC8423DFA52A9373F9707707",
+  "mount_sha256": "461E1FE4DDCEA8340654837DADF62243C1415E49F81BF9FF294F38BF3EE1DEBC"
+}

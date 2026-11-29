@@ -1,0 +1,14 @@
+PASS
+
+Command:
+python -B .\tests\c_registered_repair_truth.py --codex <signed-in-codex.exe>
+
+Baseline: 0f915b6ac9fcfe02dc8dec8020c48ffc6d91792f
+Core unit and contract regression: 8/8 PASS
+Real Codex repair: PASS
+Formal root registration: PASS
+Formal test-child registration: PASS
+Old/new ReadSet SHA-256: PASS
+Checkpoint restore: PASS
+Remount persistence and integrity: PASS
+Final W: state: idle/unmounted

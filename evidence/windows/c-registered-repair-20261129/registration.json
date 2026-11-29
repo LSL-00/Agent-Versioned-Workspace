@@ -1,0 +1,109 @@
+{
+  "schema": "proj62.session-registration/v1",
+  "run_id": "a40b25a9-cae3-46fb-bd9f-09da18cb9649",
+  "session_id": "repair-session-ef58774c43ce4b76bd2cffc7d251db54",
+  "task_id": "repair-ef58774c43ce4b76bd2cffc7d251db54",
+  "branch_id": "main",
+  "actor": "agent",
+  "root": {
+    "pid": 35284,
+    "created_filetime": "134404169513719591",
+    "executable": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe"
+  },
+  "command_process": {
+    "pid": 35284,
+    "created_filetime": "134404169513719591",
+    "executable": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 35284
+    },
+    {
+      "kind": "new_process",
+      "pid": 16660
+    },
+    {
+      "kind": "new_process",
+      "pid": 2708
+    },
+    {
+      "kind": "new_process",
+      "pid": 34872
+    },
+    {
+      "kind": "exit_process",
+      "pid": 34872
+    },
+    {
+      "kind": "new_process",
+      "pid": 23068
+    },
+    {
+      "kind": "new_process",
+      "pid": 24724
+    },
+    {
+      "kind": "new_process",
+      "pid": 25800
+    },
+    {
+      "kind": "new_process",
+      "pid": 18672
+    },
+    {
+      "kind": "exit_process",
+      "pid": 18672
+    },
+    {
+      "kind": "exit_process",
+      "pid": 25800
+    },
+    {
+      "kind": "exit_process",
+      "pid": 23068
+    },
+    {
+      "kind": "exit_process",
+      "pid": 24724
+    },
+    {
+      "kind": "exit_process",
+      "pid": 35284
+    }
+  ],
+  "command": [
+    "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe",
+    "exec",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--sandbox",
+    "read-only",
+    "--json",
+    "--config",
+    "windows.sandbox=\"unelevated\"",
+    "--config",
+    "mcp_servers.repair.command=\"D:\\\\anaconda3\\\\python.exe\"",
+    "--config",
+    "mcp_servers.repair.args=[\"-B\", \"C:\\\\Users\\\\sunny\\\\Documents\\\\ChatGPT\\\\os\\u6bd4\\u8d5b-pr8-c-validation\\\\tests\\\\c_registered_repair_truth.py\", \"--fixture-worker\", \"codex-fixture\", \"C:\\\\Users\\\\sunny\\\\Documents\\\\ChatGPT\\\\os\\u6bd4\\u8d5b-pr8-c-validation\\\\results\\\\registered-repair-gpwqo_fe\\\\fixture-control.json\"]",
+    "--config",
+    "mcp_servers.repair.default_tools_approval_mode=\"approve\"",
+    "Repair this synthetic Python project using the repair tools.\nUse read_sources to inspect totals.py and test_totals.py. Fix the arithmetic in\ntotals.py using replace_totals and leave test_totals.py unchanged. Use run_tests\nto execute the supplied tests and report the outcome. Use only these three tools.\n"
+  ],
+  "cwd": "W:\\repair-fixture",
+  "exit_code": 0,
+  "timed_out": false,
+  "control_plane": {
+    "pipe": "proj62-repair-ef58774c43ce4b76bd2cffc7d251db54",
+    "response": {
+      "status": "ok",
+      "pid": 35284,
+      "created_filetime": 134404169513719591,
+      "session": "repair-session-ef58774c43ce4b76bd2cffc7d251db54",
+      "task_id": "repair-ef58774c43ce4b76bd2cffc7d251db54",
+      "protocol_version": 1
+    }
+  }
+}

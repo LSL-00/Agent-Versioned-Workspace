@@ -1,6 +1,18 @@
 # proj62 成员 C：Agent 接入、CLI 与评测
 
-更新日期：2026 年 11 月 23 日。
+更新日期：2026 年 11 月 29 日。
+
+## PR #8 第二台 Windows 连续验收
+
+成员 C 已从 PR #8 基线提交 `0f915b6` 在另一台原生 Windows 11（Build 26200、NTFS、WinFsp 2.1.25156）干净编译，并用已登录的独立 Codex CLI `0.171.0-alpha.13.2` 运行新增连续验收脚本。核心单元与契约回归 8/8 通过，真实 Codex 修复链路通过，运行结束后 `W:` 已卸载且无残留挂载进程。[环境](../evidence/windows/c-registered-repair-20261129/environment.json) · [结果摘要](../evidence/windows/c-registered-repair-20261129/summary.json) · [进程登记](../evidence/windows/c-registered-repair-20261129/registration.json) · [回调覆盖](../evidence/windows/c-registered-repair-20261129/callback-coverage.json)
+
+本轮用同一 `session`/`task_id` 正式登记了根 Codex（PID 35284）、修复工具子进程和独立测试子进程（PID 25800）。ReadSet 同时记录修复前 `totals.py` 的 `v2`/SHA-256 `48cabc…dd0f`，以及测试子进程读取的修复后 `v4`/SHA-256 `195808…92b2`。知识状态在恢复前为 `mixed_versions`，恢复后变为 `stale`，卸载并重挂载后仍为 `stale`；检查点和恢复均为持久提交，最终 `verify` 的 SQLite、外键、分支树、对象、ReadSet 与知识检查全部通过。
+
+复跑命令（`W:` 必须空闲）：
+
+```powershell
+python -B .\tests\c_registered_repair_truth.py --codex (Get-Command codex.exe).Source
+```
 
 当前电脑已安装 WinFsp 2025 Core 与 Developer Files，并通过 C 快速验收、C↔B Named Pipe 端到端注册/查询、B 的 MinGW 8/8 核心单测、6/6 强杀恢复与所有权/Named Pipe 测试，以及完整的 A+B+C 持久化真实挂载复跑。
 
