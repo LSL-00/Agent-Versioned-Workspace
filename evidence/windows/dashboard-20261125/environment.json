@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-25",
+  "base_commit": "7553543650dfdd181014d00ae292ada9a72c5430",
+  "source_state": "integration/persistent-dashboard with uncommitted dashboard changes",
+  "python": "3.10",
+  "platform": "Microsoft Windows NT 10.0.26200.0",
+  "benchmark": "python -B tests/workspace_benchmark.py --baseline results --mount W:\\ --files 1000 --size 4096 --repeats 3 --sync --mount-logging on",
+  "conditions": "WinFsp + SQLite persistent database; dashboard polling enabled; all groups one warmup and three samples; baseline NTFS; repeat order alternated",
+  "calculation": "median(total_ns)/1000000 gives ms; (mount_median/baseline_median-1)*100 gives overhead percent",
+  "limitations": "Same payload per file permits content deduplication. Warm filesystem caches. Small-file sequential workload only; dashboard polling overhead included. Not an attribution accuracy test.",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics      ",
+  "memory_gib": 15.29,
+  "winfsp_dll_version": "2.1.25156.ddca7bd",
+  "mount_sha256": "D89D2E68D076EA940A1B1EEF02469D16C92BAD8747195D8AFD0847A6D89A5C3E"
+}

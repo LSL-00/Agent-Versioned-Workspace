@@ -1,0 +1,34 @@
+[
+  {
+    "case": "HTTP token, origin, operation allowlist and static boundary",
+    "status": "PASS"
+  },
+  {
+    "case": "real checkpoint, diff, restore and resume",
+    "status": "PASS"
+  },
+  {
+    "case": "active handle blocks restore without leaving maintenance",
+    "status": "PASS"
+  },
+  {
+    "case": "fork visible through live RPC",
+    "status": "PASS"
+  },
+  {
+    "case": "large content preview and tree pagination",
+    "status": "PASS"
+  },
+  {
+    "case": "registered session ReadSet and knowledge staleness",
+    "status": "PASS"
+  },
+  {
+    "case": "full snapshot, archived evidence and integrity",
+    "status": "PASS"
+  },
+  {
+    "case": "remount retains files and checkpoints",
+    "status": "PASS"
+  }
+]

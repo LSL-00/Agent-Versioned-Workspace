@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-26",
+  "branch": "integration/persistent-dashboard",
+  "base_commit": "7553543650dfdd181014d00ae292ada9a72c5430",
+  "source_state": "uncommitted integration dashboard changes included",
+  "dashboard_suites": 8,
+  "ab_suites": 5,
+  "fault_windows": 6,
+  "core_suites": 8,
+  "cli_tests": 3,
+  "git_workflow": "commit/switch/rebase/reset/fsck PASS on persistent mount",
+  "attribution": "6/6 positives correct; misses 0/6; false attribution 0/1 negative",
+  "real_agent": "Codex actual model, fixture tools, persistent WinFsp; agent and independent tests PASS",
+  "launcher": "3/3 ground truth operations matched through B registration",
+  "repository_fsck": "exit 0; dangling blobs only, no missing/corrupt object reported",
+  "limitations": [
+    "Current source not committed or clean-checkout verified",
+    "Attribution denominators are small",
+    "Real-agent fixture tool evidence and online B session registration tested separately",
+    "Existing scaling data is historical core-level evidence, not current full-mount scaling"
+  ]
+}

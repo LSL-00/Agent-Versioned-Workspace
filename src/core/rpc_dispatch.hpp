@@ -7,6 +7,7 @@
 #include "sqlite_workspace.hpp"
 
 #include <cstdint>
+#include <algorithm>
 #include <functional>
 #include <mutex>
 #include <optional>
@@ -307,9 +308,41 @@ inline json::Value dispatch_admin_rpc(SqliteWorkspace& ws,
         out.set("status", status_to_string(tr.status));
         out.set("revision_id", tr.revision_id);
         auto arr = json::Value::array();
-        for (const auto& e : tr.entries) arr.push_back(to_json(e));
+        if (req.get("limit") && req.get("limit")->is_number()) {
+            const auto limit = std::clamp<std::uint64_t>(req.get("limit")->as_uint64(), 1, 200);
+            const auto offset = req.get("offset") && req.get("offset")->is_number()
+                ? std::min<std::uint64_t>(req.get("offset")->as_uint64(), tr.entries.size()) : 0;
+            const auto end = std::min<std::uint64_t>(tr.entries.size(), offset + limit);
+            for (auto i = offset; i < end; ++i) arr.push_back(to_json(tr.entries[i]));
+            out.set("total_entries", static_cast<std::uint64_t>(tr.entries.size()));
+            out.set("next_offset", end);
+        } else {
+            for (const auto& e : tr.entries) arr.push_back(to_json(e));
+        }
         out.set("entries", std::move(arr));
         if (!tr.error.empty()) out.set("error", tr.error);
+        return out;
+    }
+
+    if (op == "revisions" || op == "branches" || op == "checkpoints" || op == "knowledge_list") {
+        auto out = json::Value::object();
+        out.set("status", "ok");
+        auto arr = json::Value::array();
+        if (op == "revisions") {
+            for (const auto& row : ws.list_revisions(opt_str_field(req, "branch"), 40)) arr.push_back(to_json(row));
+        } else if (op == "branches") {
+            for (const auto& row : ws.list_branches()) arr.push_back(to_json(row));
+        } else if (op == "checkpoints") {
+            for (const auto& row : ws.list_checkpoints(opt_str_field(req, "branch"))) arr.push_back(to_json(row));
+        } else {
+            std::size_t count = 0;
+            for (const auto& row : ws.list_knowledge(opt_str_field(req, "session"))) {
+                if (row.branch != ws.branch_name()) continue;
+                if (count++ == 20) break;
+                arr.push_back(to_json(row));
+            }
+        }
+        out.set(op, std::move(arr));
         return out;
     }
 
@@ -361,8 +394,15 @@ inline json::Value dispatch_admin_rpc(SqliteWorkspace& ws,
         out.set("path", res.path);
         out.set("version", res.version);
         out.set("content_sha256", res.content_sha256);
-        out.set("hex", bytes_to_hex_str(res.bytes));
-        const std::string_view sv(reinterpret_cast<const char*>(res.bytes.data()), res.bytes.size());
+        auto preview = res.bytes;
+        if (req.get("preview_bytes") && req.get("preview_bytes")->is_number()) {
+            const auto limit = std::min<std::uint64_t>(8192, req.get("preview_bytes")->as_uint64());
+            if (preview.size() > limit) preview.resize(static_cast<std::size_t>(limit));
+            out.set("total_bytes", static_cast<std::uint64_t>(res.bytes.size()));
+            out.set("truncated", preview.size() < res.bytes.size());
+        }
+        out.set("hex", bytes_to_hex_str(preview));
+        const std::string_view sv(reinterpret_cast<const char*>(preview.data()), preview.size());
         if (is_valid_utf8(sv)) {
             out.set("encoding", "utf8+hex");
             out.set("text", std::string(sv));
@@ -377,10 +417,20 @@ inline json::Value dispatch_admin_rpc(SqliteWorkspace& ws,
         auto out = json::Value::object();
         out.set("status", "ok");
         auto arr = json::Value::array();
-        for (const auto& e : ws.query_readset(opt_str_field(req, "session"),
-                                              opt_str_field(req, "task_id"),
-                                              opt_str_field(req, "branch"))) {
-            arr.push_back(to_json(e));
+        const auto rows = ws.query_readset(opt_str_field(req, "session"),
+                                          opt_str_field(req, "task_id"),
+                                          opt_str_field(req, "branch"));
+        std::size_t begin = 0, end = rows.size();
+        if (req.get("limit") && req.get("limit")->is_number()) {
+            const auto limit = std::max<std::uint64_t>(1, std::min<std::uint64_t>(80, req.get("limit")->as_uint64()));
+            if (req.get("offset") && req.get("offset")->is_number())
+                begin = std::min<std::uint64_t>(rows.size(), req.get("offset")->as_uint64());
+            end = std::min<std::size_t>(rows.size(), begin + limit);
+            out.set("total_entries", static_cast<std::uint64_t>(rows.size()));
+            out.set("next_offset", static_cast<std::uint64_t>(end));
+        }
+        for (auto i = begin; i < end; ++i) {
+            arr.push_back(to_json(rows[i]));
         }
         out.set("readset", std::move(arr));
         return out;

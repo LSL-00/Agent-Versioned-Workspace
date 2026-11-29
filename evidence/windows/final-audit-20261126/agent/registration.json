@@ -1,0 +1,69 @@
+{
+  "exit": 0,
+  "root": {
+    "pid": 17904,
+    "created_filetime": "134401524946843380"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 17904
+    },
+    {
+      "kind": "new_process",
+      "pid": 25288
+    },
+    {
+      "kind": "new_process",
+      "pid": 11188
+    },
+    {
+      "kind": "new_process",
+      "pid": 16468
+    },
+    {
+      "kind": "new_process",
+      "pid": 7792
+    },
+    {
+      "kind": "new_process",
+      "pid": 41608
+    },
+    {
+      "kind": "exit_process",
+      "pid": 41608
+    },
+    {
+      "kind": "exit_process",
+      "pid": 16468
+    },
+    {
+      "kind": "exit_process",
+      "pid": 7792
+    },
+    {
+      "kind": "exit_process",
+      "pid": 17904
+    }
+  ],
+  "command": [
+    "exec",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--sandbox",
+    "workspace-write",
+    "--config",
+    "windows.sandbox=\"unelevated\"",
+    "--json",
+    "--config",
+    "mcp_servers.repair.command=\"C:\\\\Users\\\\\\u6155\\u8bed\\u8bf7\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python310\\\\python.exe\"",
+    "--config",
+    "mcp_servers.repair.args=[\"-B\", \"I:\\\\2026OS\\\\tests\\\\agent_repair_truth.py\", \"--fixture-tools\", \"W:\\\\agent-repair\"]",
+    "--config",
+    "mcp_servers.repair.default_tools_approval_mode=\"approve\"",
+    "-"
+  ],
+  "started_ns": 1795678894670880700,
+  "finished_ns": 1795678913428163500
+}

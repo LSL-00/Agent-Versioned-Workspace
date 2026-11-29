@@ -7,6 +7,7 @@ artifacts/
 /results/
 *.msi
 *.tsv
+!/evidence/windows/final-audit-20261126/**/callbacks.tsv
 !/evidence/windows/mapped-read/*/callbacks.tsv
 !/evidence/windows/cross-session/*/callbacks.tsv
 !/evidence/windows/agent-repair/*/callbacks.tsv

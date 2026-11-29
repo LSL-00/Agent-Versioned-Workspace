@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>版本工作区 · proj62</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">W</span><span>版本工作区<small>Agent Versioned Workspace</small></span></a>
+    <nav aria-label="工作区页面">
+      <button class="nav active" data-page="timeline"><span>◷</span>操作时间线</button>
+      <button class="nav" data-page="files"><span>▤</span>文件与差异</button>
+      <button class="nav" data-page="history"><span>⌘</span>检查点与分支</button>
+      <button class="nav" data-page="knowledge"><span>◇</span>会话与读取依赖</button>
+      <button class="nav" data-page="evaluation"><span>▥</span>评测记录</button>
+    </nav>
+    <div class="sidebar-bottom"><span class="dot" id="side-dot"></span><span id="side-state">正在连接工作区</span><small id="pipe-label"></small></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">工作区 <span>/</span> <strong id="branch">—</strong></div>
+      <div class="top-actions"><span id="connection" role="status">连接中</span><button id="refresh" class="quiet">↻ 刷新</button><button id="verify" class="quiet">完整性检查</button></div>
+    </header>
+    <main>
+      <div class="page-heading"><div><p class="eyebrow" id="mount-path">持久化工作区</p><h1 id="page-title">操作时间线</h1></div>
+        <div class="heading-action"><span id="updated">等待后端响应</span><button class="primary" id="new-checkpoint">创建检查点</button></div>
+      </div>
+      <div id="banner" class="banner" role="alert" hidden></div>
+      <section id="metrics" class="metrics" aria-label="工作区统计"></section>
+      <section id="content" aria-live="polite"><div class="empty">正在读取工作区状态…</div></section>
+    </main>
+    <footer><span id="storage-state">正在查询存储状态</span><span>proj62 · Windows 持久化工作区</span></footer>
+  </div>
+  <dialog id="modal"><form id="modal-form">
+    <div class="modal-heading"><h2 id="modal-title"></h2><button type="button" class="close" id="close-modal" aria-label="关闭">×</button></div>
+    <div id="modal-fields"></div>
+    <p id="modal-error" class="error" role="alert"></p>
+    <div class="modal-actions"><button type="button" id="cancel-modal" class="quiet">取消</button><button id="submit-modal" class="primary" type="submit">确认</button></div>
+  </form></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

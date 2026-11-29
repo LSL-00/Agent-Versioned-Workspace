@@ -1,0 +1,133 @@
+{
+  "mode": "deterministic scripts, not real AI agents",
+  "project": "W:\\demo-0b6dd0c1",
+  "checkpoint": "demo-safe-0b6dd0c1",
+  "knowledge_before": {
+    "status": "ok",
+    "record": {
+      "knowledge_id": "demo-test-0b6dd0c1",
+      "kind": "manual_note",
+      "session": "demo-script-b-0b6dd0c1",
+      "task_id": "",
+      "branch": "main",
+      "created_revision": 6,
+      "watermark_event_id": 8,
+      "command": "",
+      "tool_version": "",
+      "exit_code": 0,
+      "summary": "脚本测试失败：add(2,3) 与预期不符",
+      "coverage_complete": false,
+      "coverage_note": "通过面板记录的人工结论，输入覆盖未独立验证",
+      "utc_time_ns": 1795602214620362300,
+      "dependencies": [
+        {
+          "file_id": 4,
+          "path": "demo-0b6dd0c1\\calc.py",
+          "file_version": "v4",
+          "content_sha256": "06770485584e59078cc328b6b27cdf0fa89b9df3acab12c0321fad1db8edf176",
+          "observed_bytes": 31,
+          "file_size": 31,
+          "observation_level": "winfsp_callback",
+          "mixed_versions": false,
+          "observed_versions": [
+            "v4@06770485584e"
+          ],
+          "version_byte_traces": [
+            {
+              "version": "v4@06770485584e",
+              "observed_bytes": 31
+            }
+          ]
+        }
+      ]
+    },
+    "target_branch": "main",
+    "target_revision": 6,
+    "state": "incomplete_coverage",
+    "state_label": "覆盖不完整",
+    "changes": [],
+    "mixed_version_paths": [],
+    "coverage_note": "通过面板记录的人工结论，输入覆盖未独立验证",
+    "protocol_version": 1
+  },
+  "knowledge_after": {
+    "status": "ok",
+    "record": {
+      "knowledge_id": "demo-test-0b6dd0c1",
+      "kind": "manual_note",
+      "session": "demo-script-b-0b6dd0c1",
+      "task_id": "",
+      "branch": "main",
+      "created_revision": 6,
+      "watermark_event_id": 8,
+      "command": "",
+      "tool_version": "",
+      "exit_code": 0,
+      "summary": "脚本测试失败：add(2,3) 与预期不符",
+      "coverage_complete": false,
+      "coverage_note": "通过面板记录的人工结论，输入覆盖未独立验证",
+      "utc_time_ns": 1795602214620362300,
+      "dependencies": [
+        {
+          "file_id": 4,
+          "path": "demo-0b6dd0c1\\calc.py",
+          "file_version": "v4",
+          "content_sha256": "06770485584e59078cc328b6b27cdf0fa89b9df3acab12c0321fad1db8edf176",
+          "observed_bytes": 31,
+          "file_size": 31,
+          "observation_level": "winfsp_callback",
+          "mixed_versions": false,
+          "observed_versions": [
+            "v4@06770485584e"
+          ],
+          "version_byte_traces": [
+            {
+              "version": "v4@06770485584e",
+              "observed_bytes": 31
+            }
+          ]
+        }
+      ]
+    },
+    "target_branch": "main",
+    "target_revision": 7,
+    "state": "stale",
+    "state_label": "依赖已变化",
+    "changes": [
+      {
+        "file_id": 4,
+        "path": "demo-0b6dd0c1\\calc.py",
+        "reason": "content_changed",
+        "recorded_version": "v4",
+        "current_version": "v5",
+        "recorded_sha256": "06770485584e59078cc328b6b27cdf0fa89b9df3acab12c0321fad1db8edf176",
+        "current_sha256": "96e32bc8a42a8a697e83553dad5f639ac81916d73de60fb7afff319e752093a7",
+        "current_file_id": 4,
+        "current_path": "demo-0b6dd0c1\\calc.py"
+      }
+    ],
+    "mixed_version_paths": [],
+    "coverage_note": "通过面板记录的人工结论，输入覆盖未独立验证",
+    "protocol_version": 1
+  },
+  "verify": {
+    "ok": true,
+    "sqlite_integrity_ok": true,
+    "foreign_keys_ok": true,
+    "branch_trees_consistent": true,
+    "branches_checked": 2,
+    "revisions_checked": 8,
+    "checkpoints_checked": 1,
+    "objects_checked": 3,
+    "readset_checked": 3,
+    "knowledge_checked": 1,
+    "missing_objects": 0,
+    "corrupt_objects": 0,
+    "broken_references": 0,
+    "quarantined_temp_ops": 0,
+    "duration_ns": 761600,
+    "errors": [],
+    "status": "ok",
+    "protocol_version": 1
+  }
+}
