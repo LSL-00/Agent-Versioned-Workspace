@@ -90,7 +90,7 @@ def run_registered_process(args: argparse.Namespace, command: list[str], events:
     started = time.perf_counter_ns()
     with ProcessJob() as job:
         try:
-            child = subprocess.Popen(command, cwd=str(Path(args.cwd).resolve()), creationflags=creationflags)
+            child = subprocess.Popen(command, cwd=os.path.abspath(args.cwd), creationflags=creationflags)
             job.add_root(child.pid)
             identity = process_identity(child.pid)
             task_id = args.task or run_id
@@ -121,7 +121,7 @@ def run_registered_process(args: argparse.Namespace, command: list[str], events:
                     "root_process_start_ns": None,
                     "launcher": identity["executable"],
                     "command": command,
-                    "cwd": str(Path(args.cwd).resolve()),
+                    "cwd": os.path.abspath(args.cwd),
                     "evidence": "b_named_pipe_verified_process_registration",
                     "control_plane": {"pipe": args.pipe, "response": response},
                 }
@@ -172,7 +172,7 @@ def run_registered_process(args: argparse.Namespace, command: list[str], events:
                     "command_process": identity,
                     "job_notifications": notifications,
                     "command": command,
-                    "cwd": str(Path(args.cwd).resolve()),
+                    "cwd": os.path.abspath(args.cwd),
                     "exit_code": exit_code,
                     "timed_out": timed_out,
                     "control_plane": {"pipe": args.pipe, "response": response},
@@ -214,7 +214,7 @@ def run_session(args: argparse.Namespace) -> int:
             "--release",
             str(release),
             "--cwd",
-            str(Path(args.cwd).resolve()),
+            os.path.abspath(args.cwd),
             "--child-record",
             str(child_record),
             "--",
@@ -237,7 +237,7 @@ def run_session(args: argparse.Namespace) -> int:
                     "root_process_start_ns": ready_data["process_start_ns"],
                     "launcher": root["executable"],
                     "command": command,
-                    "cwd": str(Path(args.cwd).resolve()),
+                    "cwd": os.path.abspath(args.cwd),
                     "evidence": "c_launcher_gate_and_job",
                 }
             )
@@ -281,7 +281,7 @@ def run_session(args: argparse.Namespace) -> int:
                 "command_process": command_process,
                 "job_notifications": job_notifications,
                 "command": command,
-                "cwd": str(Path(args.cwd).resolve()),
+                "cwd": os.path.abspath(args.cwd),
                 "exit_code": exit_code,
                 "timed_out": timed_out,
             }

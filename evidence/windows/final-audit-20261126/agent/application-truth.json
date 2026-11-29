@@ -1,0 +1,110 @@
+{
+  "result": "PASS",
+  "agent_exit": 0,
+  "access": "fixture_tools",
+  "observation_scope": "mounted_callbacks",
+  "agent_test": {
+    "pid": 41608,
+    "command": "repair.run_tests (python -B test_totals.py)",
+    "output": "PROJ62_TEST_PID=41608\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "independent_test": {
+    "exit": 0,
+    "stdout": "PROJ62_TEST_PID=33408\n",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  "test_unchanged": true,
+  "initial_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+  "repaired_sha256": "1958083c7f486ac04fe243138c998044a4fd0444fb9a0b6983a989aa4f2d92b2",
+  "initial_file_id": 4,
+  "repaired_file_id": 4,
+  "log_window": [
+    27633,
+    319664
+  ],
+  "coverage": {
+    "agent_initial_reads": [
+      {
+        "op": "read",
+        "file_id": "4",
+        "open_id": "271",
+        "offset": "0",
+        "length": "129",
+        "version": "v2",
+        "sequence": "12",
+        "opener_pid": "25288",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "716",
+        "utc_time_ns": "1795678903672281300",
+        "elapsed_ns": "9421038100",
+        "before_version": "v2",
+        "after_version": "v2",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "3",
+        "mount_instance": "39996-1795678894222629200",
+        "opener_created_filetime": "134401524966272732",
+        "opener_executable": "C:\\Users\\\u6155\u8bed\u8bf7\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+      }
+    ],
+    "agent_source_writes": [
+      {
+        "op": "write",
+        "file_id": "4",
+        "open_id": "338",
+        "offset": "0",
+        "length": "131",
+        "version": "v4",
+        "sequence": "15",
+        "opener_pid": "25288",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "880",
+        "utc_time_ns": "1795678906541601600",
+        "elapsed_ns": "12290358500",
+        "before_version": "v3",
+        "after_version": "v4",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "3",
+        "mount_instance": "39996-1795678894222629200",
+        "opener_created_filetime": "134401524966272732",
+        "opener_executable": "C:\\Users\\\u6155\u8bed\u8bf7\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+      }
+    ],
+    "test_source_reads": [
+      {
+        "op": "read",
+        "file_id": "4",
+        "open_id": "430",
+        "offset": "0",
+        "length": "131",
+        "version": "v4",
+        "sequence": "20",
+        "opener_pid": "41608",
+        "evidence": "opening_process",
+        "old_path": "",
+        "new_path": "",
+        "replaced_file_id": "",
+        "event_sequence": "1098",
+        "utc_time_ns": "1795678908381959700",
+        "elapsed_ns": "14130716500",
+        "before_version": "v4",
+        "after_version": "v4",
+        "status": "SUCCESS",
+        "branch": "main",
+        "schema_version": "3",
+        "mount_instance": "39996-1795678894222629200",
+        "opener_created_filetime": "134401525082637731",
+        "opener_executable": "C:\\Users\\\u6155\u8bed\u8bf7\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+      }
+    ],
+    "test_process_in_job": true,
+    "root_in_job": true
+  }
+}

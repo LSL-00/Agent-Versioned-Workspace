@@ -1,0 +1,144 @@
+{
+  "schema": "proj62.c-mounted-truth/v1",
+  "result": "PASS",
+  "root": "W:\\",
+  "events": [
+    {
+      "step": "alpha_before",
+      "operation": "read",
+      "pid": 41136,
+      "file_id": 1,
+      "volume_id": 0,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "41424344",
+      "time_ns": 1795678945262566900
+    },
+    {
+      "step": "beta_write",
+      "operation": "write",
+      "pid": 31592,
+      "file_id": 1,
+      "volume_id": 0,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "5758595a",
+      "time_ns": 1795678945606917700
+    },
+    {
+      "step": "alpha_after",
+      "operation": "read",
+      "pid": 41136,
+      "file_id": 1,
+      "volume_id": 0,
+      "offset": 0,
+      "length": 4,
+      "bytes_hex": "5758595a",
+      "time_ns": 1795678945901021300
+    }
+  ],
+  "registrations": {
+    "alpha": {
+      "schema": "proj62.session-registration/v1",
+      "run_id": "0e00b6c6-78e7-4284-8a4a-f2b268e82668",
+      "session_id": "alpha",
+      "task_id": "alpha-mounted-task",
+      "branch_id": "main",
+      "actor": "agent",
+      "root": {
+        "pid": 41136,
+        "created_filetime": "134401525450659026",
+        "executable": "C:\\Users\\慕语请\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+      },
+      "command_process": {
+        "pid": 41136,
+        "created_filetime": "134401525450659026",
+        "executable": "C:\\Users\\慕语请\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+      },
+      "job_notifications": [
+        {
+          "kind": "new_process",
+          "pid": 41136
+        },
+        {
+          "kind": "exit_process",
+          "pid": 41136
+        }
+      ],
+      "command": [
+        "C:\\Users\\慕语请\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+        "-B",
+        "I:\\2026OS\\tests\\c_launcher_truth.py",
+        "--alpha-worker",
+        "W:\\sample.bin",
+        "I:\\2026OS\\results\\m1-mount-20261126-154224-0b7eea10\\alpha.ready",
+        "I:\\2026OS\\results\\m1-mount-20261126-154224-0b7eea10\\alpha.release",
+        "I:\\2026OS\\results\\m1-mount-20261126-154224-0b7eea10\\alpha.json"
+      ],
+      "cwd": "I:\\2026OS",
+      "exit_code": 0,
+      "timed_out": false,
+      "control_plane": {
+        "pipe": "proj62-c-mounted-2776-ed6ac4e1",
+        "response": {
+          "status": "ok",
+          "pid": 41136,
+          "created_filetime": 134401525450659026,
+          "session": "alpha",
+          "task_id": "alpha-mounted-task",
+          "protocol_version": 1
+        }
+      }
+    },
+    "beta": {
+      "schema": "proj62.session-registration/v1",
+      "run_id": "e5c314c7-7c85-4ad4-91ef-3ded94885ac2",
+      "session_id": "beta",
+      "task_id": "beta-mounted-task",
+      "branch_id": "main",
+      "actor": "agent",
+      "root": {
+        "pid": 31592,
+        "created_filetime": "134401525453997804",
+        "executable": "C:\\Users\\慕语请\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+      },
+      "command_process": {
+        "pid": 31592,
+        "created_filetime": "134401525453997804",
+        "executable": "C:\\Users\\慕语请\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+      },
+      "job_notifications": [
+        {
+          "kind": "new_process",
+          "pid": 31592
+        },
+        {
+          "kind": "exit_process",
+          "pid": 31592
+        }
+      ],
+      "command": [
+        "C:\\Users\\慕语请\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+        "-B",
+        "I:\\2026OS\\tests\\c_launcher_truth.py",
+        "--beta-worker",
+        "W:\\sample.bin",
+        "I:\\2026OS\\results\\m1-mount-20261126-154224-0b7eea10\\beta.json"
+      ],
+      "cwd": "I:\\2026OS",
+      "exit_code": 0,
+      "timed_out": false,
+      "control_plane": {
+        "pipe": "proj62-c-mounted-2776-ed6ac4e1",
+        "response": {
+          "status": "ok",
+          "pid": 31592,
+          "created_filetime": 134401525453997804,
+          "session": "beta",
+          "task_id": "beta-mounted-task",
+          "protocol_version": 1
+        }
+      }
+    }
+  }
+}
