@@ -2,29 +2,37 @@
 
 **面向智能体的版本化工作区 · 2026 操作系统设计赛 proj62 · ZHXZ 队**
 
-当用户和多个编码智能体在同一个工作区修改代码时，我们希望知道是谁读写了哪个文件版本、改坏后能恢复到哪里，以及先前的测试结论还适不适用于现在的文件。项目计划在保留 Git 提交流程的同时，记录两次提交之间的文件操作和版本变化。
+系统通过 WinFsp 记录 Windows 工作区的文件操作，使用 SQLite 保存文件版本、检查点和读取依赖。用户可以查询各会话读写的版本、恢复文件，并检查先前的测试结论是否仍然适用。工作区自动历史与 Git 提交历史分别保存。
 
 **团队约定在 Windows 原生环境完成开发、联调、评测和演示。** 下文的命令从普通 Windows 终端（PowerShell）运行，检出仓库和测试基线放在本地 NTFS 目录。环境约定与设计见[实施计划与三人分工](docs/proj62-实施计划与三人分工.md)。
 
-## 当前进展
+## 项目成员
 
-**2026-11-29：成员 C 已完成 PR #8 第二台 Windows 的真实 Codex 连续验收。** 在提交 `0f915b6` 上从干净目录编译，核心回归 8/8 与真实 Codex 修复均通过；根 Agent 和测试子进程使用同一任务正式登记，ReadSet 捕获修复前后版本及 SHA-256，检查点恢复和重挂载后的知识失效状态一致，最终完整性检查通过。[C 验收说明](docs/proj62-C-实施与验收.md#pr-8-第二台-windows-连续验收) · [结构化摘要](evidence/windows/c-registered-repair-20261129/summary.json)
+| 成员 | 主要工作 |
+| --- | --- |
+| 刘松凌 | 实现 Windows 挂载与操作归因，集成持久化控制台和回归脚本。 |
+| 朱思思 | 实现 SQLite 版本核心、恢复事务和读取依赖校验，验证持久性。 |
+| 宋嘉桐 | 实现会话启动器、命令行与归因评测，完成真实 Codex 修复验收。 |
+
+## 集成与验收记录
+
+**2026-11-29：宋嘉桐已完成 PR #8 第二台 Windows 的真实 Codex 连续验收。** 在提交 `0f915b6` 上从干净目录编译，核心回归 8/8 与真实 Codex 修复均通过；根 Agent 和测试子进程使用同一任务正式登记，ReadSet 捕获修复前后版本及 SHA-256，检查点恢复和重挂载后的知识失效状态一致，最终完整性检查通过。[宋嘉桐验收说明](docs/proj62-C-实施与验收.md#pr-8-第二台-windows-连续验收) · [结构化摘要](evidence/windows/c-registered-repair-20261129/summary.json)
 
 2026-11-26 已按八项题面要求完成一轮当前版本实测审查，包含真实 Codex、持久化 Git、三主体归因、恢复与控制台。逐项结论、证据边界及最终收尾出口见 [题面逐项验收与收尾计划](docs/proj62-题面逐项验收与收尾计划-20261126.md)。
 
-**2026-11-25：持久化工作区可视化控制台已接入 A+B+C。** 运行 Windows 持久化挂载后，可在浏览器查看事件、文件版本、差异、检查点、分支、ReadSet 和知识失效，创建检查点、恢复及派生会实际调用后台。入口为 scripts/start-dashboard.ps1；详细运行和演示步骤见 [持久化可视化控制台](docs/proj62-持久化可视化控制台.md)。真实挂载 HTTP 验证 8 组、核心 8 组、CLI 3 项及原有 A+B 持久化回归 5 组通过。当前交付记录见 evidence/windows/dashboard-20261125。
+**2026-11-25：持久化工作区可视化控制台已接入 挂载层、版本核心与启动器。** 运行 Windows 持久化挂载后，可在浏览器查看事件、文件版本、差异、检查点、分支、ReadSet 和知识失效，创建检查点、恢复及派生会实际调用后台。入口为 scripts/start-dashboard.ps1；详细运行和演示步骤见 [持久化可视化控制台](docs/proj62-持久化可视化控制台.md)。真实挂载 HTTP 验证 8 组、核心 8 组、CLI 3 项及原有挂载层与版本核心持久化回归 5 组通过。当前交付记录见 evidence/windows/dashboard-20261125。
 
-设计方案、三人分工、成员 A 的工作总结和实验记录统一放在 [docs 文档目录](docs/)。
+设计方案、三人分工、刘松凌的工作总结和实验记录统一放在 [docs 文档目录](docs/)。
 
-[成员 A 阶段工作总结与任务交接](docs/proj62-A-阶段工作总结与任务交接.md)与[成员 B 阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)分别汇总了 A/B 的职责、代码位置、实验数据、复跑步骤、已知限制与联调交接任务。
+[刘松凌阶段工作总结与任务交接](docs/proj62-A-阶段工作总结与任务交接.md)与[朱思思阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)分别汇总了挂载层与版本核心的职责、代码位置、实验数据、复跑步骤、已知限制与联调交接任务。
 
-**截至 2026-11-21，A 的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 挂载层默认使用进程内存后端以保持 A 既有 24 项实验可复跑。[A 独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
+**截至 2026-11-21，刘松凌的 Windows 适配层独立验收已通过，包括文件语义、主体证据、错误审计、维护门控、Git、两个真实 Agent 会话和一键复跑。** 挂载层默认使用进程内存后端以保持刘松凌既有 24 项实验可复跑。[刘松凌独立交付与接入说明](docs/proj62-A-Windows工作区实施手册.md)
 
-**截至 2026-11-22，B 的持久化版本核心（C++20 + 内置官方 SQLite 3.54.1 Amalgamation）及 A+B 真实 WinFsp 2.1 持久化挂载联调已在分支 `b/version-core` 完成实现与原生 Windows 11 实测验收**，包含 Win32 内核规范路径单分支排他所有权、内容去重与自动历史、时间旅行恢复、分支派生、ReadSet 按版本区间追踪与派生知识失效、单快照完整性校验、Windows 本机可取消重叠 I/O Named Pipe 控制面，以及 `mount.cpp` 的可选 `--db` / `--branch` / `--pipe` 接入。已在原生 Windows 11 Build 26100 NTFS 同时通过 **MSVC 14.41 x64** 与 **MinGW-w64 GCC 16.2.0** 双工具链验收（零告警、8 组 C++ 单元与契约测试、6 窗口强杀/符号链接分支锁/Named Pipe 边界验证、跨工具链共享库一致性），并在 **WinFsp 2.1.25156** 真实挂载下通过成员 A 内存后端零回归（12/12 PASS）、`run_m1_mount.ps1 -PersistentDb` 持久化全套及 `--db` 双向审计对账（12/12 PASS + 3 组成对归因对照）、5 组（覆盖 7 项场景）A+B 端到端真挂载集成测试（含 `W:`/`X:` 双分支同时挂载、真实挂载强杀重启、真实 Win32 `FILE_FLAG_DELETE_ON_CLOSE` 打开期强杀故障门控、在线 Named Pipe 维护恢复与 ReadSet/知识失效），以及同机 1,000 文件 NTFS vs WinFsp 内存 vs WinFsp SQLite WAL FULL 挂载基准。[MSVC 验收证据](evidence/windows/b-core-msvc-delivery) · [MinGW 与 WinFsp A+B 联调证据](evidence/windows/b-mingw-and-ab-mount) · [B 设计方案与联调计划](docs/proj62-B-设计方案与Windows联调计划.md)
+**截至 2026-11-22，朱思思的持久化版本核心（C++20 + 内置官方 SQLite 3.54.1 Amalgamation）及挂载层与版本核心真实 WinFsp 2.1 持久化挂载联调已在分支 `b/version-core` 完成实现与原生 Windows 11 实测验收**，包含 Win32 内核规范路径单分支排他所有权、内容去重与自动历史、时间旅行恢复、分支派生、ReadSet 按版本区间追踪与派生知识失效、单快照完整性校验、Windows 本机可取消重叠 I/O Named Pipe 控制面，以及 `mount.cpp` 的可选 `--db` / `--branch` / `--pipe` 接入。已在原生 Windows 11 Build 26100 NTFS 同时通过 **MSVC 14.41 x64** 与 **MinGW-w64 GCC 16.2.0** 双工具链验收（零告警、8 组 C++ 单元与契约测试、6 窗口强杀/符号链接分支锁/Named Pipe 边界验证、跨工具链共享库一致性），并在 **WinFsp 2.1.25156** 真实挂载下通过刘松凌内存后端零回归（12/12 PASS）、`run_m1_mount.ps1 -PersistentDb` 持久化全套及 `--db` 双向审计对账（12/12 PASS + 3 组成对归因对照）、5 组（覆盖 7 项场景）挂载层与版本核心端到端真挂载集成测试（含 `W:`/`X:` 双分支同时挂载、真实挂载强杀重启、真实 Win32 `FILE_FLAG_DELETE_ON_CLOSE` 打开期强杀故障门控、在线 Named Pipe 维护恢复与 ReadSet/知识失效），以及同机 1,000 文件 NTFS vs WinFsp 内存 vs WinFsp SQLite WAL FULL 挂载基准。[MSVC 验收证据](evidence/windows/b-core-msvc-delivery) · [MinGW 与 WinFsp 挂载层与版本核心联调证据](evidence/windows/b-mingw-and-ab-mount) · [朱思思设计方案与联调计划](docs/proj62-B-设计方案与Windows联调计划.md)
 
-**截至 2026-11-23，C 已接入 B 的正式 Named Pipe 控制面并完成本机 WinFsp 持久化总评测。** 在线启动器先以 `CREATE_SUSPENDED` 创建真实目标进程，使用 PID 与 Windows 创建 FILETIME 完成 `register_session` 后才恢复执行；`workspace call` 统一覆盖状态、历史、差异、检查点、恢复、派生、ReadSet、知识与校验请求。本机已通过 C 快速验收、C↔B 注册/查询、3/3 挂载主体归因、A+B 7 项真实挂载场景、单个真实 Codex 持久化修复，以及两个重叠真实 Codex 会话的并发修复；单 Agent 与双 Agent 分别记录 4,965/38 和 9,889/76 条事件/版本化内容操作。[C 实施与验收](docs/proj62-C-实施与验收.md) · [本机精选证据](evidence/windows/c-delivery/winfsp-local-20261123)
+**截至 2026-11-23，宋嘉桐已接入朱思思的正式 Named Pipe 控制面并完成本机 WinFsp 持久化总评测。** 在线启动器先以 `CREATE_SUSPENDED` 创建真实目标进程，使用 PID 与 Windows 创建 FILETIME 完成 `register_session` 后才恢复执行；`workspace call` 统一覆盖状态、历史、差异、检查点、恢复、派生、ReadSet、知识与校验请求。本机已通过宋嘉桐快速验收、宋嘉桐↔朱思思注册/查询、3/3 挂载主体归因、挂载层与版本核心 7 项真实挂载场景、单个真实 Codex 持久化修复，以及两个重叠真实 Codex 会话的并发修复；单 Agent 与双 Agent 分别记录 4,965/38 和 9,889/76 条事件/版本化内容操作。[宋嘉桐实施与验收](docs/proj62-C-实施与验收.md) · [本机精选证据](evidence/windows/c-delivery/winfsp-local-20261123)
 
-独立验收包含扩展 C++ 契约和 18 种配置、共 24 次挂载实验。两个 Codex 会话通过 MCP 文件工具在同一挂载盘同时修复各自项目。schema 3 记录打开者进程创建时间及可执行路径，失败请求和 EOF 保留状态码。活动句柄释放后可以进入维护状态，阻止新打开并等待 B 执行管理事务。[验收数据](evidence/windows/a-independent-delivery)
+独立验收包含扩展 C++ 契约和 18 种配置、共 24 次挂载实验。两个 Codex 会话通过 MCP 文件工具在同一挂载盘同时修复各自项目。schema 3 记录打开者进程创建时间及可执行路径，失败请求和 EOF 保留状态码。活动句柄释放后可以进入维护状态，阻止新打开并等待朱思思执行管理事务。[验收数据](evidence/windows/a-independent-delivery)
 
 4,000 个 4 KiB 文件的同一构建对照中，保留日志时，新目录查询使创建、写入、读回并校验的总耗时中位数从 21.25 秒降至 3.98 秒，每组测量三轮。[挂载与性能实验记录](docs/M1-自研挂载原型记录.md) · [已选原始测量数据](evidence/windows)
 
@@ -34,21 +42,21 @@
 
 真实 Codex CLI 0.170.0 通过自研文件工具适配，在 W: 连续三轮修复了 Python 函数并通过两个测试。挂载日志能关联旧源码读取、修复写入和测试子进程读取新版本。原生沙箱工具的 WinFsp 写入存在 Access denied 兼容性问题，失败记录和适配范围已归档。[Agent 实验记录](docs/M1-归因实测记录.md) · [原始数据](evidence/windows/agent-repair)
 
-早期 schema 2 回归中的 10460 条事件及 659 条内容事件均通过自动审计校验。schema 3 在此基础上增加错误、空读及打开者进程实例字段，历史数据仍可复算，持久化审计由 B 的后端联调确认。[审计实验记录](docs/M1-归因实测记录.md) · [schema 2 原始数据](evidence/windows/audit-schema-v2)
+早期 schema 2 回归中的 10460 条事件及 659 条内容事件均通过自动审计校验。schema 3 在此基础上增加错误、空读及打开者进程实例字段，历史数据仍可复算，持久化审计由朱思思的后端联调确认。[审计实验记录](docs/M1-归因实测记录.md) · [schema 2 原始数据](evidence/windows/audit-schema-v2)
 
 ## 目录与分工
 
 | 成员 | 负责范围 | 联调时交付 |
 | --- | --- | --- |
-| A | [`src/windows-fs/`](src/windows-fs/)，Windows 挂载、文件语义和操作归因 | 标准化文件请求、可观测的进程证据、错误码和已知覆盖边界 |
-| B | [`src/core/`](src/core/)，C++20 版本核心和内置 SQLite 3.54.1 事务，负责历史、检查点、恢复、派生、ReadSet、知识失效与 Named Pipe 控制面 | 给 A 返回字节与对应版本、写入前后版本和事件顺序；给 C 提供管理与查询接口、恢复状态、本机管道和故障测试入口 |
-| C | Agent 接入、CLI、端到端测试和基准。现有实验入口在 [`tests/`](tests/) | 可复现的 Agent 任务、独立记录的预期结果，以及原生 NTFS 对照 |
+| 刘松凌 | [`src/windows-fs/`](src/windows-fs/)，Windows 挂载、文件语义和操作归因 | 标准化文件请求、可观测的进程证据、错误码和已知覆盖边界 |
+| 朱思思 | [`src/core/`](src/core/)，C++20 版本核心和内置 SQLite 3.54.1 事务，负责历史、检查点、恢复、派生、ReadSet、知识失效与 Named Pipe 控制面 | 给刘松凌返回字节与对应版本、写入前后版本和事件顺序；给宋嘉桐提供管理与查询接口、恢复状态、本机管道和故障测试入口 |
+| 宋嘉桐 | Agent 接入、CLI、端到端测试和基准。现有实验入口在 [`tests/`](tests/) | 可复现的 Agent 任务、独立记录的预期结果，以及原生 NTFS 对照 |
 
 公共接口放在 [`contracts/`](contracts/)。三条交接线分别推进：
 
-- **A ↔ B 文件请求。** 第一轮使用现有 C++ 接口和内存后端，对齐文件 ID、打开实例、偏移、实际长度、状态码和版本。B 的持久化核心接入后，A 用同一组读写断言复跑。重命名、刷写和恢复门控在扩展接口时另行对齐。
-- **C → A 会话登记。** C 提供会话 ID、根进程 PID、创建时间和工具身份。A 提供可复跑的挂载入口、事件字段和证据覆盖范围，C 据此核对应用实际读到的结果。
-- **C ↔ B 管理与查询。** 对齐请求 ID、分支与目标修订，以及检查点、恢复、查询和派生的返回值。C 控制故障触发时机并提供预期结果，B 验证重启后已确认的版本和引用完整。ReadSet 记录读取时观察到的文件及其版本。
+- **刘松凌 ↔ 朱思思文件请求。** 第一轮使用现有 C++ 接口和内存后端，对齐文件 ID、打开实例、偏移、实际长度、状态码和版本。朱思思的持久化核心接入后，刘松凌用同一组读写断言复跑。重命名、刷写和恢复门控在扩展接口时另行对齐。
+- **宋嘉桐 → 刘松凌会话登记。** 宋嘉桐提供会话 ID、根进程 PID、创建时间和工具身份。刘松凌提供可复跑的挂载入口、事件字段和证据覆盖范围，宋嘉桐据此核对应用实际读到的结果。
+- **宋嘉桐 ↔ 朱思思管理与查询。** 对齐请求 ID、分支与目标修订，以及检查点、恢复、查询和派生的返回值。宋嘉桐控制故障触发时机并提供预期结果，朱思思验证重启后已确认的版本和引用完整。ReadSet 记录读取时观察到的文件及其版本。
 
 完整职责、请求与响应样例及验收条件见[实施计划与三人分工](docs/proj62-实施计划与三人分工.md)第 4 节。
 
@@ -56,7 +64,7 @@
 
 从仓库根目录运行。当前构建脚本使用 MSYS2 提供的 MinGW-w64 `g++`、`dlltool`。Git for Windows 用于协作，Python 3 用于基线与验证脚本。
 
-### 运行 A/B 内存接口测试
+### 运行挂载层与版本核心内存接口测试
 
 将支持 C++20 的 MinGW-w64 `g++` 加到 `PATH`，在 PowerShell 中执行。
 
@@ -67,11 +75,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Workspace I/O contract build failed.' }
 .\build\workspace_io_contract.exe
 ```
 
-预期同一文件的两次打开得到不同句柄。覆写前读到 `BC@v1`，覆写后读到 `XY@v2`。测试还会核对事件顺序、写入权限和句柄关闭。这个用例可以独立于 WinFsp 运行，供 A/B 联调时复用。
+预期同一文件的两次打开得到不同句柄。覆写前读到 `BC@v1`，覆写后读到 `XY@v2`。测试还会核对事件顺序、写入权限和句柄关闭。这个用例可以独立于 WinFsp 运行，供挂载层与版本核心联调时复用。
 
-### 构建与验收 B 版本核心
+### 构建与验收朱思思版本核心
 
-成员 B 核心内置官方 SQLite 3.54.1 Amalgamation（[`third_party/sqlite/`](third_party/sqlite/THIRD_PARTY_NOTICE.md)），可在原生 Windows 上使用 **MSVC 2022** 或 **MinGW-w64** 一键构建并运行 8 组单元测试、6 窗口强杀/符号链接分支锁/Named Pipe 真值测试及 NTFS 性能基准（无需预先安装 WinFsp）：
+朱思思核心内置官方 SQLite 3.54.1 Amalgamation（[`third_party/sqlite/`](third_party/sqlite/THIRD_PARTY_NOTICE.md)），可在原生 Windows 上使用 **MSVC 2022** 或 **MinGW-w64** 一键构建并运行 8 组单元测试、6 窗口强杀/符号链接分支锁/Named Pipe 真值测试及 NTFS 性能基准（无需预先安装 WinFsp）：
 
 ```powershell
 .\tests\run_b_acceptance.ps1 -Toolchain MSVC
@@ -81,7 +89,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Workspace I/O contract build failed.' }
 python -B .\tests\ab_persistent_mount_truth.py --mount-exe .\build\windows-fs\proj62_mount.exe --core-cli .\build\core-mingw\proj62_core.exe --drive W: --second-drive X: --output .\results\ab_integration.json
 ```
 
-构建含持久化选项的 WinFsp 挂载程序（`.\src\windows-fs\build.ps1`，产物位于 `build\windows-fs\proj62_mount.exe`）后，可通过位置参数 `W: .\results\mount.tsv` 搭配 `--db <path> --branch <name> --pipe <name>` 启用 SQLite 持久化后端与本机命名管道控制面；省略 `--db` 时默认保持 A 的内存后端行为。详情见[成员 B 阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)。
+构建含持久化选项的 WinFsp 挂载程序（`.\src\windows-fs\build.ps1`，产物位于 `build\windows-fs\proj62_mount.exe`）后，可通过位置参数 `W: .\results\mount.tsv` 搭配 `--db <path> --branch <name> --pipe <name>` 启用 SQLite 持久化后端与本机命名管道控制面；省略 `--db` 时默认保持刘松凌的内存后端行为。详情见[朱思思阶段工作总结与任务交接](docs/proj62-B-阶段工作总结与任务交接.md)。
 
 ### 运行 Windows 原生基线
 
@@ -131,7 +139,7 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
 
 ## 提交分支与联调流程
 
-`main` 用于集成。建议每项任务开一个分支，分支名用 `a/…`、`b/…` 或 `c/…` 加主题。下面以 B 的版本核心为例，命令都在 PowerShell 中运行。
+`main` 用于集成。建议每项任务开一个分支，分支名用 `a/…`、`b/…` 或 `c/…` 加主题。下面以朱思思的版本核心为例，命令都在 PowerShell 中运行。
 
 1. **第一次检出。** 在本地 NTFS 上选一个存放仓库的目录，使用已获仓库访问权限的 GitHub 账号克隆。已有本地副本时直接进入仓库。
 
@@ -140,7 +148,7 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
    Set-Location .\Agent-Versioned-Workspace
    ```
 
-2. **同步并开分支。** 先用 `git status --short --branch` 确认当前分支和未提交改动。首次做这项任务时从最新 `origin/main` 开分支。已有本地任务分支时用 `git switch b/version-core`，如果它跟踪远端同名分支，可用 `git pull --ff-only` 同步。如果该远端分支是队友创建的，先 `git fetch origin`，再用 `git switch --track origin/b/version-core` 建立本地副本。
+2. **同步并开分支。** 先用 `git status --short --branch` 确认当前分支和未提交改动。首次做这项任务时从最新 `origin/main` 开分支。已有本地任务分支时用 `git switch b/version-core`，如果它跟踪远端同名分支，可用 `git pull --ff-only` 同步。如果该远端分支是项目成员创建的，先 `git fetch origin`，再用 `git switch --track origin/b/version-core` 建立本地副本。
 
    ```powershell
    git fetch origin
@@ -160,9 +168,9 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
 
    首次推送加 `-u`，之后在同一分支可以直接用 `git push`。一个提交对应一项实际改动，数据库、临时日志和测试产物留在本地。
 
-4. **开 PR 并联调。** 在 GitHub 发起 `b/version-core` → `main` 的 PR。写明改动范围、复现命令、实测结果和待联调项。修改 `contracts/` 时附请求与响应样例，并注明哪些调用方需要跟进。A、B、C 可以在同一 PR 里对照预期字节、版本、错误码和日志，确认后再合并。
+4. **开 PR 并联调。** 在 GitHub 发起 `b/version-core` → `main` 的 PR。写明改动范围、复现命令、实测结果和待联调项。修改 `contracts/` 时附请求与响应样例，并注明哪些调用方需要跟进。刘松凌、朱思思、宋嘉桐可以在同一 PR 里对照预期字节、版本、错误码和日志，确认后再合并。
 
-5. **跟进 `main` 更新。** 任务分支需要同步队友已经合并的改动时，先保存自己的工作，再在任务分支运行 `git fetch origin` 和 `git merge origin/main`。遇到共享接口冲突，先与对应成员核对字段和语义，解决后重跑受影响的测试并推送。
+5. **跟进 `main` 更新。** 任务分支需要同步项目成员已经合并的改动时，先保存自己的工作，再在任务分支运行 `git fetch origin` 和 `git merge origin/main`。遇到共享接口冲突，先与对应成员核对字段和语义，解决后重跑受影响的测试并推送。
 
 6. **PR 合并后同步本地。** 回到 `main` 拉取已合并的版本，再从新的基线开始下一项任务。
 
@@ -171,4 +179,4 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
    git pull --ff-only origin main
    ```
 
-实验记录带上提交号、Windows 和工具版本、命令及输出位置。分别标明内存接口测试、原生 NTFS 基线和真实挂载测试的结果，便于队友在同一条件下复跑。
+实验记录带上提交号、Windows 和工具版本、命令及输出位置。分别标明内存接口测试、原生 NTFS 基线和真实挂载测试的结果，便于项目成员在同一条件下复跑。

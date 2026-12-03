@@ -1,18 +1,18 @@
-# proj62 成员 B 阶段工作总结与任务交接
+# proj62 朱思思阶段工作总结与任务交接
 
-更新日期：2026 年 11 月 22 日。本文面向项目成员、指导教师和后续复现人员，记录成员 B 在分支 `b/version-core`（基于 `origin/main` `90049ec`）交付的持久化版本核心、C ↔ B 管理与 RPC 契约、Windows 本机命名管道控制面、A/B 接入改动、Codex 两轮对抗审查的整改结果、Windows 11 原生实测证据及后续联调交接清单。
+更新日期：2026 年 11 月 22 日。本文面向项目成员、指导教师和后续复现人员，记录朱思思在分支 `b/version-core`（基于 `origin/main` `90049ec`）交付的持久化版本核心、宋嘉桐 ↔ 朱思思管理与 RPC 契约、Windows 本机命名管道控制面、挂载层与版本核心接入改动、Codex 两轮对抗审查的整改结果、Windows 11 原生实测证据及后续联调交接清单。
 
-**截至 2026-11-22，成员 B 版本核心及 A+B 真实 WinFsp 2.1 持久化挂载联调已在原生 Windows 11（Build 26100，NTFS，MSVC 14.41.34120 x64 `/W4 /WX` + WinLibs MinGW-w64 GCC 16.2.0 UCRT `-Wall -Wextra -Werror` + WinFsp 2.1.25156 + PowerShell 7.7.0）及 macOS arm64 完成实测验收。** 覆盖双工具链零告警构建（含中文空格构建目录与跨工具链共享库一致性校验）、8 组 C++ 单元与契约测试、6 窗口外部强杀/符号链接分支锁/Named Pipe 边界测试、成员 A 内存后端 12 项挂载回归（12/12 PASS）、`run_m1_mount.ps1 -PersistentDb` 12 项持久化挂载及 `--db` 双向审计对账（12/12 PASS，含挂载内嵌 Git 与持久化重启 `WXYZ`）+ 3 项归因边界对照（与内存后端行为完全一致）、7 项 A+B 真实 WinFsp 端到端集成真值测试（含 `W:`/`X:` 双分支并行挂载、真实挂载强杀重启、Win32 `FILE_FLAG_DELETE_ON_CLOSE` 与故障卷重挂门控、`register_session` + `winfsp_callback` ReadSet + 知识失效、半帧阻塞客户端干净卸载），以及同机 1,000 文件原生 NTFS vs WinFsp 内存 vs WinFsp SQLite WAL FULL 挂载基准。**剩余未测范围仅限成员 C 正式启动器接入、独立 Codex CLI 0.170.0 在持久化后端上的真实 Agent 修复/双 Agent 对照以及 Python 3.8 运行时复核。**
-[MSVC 实测证据](../evidence/windows/b-core-msvc-delivery/environment.json) · [MinGW + WinFsp A+B 联调环境](../evidence/windows/b-mingw-and-ab-mount/environment.json) · [57 文件源码校验索引](../evidence/windows/b-mingw-and-ab-mount/source-index.json) · [7 项 A+B 真挂载集成](../evidence/windows/b-mingw-and-ab-mount/ab_integration.json) · [A 内存回归 12/12](../evidence/windows/b-mingw-and-ab-mount/a_memory_regression.json) · [M1 持久化挂载 12/12](../evidence/windows/b-mingw-and-ab-mount/ab_m1_persistent_suite.json) · [同机挂载性能对照](../evidence/windows/b-mingw-and-ab-mount/mount_benchmark_comparison.json)
+**截至 2026-11-22，朱思思版本核心及挂载层与版本核心真实 WinFsp 2.1 持久化挂载联调已在原生 Windows 11（Build 26100，NTFS，MSVC 14.41.34120 x64 `/W4 /WX` + WinLibs MinGW-w64 GCC 16.2.0 UCRT `-Wall -Wextra -Werror` + WinFsp 2.1.25156 + PowerShell 7.7.0）及 macOS arm64 完成实测验收。** 覆盖双工具链零告警构建（含中文空格构建目录与跨工具链共享库一致性校验）、8 组 C++ 单元与契约测试、6 窗口外部强杀/符号链接分支锁/Named Pipe 边界测试、刘松凌内存后端 12 项挂载回归（12/12 PASS）、`run_m1_mount.ps1 -PersistentDb` 12 项持久化挂载及 `--db` 双向审计对账（12/12 PASS，含挂载内嵌 Git 与持久化重启 `WXYZ`）+ 3 项归因边界对照（与内存后端行为完全一致）、7 项挂载层与版本核心真实 WinFsp 端到端集成真值测试（含 `W:`/`X:` 双分支并行挂载、真实挂载强杀重启、Win32 `FILE_FLAG_DELETE_ON_CLOSE` 与故障卷重挂门控、`register_session` + `winfsp_callback` ReadSet + 知识失效、半帧阻塞客户端干净卸载），以及同机 1,000 文件原生 NTFS vs WinFsp 内存 vs WinFsp SQLite WAL FULL 挂载基准。**剩余未测范围仅限宋嘉桐正式启动器接入、独立 Codex CLI 0.170.0 在持久化后端上的真实 Agent 修复/双 Agent 对照以及 Python 3.8 运行时复核。**
+[MSVC 实测证据](../evidence/windows/b-core-msvc-delivery/environment.json) · [MinGW + WinFsp 挂载层与版本核心联调环境](../evidence/windows/b-mingw-and-ab-mount/environment.json) · [57 文件源码校验索引](../evidence/windows/b-mingw-and-ab-mount/source-index.json) · [7 项挂载层与版本核心真挂载集成](../evidence/windows/b-mingw-and-ab-mount/ab_integration.json) · [刘松凌内存回归 12/12](../evidence/windows/b-mingw-and-ab-mount/a_memory_regression.json) · [M1 持久化挂载 12/12](../evidence/windows/b-mingw-and-ab-mount/ab_m1_persistent_suite.json) · [同机挂载性能对照](../evidence/windows/b-mingw-and-ab-mount/mount_benchmark_comparison.json)
 
 ## 1 职责范围与交接关系
 
-成员 B 负责 proj62 的**持久化版本核心与事务完整性**，承上连接 A 的 `WorkspaceBackend` 文件语义，启下为 C 提供在线 Named Pipe 与离线 CLI 管理查询、ReadSet、派生知识失效判定及故障测试入口。
+朱思思负责 proj62 的**持久化版本核心与事务完整性**，承上连接刘松凌的 `WorkspaceBackend` 文件语义，启下为宋嘉桐提供在线 Named Pipe 与离线 CLI 管理查询、ReadSet、派生知识失效判定及故障测试入口。
 
 | 交接线 | 交付物 | 核心语义约定 |
 | --- | --- | --- |
-| **A ↔ B 文件后端** | `src/core/sqlite_workspace.{hpp,cpp}` 实现 `contracts/workspace_backend.hpp`；`src/windows-fs/mount.cpp` 新增可选 `--db` / `--branch` / `--pipe` / `--seed-sample` | 省略 `--db` 时默认仍构造 A 的 `MemoryWorkspace`（已在真机 WinFsp 2.1 通过 12/12 内存回归验证）；传入 `--db` 时切换为 `SqliteWorkspace`，在 A/B 接口维持单调 `v1, v2, ...` 内容版本，在内部精确绑定 SHA-256 内容对象与全局修订 `rN` |
-| **C ↔ B 管理与查询** | `contracts/workspace_admin.hpp`、`src/core/win_pipe_server.hpp`、`src/core/rpc_dispatch.hpp`、`src/core/core_cli.cpp`（`proj62_core.exe`） | 在线 Named Pipe 与离线 CLI 共用统一 `dispatch_admin_rpc` 契约，提供 `status / prepare / resume / checkpoint / restore / fork / verify / stats / tree / history / diff / content / readset / knowledge_record / knowledge_eval / register_session` 等接口，均返回确定性 UTF-8 JSON |
+| **刘松凌 ↔ 朱思思文件后端** | `src/core/sqlite_workspace.{hpp,cpp}` 实现 `contracts/workspace_backend.hpp`；`src/windows-fs/mount.cpp` 新增可选 `--db` / `--branch` / `--pipe` / `--seed-sample` | 省略 `--db` 时默认仍构造刘松凌的 `MemoryWorkspace`（已在真机 WinFsp 2.1 通过 12/12 内存回归验证）；传入 `--db` 时切换为 `SqliteWorkspace`，在挂载层与版本核心接口维持单调 `v1, v2, ...` 内容版本，在内部精确绑定 SHA-256 内容对象与全局修订 `rN` |
+| **宋嘉桐 ↔ 朱思思管理与查询** | `contracts/workspace_admin.hpp`、`src/core/win_pipe_server.hpp`、`src/core/rpc_dispatch.hpp`、`src/core/core_cli.cpp`（`proj62_core.exe`） | 在线 Named Pipe 与离线 CLI 共用统一 `dispatch_admin_rpc` 契约，提供 `status / prepare / resume / checkpoint / restore / fork / verify / stats / tree / history / diff / content / readset / knowledge_record / knowledge_eval / register_session` 等接口，均返回确定性 UTF-8 JSON |
 | **第三方存储引擎披露** | `third_party/sqlite/`（官方 SQLite `3.54.1` Amalgamation，`Public Domain`，零修改） | `THIRD_PARTY_NOTICE.md` 记录上游 URL、许可证与 `sqlite3.c` / `sqlite3.h` / 官方压缩包的完整 SHA-256 校验值，支持 MSVC 与 MinGW-w64 零外置库构建 |
 
 ## 2 总体架构与持久化事务设计
@@ -62,24 +62,24 @@ flowchart TD
 | 文件路径 | 改动类型 | 职责说明 |
 | --- | --- | --- |
 | [`third_party/sqlite/sqlite3.{c,h}`](../third_party/sqlite/THIRD_PARTY_NOTICE.md) | 新增 | 官方 SQLite 3.54.1 Amalgamation 及合规披露清单 |
-| [`contracts/workspace_admin.hpp`](../contracts/workspace_admin.hpp) | 新增 | C ↔ B 纯 C++20 公共契约（管理、查询、ReadSet、知识失效、完整性校验、故障注入） |
+| [`contracts/workspace_admin.hpp`](../contracts/workspace_admin.hpp) | 新增 | 宋嘉桐 ↔ 朱思思纯 C++20 公共契约（管理、查询、ReadSet、知识失效、完整性校验、故障注入） |
 | [`src/core/sqlite_workspace.{hpp,cpp}`](../src/core/sqlite_workspace.hpp) | 新增 | `SqliteWorkspace` 主实现（实现 `WorkspaceBackend` 与 `WorkspaceAdmin`） |
 | [`src/core/path_utils.hpp`](../src/core/path_utils.hpp) | 新增 | 严格 UTF-16/UTF-8 校验、非法代理项拒绝、Win32 `CompareStringOrdinal` / `LCMapStringEx` 对齐、原生宽宿主路径转换 |
 | [`src/core/sha256.{hpp,cpp}`](../src/core/sha256.hpp) | 新增 | 零依赖 FIPS 180-4 SHA-256 |
 | [`src/core/diff_engine.{hpp,cpp}`](../src/core/diff_engine.hpp) | 新增 | 保留 `\r\n`/`\n` 与末尾换行差异的文本 Unified Diff + 二进制字节区间差异 |
 | [`src/core/json_utils.hpp`](../src/core/json_utils.hpp) & [`src/core/core_json.hpp`](../src/core/core_json.hpp) | 新增 | 零依赖确定性 UTF-8 JSON 编解码与契约结构序列化 |
 | [`src/core/win_pipe_server.hpp`](../src/core/win_pipe_server.hpp) | 新增 | Windows 本机 Named Pipe 服务端与客户端（显式所有者 + 当前用户/SYSTEM DACL、`FILE_FLAG_FIRST_PIPE_INSTANCE`、`PIPE_REJECT_REMOTE_CLIENTS`、可取消重叠 I/O 与读写期限、双向 64 KiB 帧上限、客户端核验服务端进程/所有者 SID） |
-| [`src/core/rpc_dispatch.hpp`](../src/core/rpc_dispatch.hpp) | 新增 | `proj62_mount.exe` 与 `proj62_core.exe pipe-serve` 共用的完整 C ↔ B 在线 RPC 分派与 `TrustedSessionRegistry` |
+| [`src/core/rpc_dispatch.hpp`](../src/core/rpc_dispatch.hpp) | 新增 | `proj62_mount.exe` 与 `proj62_core.exe pipe-serve` 共用的完整宋嘉桐 ↔ 朱思思在线 RPC 分派与 `TrustedSessionRegistry` |
 | [`src/core/core_cli.cpp`](../src/core/core_cli.cpp) | 新增 | 独立 CLI（Windows `wmain` UTF-8、原子 `write`、默认只读查询、Named Pipe `--op`/`--json` 控制与真实退出码、故障注入入口） |
 | [`src/core/build.ps1`](../src/core/build.ps1) & [`src/core/build.sh`](../src/core/build.sh) | 新增 | Windows（MSVC 直接导入 `vcvars64` 环境支持 Unicode 构建路径 + MinGW-w64 隔离产物目录）与 POSIX 构建脚本 |
-| [`src/windows-fs/mount.cpp`](../src/windows-fs/mount.cpp) & [`build.ps1`](../src/windows-fs/build.ps1) | 增强 | `NOMINMAX`、枚举长度守卫、共享/独占 `fault_mutex` 统一卷故障变更门控、`noexcept` `Cleanup`、`restore_file` TSV 输出、可选 `--db/--branch/--pipe/--seed-sample` 接入（默认保持 A 内存后端） |
+| [`src/windows-fs/mount.cpp`](../src/windows-fs/mount.cpp) & [`build.ps1`](../src/windows-fs/build.ps1) | 增强 | `NOMINMAX`、枚举长度守卫、共享/独占 `fault_mutex` 统一卷故障变更门控、`noexcept` `Cleanup`、`restore_file` TSV 输出、可选 `--db/--branch/--pipe/--seed-sample` 接入（默认保持刘松凌内存后端） |
 | [`src/windows-fs/memory_workspace.hpp`](../src/windows-fs/memory_workspace.hpp) | 微调 | 补齐 `<windows.h>` `NOMINMAX` 防护 |
 | [`tests/check_audit_log.py`](../tests/check_audit_log.py) & [`tests/run_m1_mount.ps1`](../tests/run_m1_mount.ps1) | 增强 | 支持 `--branch`（默认 `main`）、`restore_file` 审计链及可选 `--db` 数据库对账；新增 `-PersistentDb` / `-Branch` 挂载开关与持久化重启预期 |
 | [`tests/core_unit_tests.cpp`](../tests/core_unit_tests.cpp) | 新增 | 8 组 C++ 单元、契约、并发精确版本、WAL 忙碌重放、符号链接锁、ReadSet 按版本区间及多项结构损坏负例测试 |
 | [`tests/b_fault_recovery_truth.py`](../tests/b_fault_recovery_truth.py) | 新增 | 6 窗口外部强杀（Windows `TerminateProcess` / POSIX `SIGKILL`）、符号链接跨进程锁、原子截断与 Windows Named Pipe 边界测试（含 Python 3.8 延迟注解语法兼容） |
 | [`tests/b_storage_and_perf_bench.py`](../tests/b_storage_and_perf_bench.py) | 新增 | 逐字节校验的 NTFS vs `SqliteWorkspace` 性能（含真实 `FlushFileBuffers` 对照）、去重、1 MiB 局部更新与多线程吞吐基准 |
-| [`tests/ab_persistent_mount_truth.py`](../tests/ab_persistent_mount_truth.py) | 新增 | 7 项 A+B 真实 WinFsp 2.1 + SQLite 挂载集成真值测试（在线维护恢复与跨重挂幂等重放、`W:`/`X:` 双分支并发挂载、真实挂载强杀重启、Win32 `FILE_FLAG_DELETE_ON_CLOSE` 与故障卷门控、`register_session` + `winfsp_callback` ReadSet + 知识失效、半帧阻塞卸载） |
-| [`tests/run_b_acceptance.{ps1,sh}`](../tests/run_b_acceptance.ps1) | 新增 | Windows（MSVC/MinGW）与 POSIX 一键 B 核心验收入口 |
+| [`tests/ab_persistent_mount_truth.py`](../tests/ab_persistent_mount_truth.py) | 新增 | 7 项挂载层与版本核心真实 WinFsp 2.1 + SQLite 挂载集成真值测试（在线维护恢复与跨重挂幂等重放、`W:`/`X:` 双分支并发挂载、真实挂载强杀重启、Win32 `FILE_FLAG_DELETE_ON_CLOSE` 与故障卷门控、`register_session` + `winfsp_callback` ReadSet + 知识失效、半帧阻塞卸载） |
+| [`tests/run_b_acceptance.{ps1,sh}`](../tests/run_b_acceptance.ps1) | 新增 | Windows（MSVC/MinGW）与 POSIX 一键朱思思核心验收入口 |
 
 ## 4 Codex 多轮对抗审查与最终复核结论
 
@@ -125,13 +125,13 @@ flowchart TD
    - MSVC 直接输出至中文含空格目录 `D:\proj62-b\中文构建 目录\core-msvc` 零告警编译，8/8 单元测试全部 PASS。
    - 在 `D:\proj62-b\中文 path 测试\版本库 db.sqlite` 初始化库，写入 `目录 space\café 笔记.txt`（`"你好 Windows wmain"`），以 `目录 space\CAFÉ 笔记.txt` 读回精确字节（Hex `e4bda0e5a5bd2057696e646f777320776d61696e`），`db_file_bytes = 184,320`、`verify_ok = true`。
 
-### 5.3 真实 WinFsp 2.1 A+B 挂载联调实测（`proj62_mount.exe`）
+### 5.3 真实 WinFsp 2.1 挂载层与版本核心挂载联调实测（`proj62_mount.exe`）
 
-1. **成员 A 内存后端零回归（`a_memory_regression.json` — 12/12 PASS）**：不传 `--db` 运行 `run_m1_mount.ps1 -Drive W:`，覆盖默认版本跃迁、`RootCreation`、`RootNamespace`、`NamespaceRace`、`DirectoryWorkflow`、`DeleteEvidence`、`Maintenance`、`FailureAudit`、`MountRestart`、`ClientTermination`、`MappedRead` 及 `GitWorkflow -InTreeGit`，12/12 退出码 0（其中 11 项常规实验 `audit_check_ok = true`，`MountRestart` 按脚本设计跳过通用审计检查）。
-2. **成员 A `run_m1_mount.ps1 -PersistentDb` SQLite 持久化挂载全套联调（`ab_m1_persistent_suite.json` — 12/12 PASS + 3 组成对归因对照）**：
+1. **刘松凌内存后端零回归（`a_memory_regression.json` — 12/12 PASS）**：不传 `--db` 运行 `run_m1_mount.ps1 -Drive W:`，覆盖默认版本跃迁、`RootCreation`、`RootNamespace`、`NamespaceRace`、`DirectoryWorkflow`、`DeleteEvidence`、`Maintenance`、`FailureAudit`、`MountRestart`、`ClientTermination`、`MappedRead` 及 `GitWorkflow -InTreeGit`，12/12 退出码 0（其中 11 项常规实验 `audit_check_ok = true`，`MountRestart` 按脚本设计跳过通用审计检查）。
+2. **刘松凌 `run_m1_mount.ps1 -PersistentDb` SQLite 持久化挂载全套联调（`ab_m1_persistent_suite.json` — 12/12 PASS + 3 组成对归因对照）**：
    - 同上全部 12 项挂载实验启用 `-PersistentDb <db> -Branch main` 均 12/12 退出码 0：其中 11 项常规实验全部通过 `check_audit_log.py --db` 双向数据库/TSV 集合对账（`audit_check_ok = true`），`MountRestart` 按脚本设计跳过通用审计检查并验证 `Kill()` 重启后精确读回已刷写的 `WXYZ`，`GitWorkflow -InTreeGit` 在 SQLite 持久卷上完整跑通。
    - 另在 `ab_m1_extra_attribution.json` 同机成对归档 3 项归因边界用例（Memory vs SQLite 并排对照，`exit_code_parity = true`）：`-InheritedHandle` 两侧均退出码 `0`（`audit_check_ok = true`）；`-Attribution -TrackJob` 与 `-CrossSession` 两侧均观测到一致的退出码 `2`、`audit_check_ok = true` 及相同缺口摘要（具体归因缺口根因如默认 `git.exe` 启动器或宿主 Job 边界需另传 `-GitExecutable` 单独验证，本归档仅证明该三项在两类后端上观测结果一致）。
-3. **5 组（覆盖 7 项场景）A+B 真实 WinFsp 端到端集成真值测试（`ab_integration.json` — 全部 PASS，所有正常卸载均断言退出码为 0）**：
+3. **5 组（覆盖 7 项场景）挂载层与版本核心真实 WinFsp 端到端集成真值测试（`ab_integration.json` — 全部 PASS，所有正常卸载均断言退出码为 0）**：
 
 | 场景组 | 实测结果 | 关键证据指标 |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ flowchart TD
 | `SqliteWorkspace` WAL `NORMAL` | 3,000 事务 + 写末次全量检查点 | **920.49 ms**（769.07 / 148.67 ms，`3.08×`） | **886.54 ms**（732.62 / 143.84 ms，`2.98×`） | 565.55 ms |
 | `SqliteWorkspace` WAL `FULL` | 3,000 次 `FULL` 事务 + 写末次检查点 | **2,586.58 ms**（1,896.70 / 690.04 ms，`8.64×`） | **2,564.09 ms**（1,875.58 / 686.00 ms，`8.61×`） | 655.85 ms |
 
-**B. 同机真实 WinFsp 2.1 挂载性能对照（`mount_benchmark_comparison.json`，沿用 A 的 `workspace_benchmark.py`：1,000×4 KiB 相同模式载荷 × 3 轮中位数，含 TSV 日志）**：
+**B. 同机真实 WinFsp 2.1 挂载性能对照（`mount_benchmark_comparison.json`，沿用刘松凌的 `workspace_benchmark.py`：1,000×4 KiB 相同模式载荷 × 3 轮中位数，含 TSV 日志）**：
 
 | 挂载配置 | 同轮原生 NTFS 基线（写/读） | WinFsp 挂载中位数（写/读，最小–最大） | 相对同轮 NTFS 基线 | 说明 |
 | --- | ---: | ---: | ---: | --- |
@@ -167,12 +167,12 @@ flowchart TD
 | --- | --- | --- |
 | 100 次 16 KiB 相同内容写入 | 逻辑字节 `1,638,400 B` → 唯一对象 `16,384 B`（2 对象），DB `270,336 B`，耗时 `94.75 ms` / `93.33 ms` | 内容寻址实现 **100× 对象层去重** |
 | 100 次 16 KiB 唯一内容写入 | 逻辑/唯一字节 `1,638,400 B`（101 对象），DB `1,953,792 B`，耗时 `100.66 ms` / `106.62 ms` | 历史版本全留存，DB 膨胀率约 `1.19×` |
-| 1 MiB 文件 20 次 64 B 局部更新 | 逻辑/唯一字节 `22,020,096 B`（22 对象），实时配额 `1,048,576 B`，DB `22,241,280 B`，耗时 `217.80 ms` / `224.71 ms`（校验 PASS） | 诚实反映整文件对象存储的局部写放大特征；实时配额与历史对象分开统计 |
+| 1 MiB 文件 20 次 64 朱思思局部更新 | 逻辑/唯一字节 `22,020,096 B`（22 对象），实时配额 `1,048,576 B`，DB `22,241,280 B`，耗时 `217.80 ms` / `224.71 ms`（校验 PASS） | 诚实反映整文件对象存储的局部写放大特征；实时配额与历史对象分开统计 |
 | 单后端 1 / 2 / 4 线程（每线程 50 次写+读） | MSVC: `426.3` / `566.3` / `612.5 pairs/s`；MinGW: `433.7` / `635.8` / `635.9 pairs/s` | 受单库单写者互斥与 `FULL` 同步串行化约束，无锁死与错读 |
 
 ## 6 构建与复跑命令
 
-### 6.1 Windows 原生构建与 B 核心一键验收（PowerShell）
+### 6.1 Windows 原生构建与朱思思核心一键验收（PowerShell）
 
 在仓库根目录执行（支持 **MSVC 2022** 与 **MinGW-w64**）：
 
@@ -187,7 +187,7 @@ flowchart TD
 .\tests\run_b_acceptance.ps1 -Toolchain MinGW
 ~~~
 
-### 6.2 Windows A+B 真实 WinFsp 挂载联调命令（已在 Windows 11 + WinFsp 2.1.25156 实测通过）
+### 6.2 Windows 挂载层与版本核心真实 WinFsp 挂载联调命令（已在 Windows 11 + WinFsp 2.1.25156 实测通过）
 
 ~~~powershell
 # 1. 构建含持久化选项的挂载程序（默认产物位于 build\windows-fs\proj62_mount.exe）
@@ -216,27 +216,27 @@ bash tests/run_b_acceptance.sh
 
 ## 7 后续联调清单与明确边界
 
-### 7.1 A+B 联调验证完成状态
+### 7.1 挂载层与版本核心联调验证完成状态
 
 | 顺序 | 验证项 | 当前状态与实测结果 |
 | ---: | --- | --- |
 | 1 | `.\tests\run_b_acceptance.ps1 -Toolchain MinGW` + MSVC 跨工具链校验 | **DONE (PASS)** · MinGW-w64 GCC 16.2.0 零告警编译、8/8 单元、6/6 强杀/符号链接/Named Pipe PASS；MSVC↔MinGW 共享库 `FileId/version/SHA-256` 一致 |
-| 2 | 内存后端挂载零回归（`run_m1_mount.ps1 -Drive W:` 不传 `--db`） | **DONE (12/12 PASS)** · 覆盖 A 全部核心功能用例含 `GitWorkflow -InTreeGit`、`NamespaceRace`、`Maintenance`、`MountRestart` |
+| 2 | 内存后端挂载零回归（`run_m1_mount.ps1 -Drive W:` 不传 `--db`） | **DONE (12/12 PASS)** · 覆盖刘松凌全部核心功能用例含 `GitWorkflow -InTreeGit`、`NamespaceRace`、`Maintenance`、`MountRestart` |
 | 3 | 持久化真挂载（`run_m1_mount.ps1 -Drive W: -PersistentDb`） | **DONE (12/12 PASS + 3 项归因对照)** · 全套 `check_audit_log.py --db` 双向对账通过，持久化 `MountRestart` 重启读回 `WXYZ`，`GitWorkflow -InTreeGit` 通过 |
 | 4 | 在线 Named Pipe 维护恢复、跨重挂重放、ReadSet 与半帧卸载 | **DONE (PASS)** · 见 `ab_integration.json` 场景组 1&2、6&7；维护门控精确返回 `ERROR_BUSY=170`，跨重挂 M2 不污染 TSV，半帧阻塞客户端 `19.89 ms` 干净卸载 |
 | 5 | 双分支同时挂载、真实挂载强杀与 Win32 删除意图故障门控 | **DONE (PASS)** · `W:`/`X:` 同时挂载顺序读写隔离，真实挂载强杀重挂+校验 `112.02 ms`，真实 `FILE_FLAG_DELETE_ON_CLOSE` 打开期强杀重挂精确返回 `ERROR_IO_DEVICE=1117` 并经 `ack_delete_faults` 解锁 |
-| 6 | 独立 Codex CLI 0.170.0 在持久化后端跑 `-AgentRepair` / `-AgentPair` 与完整 24 项 `run_a_acceptance.ps1` | **PENDING（留待队友 A / C 在已登录独立 Codex CLI 环境复跑）** |
+| 6 | 独立 Codex CLI 0.170.0 在持久化后端跑 `-AgentRepair` / `-AgentPair` 与完整 24 项 `run_a_acceptance.ps1` | **PENDING（留待刘松凌 / 宋嘉桐在已登录独立 Codex CLI 环境复跑）** |
 
-### 7.2 队友 C（Agent 启动器与总评测）接入清单
+### 7.2 宋嘉桐（Agent 启动器与总评测）接入清单
 
 1. **在线会话登记与工作区控制**：任务启动后调用 Named Pipe `register_session` 将 `(pid, created_filetime)` 绑定到 `(session, task_id, tool)`，后续所有挂载 I/O 与管理请求均由服务端按 OS 进程身份关联主体，不依赖客户端自报文本；所有写类管理 RPC（`checkpoint` / `restore` / `fork`）必须携带唯一 `--req-id`（`request_id`）。
 2. **在线与离线查询**：在线场景可直接经 Named Pipe 调用 `status / tree / history / diff / content / readset / knowledge_record / knowledge_eval / verify`；离线场景直接调用 `proj62_core.exe --db <path> --branch <branch> ...`（只读查询默认不加写锁，不会干扰活跃挂载）。
 
 ### 7.3 已知边界、远程验证排障记录与待后续评估项
 
-- **仍待队友 A/C 补齐的测试范围**：本机已完整跑通 MinGW-w64 GCC 16.2.0 与 WinFsp 2.1.25156 真实挂载 A+B 联调，但独立 Codex CLI 0.170.0 驱动的 `-AgentRepair` / `-AgentPair` 持久化挂载对照（需独立 Codex CLI 账号与环境）、成员 C 正式启动器总评测，以及 Python 3.8 运行时复核（当前仅在 Python 3.12.4 实测并做语法兼容校验）仍待下游复跑。
+- **仍待刘松凌/C 补齐的测试范围**：本机已完整跑通 MinGW-w64 GCC 16.2.0 与 WinFsp 2.1.25156 真实挂载挂载层与版本核心联调，但独立 Codex CLI 0.170.0 驱动的 `-AgentRepair` / `-AgentPair` 持久化挂载对照（需独立 Codex CLI 账号与环境）、宋嘉桐正式启动器总评测，以及 Python 3.8 运行时复核（当前仅在 Python 3.12.4 实测并做语法兼容校验）仍待下游复跑。
 - **读热路径与逐文件 `fsync` 刷盘开销**：不可变对象 LRU 命中仍复制整对象字节，且每次非空审计读取仍执行写事务；真实 WinFsp 1,000 文件挂载对比中，缓冲模式下 SQLite WAL FULL 为 `5,057.48 ms`（原生 NTFS `747.01 ms`、WinFsp 内存 `1,583.58 ms`），逐文件 `fsync` 下 `SqliteWorkspace::flush()` 调用 `SQLITE_CHECKPOINT_FULL`，3 轮中位数为 `7,037.19 ms`（范围 `6,836.80–12,875.58 ms`）。后续可在真实 Agent 长任务压测后评估是否对普通 `Flush` 与显式 `checkpoint` 做分级回填或批量读事件优化。
-- **大文件局部修改空间放大**：整文件对象存储使 1 MiB 文件 20 次 64 B 局部修改产生 22 个历史对象（约 22 MiB）；实时工作树配额（64 MiB）与历史对象占用已在 `StorageStats` 分开统计。
+- **大文件局部修改空间放大**：整文件对象存储使 1 MiB 文件 20 次 64 朱思思局部修改产生 22 个历史对象（约 22 MiB）；实时工作树配额（64 MiB）与历史对象占用已在 `StorageStats` 分开统计。
 - **进程强杀评测范围**：`TerminateProcess` / `SIGKILL` 覆盖进程级异常崩溃与 WAL 原子恢复，不等价于整机掉电或硬件固件丢写评测。
 - **远程 Windows 联调环境排障记录（Win32-OpenSSH 9.5.4.1）**：
   - **现象**：在通过 `termark` 远程连接 Windows 11 测试机（`100.91.212.61:22`，`sshd.exe 9.5.4.1`）执行超长 MSVC 编译与基准脚本触发默认 60 秒客户端超时后，随后一段时间出现 TCP 22 端口可建立连接（`nc -zv` 成功），但 SSH 握手无响应（`Connection timed out during banner exchange` / `ssh: handshake failed: EOF`），同时 RustDesk 远程桌面正常；`OpenSSH/Operational` 日志在故障窗口内无新连接记录，约数分钟至十余分钟后同一 `sshd` 主进程自动恢复；在普通非提权 PowerShell 执行 `Restart-Service sshd` 会报 `无法打开计算机“.”上的 sshd 服务`。

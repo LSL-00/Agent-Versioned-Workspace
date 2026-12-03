@@ -5,9 +5,9 @@
 | 验证 | 结果 | 原始记录 |
 | --- | --- | --- |
 | HTTP 到真实挂载的端到端实验 | 8 组通过 | dashboard-truth.json |
-| A+B 原有持久化回归，含强制终止、双分支、审计与恢复 | 5 组通过 | ab-regression.json |
+| 挂载层与版本核心原有持久化回归，含强制终止、双分支、审计与恢复 | 5 组通过 | ab-regression.json |
 | 核心单元及契约 | 8/8 suites 通过 | 本次终端执行 core_unit_tests.exe |
-| C 启动器单元测试 | 3 项通过 | 本次 unittest discover 执行 |
+| 宋嘉桐启动器单元测试 | 3 项通过 | 本次 unittest discover 执行 |
 | 确定性三会话展示 | 恢复后内容核对通过，结论 stale，verify 通过 | demo-result.json |
 | 持久化性能对照 | 各预热 1 次，各采样 3 次 | persistent-benchmark.json |
 

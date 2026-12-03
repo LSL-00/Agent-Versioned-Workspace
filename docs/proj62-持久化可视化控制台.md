@@ -1,6 +1,6 @@
 # Windows 持久化工作区可视化控制台
 
-2026-11-25。控制台接到 A 的 WinFsp 挂载、B 的 SQLite 版本核心及 C 的 Named Pipe 客户端。所有页面操作均通过正在运行的挂载进程执行；浏览器不直接读写 SQLite。
+2026-11-25。控制台接到刘松凌的 WinFsp 挂载、朱思思的 SQLite 版本核心及宋嘉桐的 Named Pipe 客户端。所有页面操作均通过正在运行的挂载进程执行；浏览器不直接读写 SQLite。
 
 ## 启动
 
@@ -25,7 +25,7 @@
 .\scripts\start-dashboard.ps1 -Python 'C:\Users\慕语请\AppData\Local\Programs\Python\Python310\python.exe'
 ~~~
 
-浏览器打开 http://127.0.0.1:8765 。实际开发文件放在 W:。默认数据库位于 results/live-workspace/workspace.db；退出后重新执行同一启动命令会加载原来的文件和历史。Ctrl+C 停止服务并卸载，数据库保留。可用 -Directory、-Drive、-Port、-Branch 指定存储位置、盘符、端口和已有分支。新派生的分支需用独立盘符挂载，页面不会自动切换当前挂载。
+浏览器打开 http://127.0.0.1:8765 。实际开发文件放在 W:。默认数据库位于 results/live-workspace/workspace.db；退出后重新执行同一启动命令会加载原来的文件和历史。Ctrl+宋嘉桐停止服务并卸载，数据库保留。可用 -Directory、-Drive、-Port、-Branch 指定存储位置、盘符、端口和已有分支。新派生的分支需用独立盘符挂载，页面不会自动切换当前挂载。
 
 连接已经运行的持久化挂载，可直接运行：
 
@@ -43,7 +43,7 @@ python -B -m src.dashboard.server --core-cli build/core-mingw/proj62_core.exe --
 | 文件与差异 | 指定修订的文件树分页；前 8 KiB 内容预览；修订或检查点之间的文本差异 |
 | 检查点与分支 | 创建持久化检查点；确认后恢复；派生独立分支；查看自动修订 |
 | 会话与读取依赖 | 当前分支 ReadSet；保存人工摘要；检查结论为输入匹配、过期、混合版本或覆盖不完整 |
-| 评测记录 | 本机持久化基准的三次原始样本；另列 A 内存后端历史 24 项验收，分开标注来源 |
+| 评测记录 | 本机持久化基准的三次原始样本；另列刘松凌内存后端历史 24 项验收，分开标注来源 |
 
 页面定时查询状态。文件预览、差异和知识判定保留到手动刷新或切换页面，避免阅读过程中内容被刷新覆盖。自动查询中的各区块独立报告失败。时间线中的“已观测会话”只统计最近记录，不能解释为当前存活进程数。
 
@@ -55,9 +55,9 @@ python -B -m src.dashboard.server --core-cli build/core-mingw/proj62_core.exe --
 python -B -m src.dashboard.demo
 ~~~
 
-该命令使用 C 启动器注册一个用户会话和两个 agent 类会话，实际创建独立 demo 目录：正确代码→检查点→脚本改坏→脚本测试失败→记录结论→恢复→结论过期→派生分支→完整性校验。它是确定性脚本演示，不能作为真实 AI Agent 验收的替代证据。每次名称独立，结果写入 results/dashboard-demo-*。
+该命令使用宋嘉桐启动器注册一个用户会话和两个 agent 类会话，实际创建独立 demo 目录：正确代码→检查点→脚本改坏→脚本测试失败→记录结论→恢复→结论过期→派生分支→完整性校验。它是确定性脚本演示，不能作为真实 AI Agent 验收的替代证据。每次名称独立，结果写入 results/dashboard-demo-*。
 
-真实 Agent 仍通过 C 的 session run 接入，管道名在页面侧栏可见。命令形式：
+真实 Agent 仍通过宋嘉桐的 session run 接入，管道名在页面侧栏可见。命令形式：
 
 ~~~powershell
 python -m src.cli.proj62c session run --session real-agent-a --actor agent --branch main --task repair --tool codex --pipe <实际管道名> --core-cli build/core-mingw/proj62_core.exe --events results/real-agent.jsonl --cwd W:\ -- codex
@@ -85,7 +85,7 @@ python -B -m unittest discover -s tests -p test_cli.py
 
 dashboard_truth.py 在真实 W: 持久化挂载上验证 HTTP 边界、检查点/差异/恢复、busy、派生、大内容/分页、注册会话读取依赖和知识过期、快照/归档/完整性及卸载重挂载。测试独占 W:，先关闭控制台。原始结果在 results/dashboard-*/dashboard-truth.json，验收摘要归档于 evidence/windows/dashboard-20261125。
 
-实现位置：src/dashboard/server.py 是 HTTP/RPC 适配；launch.py 管理挂载生命周期；static 是界面；demo.py 是脚本演示；scripts/start-dashboard.ps1 是入口。B 的 rpc_dispatch.hpp 增加列表查询、可选分页和有界内容预览，旧调用不指定分页/预览时保留原行为。C 的工作目录改用词法绝对路径，避免 Windows 在挂载盘根目录解析最终路径失败；实际可访问性仍由进程启动验证。
+实现位置：src/dashboard/server.py 是 HTTP/RPC 适配；launch.py 管理挂载生命周期；static 是界面；demo.py 是脚本演示；scripts/start-dashboard.ps1 是入口。朱思思的 rpc_dispatch.hpp 增加列表查询、可选分页和有界内容预览，旧调用不指定分页/预览时保留原行为。宋嘉桐的工作目录改用词法绝对路径，避免 Windows 在挂载盘根目录解析最终路径失败；实际可访问性仍由进程启动验证。
 
 此交付完成了持久化可视化管理闭环。正式比赛仍应单独保留真实 Agent、Git 共存、归因 ground truth、故障注入及持久化性能与扩展性评测材料；控制台不替代这些实验。
 
