@@ -1,0 +1,9 @@
+PASS HTTP token, origin, operation allowlist and static boundary
+PASS real checkpoint, diff, restore and resume
+PASS active handle blocks restore without leaving maintenance
+PASS fork visible through live RPC
+PASS large content preview and tree pagination
+PASS registered session ReadSet and knowledge staleness
+PASS full snapshot, archived evidence and integrity
+PASS remount retains files and checkpoints
+I:\2026OS\results\final-integration-20261205\results\dashboard-20261205-005225

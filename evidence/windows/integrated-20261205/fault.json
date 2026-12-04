@@ -1,0 +1,90 @@
+{
+  "result": "PASS",
+  "platform": "win32",
+  "cli": "I:\\2026OS\\results\\final-integration-20261205\\build\\core-mingw\\proj62_core.exe",
+  "windows": [
+    {
+      "window": "before_commit",
+      "result": "PASS",
+      "barrier": {
+        "stage": "write",
+        "fault_point": 1,
+        "utc_time_ns": 1796403151840404900
+      },
+      "kill_exit_code": 1,
+      "unclean_shutdown_detected": true,
+      "uncommitted_events": 0,
+      "rolled_back_to_sha256": "6833264d60117f1caece2421c508528a78477f357e4b12e2c82ccc8322d4a526",
+      "verify_ok": true,
+      "recovery_and_verify_ms": 44.2975,
+      "kill_to_recovered_ms": 47.2563,
+      "post_recovery_write_version": "v3"
+    },
+    {
+      "window": "after_commit_before_reply",
+      "result": "PASS",
+      "barrier": {
+        "stage": "restore",
+        "fault_point": 2,
+        "utc_time_ns": 1796403152481889300
+      },
+      "kill_exit_code": 1,
+      "checkpoint_rev": 2,
+      "retry_idempotent_replay": true,
+      "committed_restore_revision": 4,
+      "duplicate_revisions_created": 0,
+      "verify_ok": true
+    },
+    {
+      "window": "after_durable_reply",
+      "result": "PASS",
+      "barrier": {
+        "stage": "after_reply_sent",
+        "checkpoint": "durable-cp-final"
+      },
+      "confirmed_items_checked": 5,
+      "lost_revisions": 0,
+      "independent_byte_hash_mismatches": 0,
+      "missing_objects": 0,
+      "corrupt_objects": 0,
+      "objects_verified": 6,
+      "recovery_and_verify_ms": 41.8685,
+      "kill_to_verified_ms": 45.0063,
+      "post_recovery_write_ok": true
+    },
+    {
+      "window": "pending_operation_quarantine",
+      "result": "PASS",
+      "barrier": {
+        "stage": "pending_registered",
+        "op_id": "staging-export-77"
+      },
+      "quarantined_ops": 1,
+      "verify_ok": true
+    },
+    {
+      "window": "cross_process_lock_and_atomic_truncate",
+      "result": "PASS",
+      "same_branch_second_writer_rejected": true,
+      "symlink_alias_checked": false,
+      "symlink_rejection_error": "",
+      "symlink_post_release_same_db_ok": false,
+      "ro_owner_state_under_lock": "active_owner",
+      "rejection_error": "branch 'main' is locked by another active writer process (win32=32)",
+      "other_branch_concurrent_write_ok": true,
+      "failed_truncate_preserved_bytes": true
+    },
+    {
+      "window": "windows_named_pipe_control",
+      "result": "PASS",
+      "pipe_name": "proj62-test-34548",
+      "client_pid_observed": 1852,
+      "duplicate_pipe_rejected": true,
+      "missing_req_id_nonzero_exit": true,
+      "delayed_read_250ms_ok": true,
+      "stalled_half_frame_clean_stop": true,
+      "idempotent_replay_verified": true,
+      "verify_ok": true
+    }
+  ]
+}
