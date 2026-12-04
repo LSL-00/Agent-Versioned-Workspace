@@ -1,6 +1,13 @@
 param([string]$Python = 'python')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+$compiler = Get-Command g++ -ErrorAction SilentlyContinue
+$winFspInstall = Get-ItemPropertyValue 'HKLM:\SOFTWARE\WOW6432Node\WinFsp','HKLM:\SOFTWARE\WinFsp' -Name InstallDir -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $winFspInstall) { $winFspInstall = Join-Path ${env:ProgramFiles(x86)} 'WinFsp' }
+$runtimePaths = @((Join-Path $winFspInstall 'bin'))
+if ($compiler) { $runtimePaths += Split-Path $compiler.Source }
+$originalPath = $env:Path
+$env:Path = ($runtimePaths -join ';') + ';' + $env:Path
 Push-Location $root
 $folder = Join-Path $root ('results/integrated-' + (Get-Date -Format yyyyMMdd-HHmmss))
 New-Item -ItemType Directory -Force $folder | Out-Null
@@ -21,5 +28,8 @@ try {
 } finally {
     $rows | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $folder 'summary.json') -Encoding utf8
     Write-Host "Evidence: $folder"
+    $env:Path = $originalPath
     Pop-Location
 }
+
+

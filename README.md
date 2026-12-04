@@ -180,3 +180,8 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
    ```
 
 实验记录带上提交号、Windows 和工具版本、命令及输出位置。分别标明内存接口测试、原生 NTFS 基线和真实挂载测试的结果，便于项目成员在同一条件下复跑。
+
+## 2026 年 12 月 4 日提交版
+
+本轮集成回归六步通过，新增自定义 WinFsp 安装目录的运行库发现。构建、验收与证据说明见 [提交版运行说明](docs/提交版运行说明.md)，设计文档位于 release/proj62设计与实验报告.docx。
+
