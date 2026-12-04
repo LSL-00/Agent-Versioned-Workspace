@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -202,6 +203,10 @@ def main():
         role, control_file = args.fixture_worker
         run_worker(role, Path(control_file))
         return
+    compiler = shutil.which("g++.exe")
+    if compiler:
+        # Prefer the build toolchain's runtime over other MinGW DLLs on PATH.
+        os.environ["PATH"] = str(Path(compiler).parent) + os.pathsep + os.environ.get("PATH", "")
     codex = args.codex.resolve(strict=True) if args.codex else None
     if codex:
         subprocess.run([str(codex), "login", "status"], check=True, timeout=15)
