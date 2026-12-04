@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Agent-Versioned-Workspace (proj62, BJTU ZHXZ Team)
+// Third-party dependency: SQLite 3.54.1 Amalgamation (Public Domain),
+// see ../../third_party/sqlite/THIRD_PARTY_NOTICE.md
+
 #include "sqlite_workspace.hpp"
 
 #include "../../third_party/sqlite/sqlite3.h"

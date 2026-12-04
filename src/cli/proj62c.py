@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Agent-Versioned-Workspace (proj62, BJTU ZHXZ Team)
 from __future__ import annotations
 
 import argparse

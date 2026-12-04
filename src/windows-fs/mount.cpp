@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Agent-Versioned-Workspace (proj62, BJTU ZHXZ Team)
+// Third-party dependency: WinFsp v2.1 (GPLv3 with conditional FLOSS exception),
+// WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos. https://github.com/winfsp/winfsp
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
