@@ -192,4 +192,3 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
 
 - **无 Codex CLI 评委核查入口**：在 Windows 11 + WinFsp 环境编译后，可直接运行 `.\scripts\integrated-acceptance.ps1` 与 `python -B .\tests\c_registered_repair_truth.py --scripted` 完成无模型全链路验证。集成验收在 ZIP 解压目录校验 `FILES.sha256`，在 Git 检出目录运行 `git fsck`。真实 Codex 实测原始记录保存在 `evidence/windows/c-registered-repair-20261129/`。
 - **开源协议、第三方组件与 AI 披露**：项目代码遵循 **GPL-3.0-or-later**（见 [LICENSE](LICENSE)），文档与视频遵循 **CC-BY-SA 4.0**；第三方组件声明（SQLite 3.54.1 Amalgamation、WinFsp 2.1 等）与 AI 辅助工具使用说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
