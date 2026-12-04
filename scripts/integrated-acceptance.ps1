@@ -31,5 +31,3 @@ try {
     $env:Path = $originalPath
     Pop-Location
 }
-
-

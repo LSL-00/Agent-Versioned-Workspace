@@ -9,15 +9,15 @@
       "barrier": {
         "stage": "write",
         "fault_point": 1,
-        "utc_time_ns": 1796378268508478600
+        "utc_time_ns": 1796378945339714200
       },
       "kill_exit_code": 1,
       "unclean_shutdown_detected": true,
       "uncommitted_events": 0,
       "rolled_back_to_sha256": "6833264d60117f1caece2421c508528a78477f357e4b12e2c82ccc8322d4a526",
       "verify_ok": true,
-      "recovery_and_verify_ms": 36.2462,
-      "kill_to_recovered_ms": 38.9748,
+      "recovery_and_verify_ms": 46.9721,
+      "kill_to_recovered_ms": 50.4033,
       "post_recovery_write_version": "v3"
     },
     {
@@ -26,7 +26,7 @@
       "barrier": {
         "stage": "restore",
         "fault_point": 2,
-        "utc_time_ns": 1796378269002260200
+        "utc_time_ns": 1796378946126062500
       },
       "kill_exit_code": 1,
       "checkpoint_rev": 2,
@@ -48,8 +48,8 @@
       "missing_objects": 0,
       "corrupt_objects": 0,
       "objects_verified": 6,
-      "recovery_and_verify_ms": 31.5923,
-      "kill_to_verified_ms": 34.5629,
+      "recovery_and_verify_ms": 45.1263,
+      "kill_to_verified_ms": 47.9923,
       "post_recovery_write_ok": true
     },
     {
@@ -77,8 +77,8 @@
     {
       "window": "windows_named_pipe_control",
       "result": "PASS",
-      "pipe_name": "proj62-test-39060",
-      "client_pid_observed": 42884,
+      "pipe_name": "proj62-test-46956",
+      "client_pid_observed": 19172,
       "duplicate_pipe_rejected": true,
       "missing_req_id_nonzero_exit": true,
       "delayed_read_250ms_ok": true,

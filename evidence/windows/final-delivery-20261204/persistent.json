@@ -21,8 +21,8 @@
     {
       "case": "dual_branch_concurrent_mounts",
       "result": "PASS",
-      "main_events": 28,
-      "idea_b_events": 20,
+      "main_events": 26,
+      "idea_b_events": 18,
       "idea_b_branch_verified": true
     },
     {
@@ -30,7 +30,7 @@
       "result": "PASS",
       "unclean_shutdown_detected": true,
       "files_hash_verified": 3,
-      "kill_to_remounted_and_verified_ms": 157.3582
+      "kill_to_remounted_and_verified_ms": 199.5487
     },
     {
       "case": "delete_on_close_and_fault_remount_gating",
@@ -54,8 +54,8 @@
       },
       "knowledge_initial_state": "incomplete_coverage",
       "knowledge_post_write_state": "stale",
-      "stalled_pipe_unmount_ms": 34.5586,
-      "audit_events": 25
+      "stalled_pipe_unmount_ms": 54.9613,
+      "audit_events": 16
     }
   ]
 }
