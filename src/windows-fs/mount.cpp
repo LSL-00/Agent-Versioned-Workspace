@@ -659,11 +659,14 @@ int wmain(int argc, wchar_t** argv) {
     std::string branch_name = "main";
     bool seed_sample = false;
     std::wstring pipe_name;
+    std::wstring network_prefix;
 
     for (int i = 3; i < argc; ++i) {
         const std::wstring_view arg(argv[i]);
         if (arg == L"--legacy-directory") {
             legacy_directory = true;
+        } else if (arg == L"--network-prefix" && i + 1 < argc) {
+            network_prefix = argv[++i];
         } else if (arg == L"--db" && i + 1 < argc) {
             const auto u8 = core::wide_to_utf8_checked(argv[++i]);
             if (!u8) { std::cerr << "Invalid UTF-16 --db path\n"; return 2; }
@@ -880,6 +883,14 @@ int wmain(int argc, wchar_t** argv) {
     };
 
     FSP_FSCTL_VOLUME_PARAMS params{};
+    if (!network_prefix.empty()) {
+        if (network_prefix.front() != L'\\' ||
+            network_prefix.size() >= sizeof(params.Prefix) / sizeof(wchar_t)) {
+            std::cerr << "Invalid network prefix\n";
+            return 2;
+        }
+        std::memcpy(params.Prefix, network_prefix.data(), network_prefix.size() * sizeof(wchar_t));
+    }
     params.SectorSize = WorkspaceBackend::allocation_unit;
     params.SectorsPerAllocationUnit = 1;
     params.FileInfoTimeout = 0;
@@ -911,7 +922,9 @@ int wmain(int argc, wchar_t** argv) {
     }
     callbacks.Flush = flush;
     FSP_FILE_SYSTEM* fs = nullptr;
-    wchar_t device[] = L"" FSP_FSCTL_DISK_DEVICE_NAME;
+    wchar_t disk_device[] = L"" FSP_FSCTL_DISK_DEVICE_NAME;
+    wchar_t net_device[] = L"" FSP_FSCTL_NET_DEVICE_NAME;
+    auto device = network_prefix.empty() ? disk_device : net_device;
     auto result = FspFileSystemCreate(device, &params, &callbacks, &fs);
     if (NT_SUCCESS(result)) {
         fs->UserContext = &mount;

@@ -1,0 +1,138 @@
+{
+  "schema": "proj62.session-registration/v1",
+  "run_id": "371b4d6a-bfb7-4d1e-b195-27e70dac915b",
+  "session_id": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+  "task_id": "repair-a91e1fa644a941c18f159cf5431b1772",
+  "branch_id": "main",
+  "actor": "agent",
+  "root": {
+    "pid": 40628,
+    "created_filetime": "134408671225107413",
+    "executable": "I:\\2026OS\\results\\aider-env\\Scripts\\python.exe"
+  },
+  "command_process": {
+    "pid": 40628,
+    "created_filetime": "134408671225107413",
+    "executable": "I:\\2026OS\\results\\aider-env\\Scripts\\python.exe"
+  },
+  "job_notifications": [
+    {
+      "kind": "new_process",
+      "pid": 40628
+    },
+    {
+      "kind": "new_process",
+      "pid": 45264
+    },
+    {
+      "kind": "new_process",
+      "pid": 9332
+    },
+    {
+      "kind": "exit_process",
+      "pid": 9332
+    },
+    {
+      "kind": "new_process",
+      "pid": 22212
+    },
+    {
+      "kind": "new_process",
+      "pid": 46304
+    },
+    {
+      "kind": "new_process",
+      "pid": 42932
+    },
+    {
+      "kind": "exit_process",
+      "pid": 42932
+    },
+    {
+      "kind": "exit_process",
+      "pid": 22212
+    },
+    {
+      "kind": "exit_process",
+      "pid": 46304
+    },
+    {
+      "kind": "new_process",
+      "pid": 428
+    },
+    {
+      "kind": "new_process",
+      "pid": 25412
+    },
+    {
+      "kind": "new_process",
+      "pid": 28680
+    },
+    {
+      "kind": "exit_process",
+      "pid": 28680
+    },
+    {
+      "kind": "exit_process",
+      "pid": 428
+    },
+    {
+      "kind": "exit_process",
+      "pid": 25412
+    },
+    {
+      "kind": "new_process",
+      "pid": 45384
+    },
+    {
+      "kind": "new_process",
+      "pid": 41544
+    },
+    {
+      "kind": "new_process",
+      "pid": 46708
+    },
+    {
+      "kind": "exit_process",
+      "pid": 46708
+    },
+    {
+      "kind": "exit_process",
+      "pid": 41544
+    },
+    {
+      "kind": "exit_process",
+      "pid": 45384
+    },
+    {
+      "kind": "exit_process",
+      "pid": 45264
+    },
+    {
+      "kind": "exit_process",
+      "pid": 40628
+    }
+  ],
+  "command": [
+    "I:\\2026OS\\results\\aider-env\\Scripts\\python.exe",
+    "-B",
+    "I:\\2026OS\\tests\\c_registered_repair_truth.py",
+    "--fixture-worker",
+    "aider",
+    "I:\\2026OS\\results\\registered-repair-5ienxn3x\\fixture-control.json"
+  ],
+  "cwd": "W:\\repair-fixture",
+  "exit_code": 0,
+  "timed_out": false,
+  "control_plane": {
+    "pipe": "proj62-repair-a91e1fa644a941c18f159cf5431b1772",
+    "response": {
+      "status": "ok",
+      "pid": 40628,
+      "created_filetime": 134408671225107413,
+      "session": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+      "task_id": "repair-a91e1fa644a941c18f159cf5431b1772",
+      "protocol_version": 1
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "result": "PASS",
+  "mode": "real_aider",
+  "model": "ollama_chat/qwen2.5:1.5b",
+  "agent_version": "0.86.2",
+  "network_prefix": "\\proj62\\repair-a91e1fa644a941c18f159cf5431b1772",
+  "session": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+  "task": "repair-a91e1fa644a941c18f159cf5431b1772",
+  "root_pid": 40628,
+  "test_pid": 41544,
+  "baseline_exit": 1,
+  "independent_test_exit": 0,
+  "original_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+  "fixed_sha256": "052b8f8e8f469b36a154ea87fdd18c7ef704f209b065bca6cb3c3c090e1c3332",
+  "source_readset": [
+    {
+      "read_id": 7,
+      "session": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+      "task_id": "repair-a91e1fa644a941c18f159cf5431b1772",
+      "event_id": 26,
+      "event_sequence": 26,
+      "branch": "main",
+      "file_id": 4,
+      "path": "repair-fixture\\totals.py",
+      "file_version": "v2",
+      "content_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+      "offset": 0,
+      "length": 129,
+      "file_size": 129,
+      "observation_level": "winfsp_callback",
+      "tool": "aider",
+      "pid": 45264,
+      "evidence": "opening_process",
+      "utc_time_ns": 1796393529572731000
+    },
+    {
+      "read_id": 10,
+      "session": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+      "task_id": "repair-a91e1fa644a941c18f159cf5431b1772",
+      "event_id": 29,
+      "event_sequence": 29,
+      "branch": "main",
+      "file_id": 4,
+      "path": "repair-fixture\\totals.py",
+      "file_version": "v2",
+      "content_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+      "offset": 0,
+      "length": 129,
+      "file_size": 129,
+      "observation_level": "winfsp_callback",
+      "tool": "aider",
+      "pid": 45264,
+      "evidence": "opening_process",
+      "utc_time_ns": 1796393529618420500
+    },
+    {
+      "read_id": 11,
+      "session": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+      "task_id": "repair-a91e1fa644a941c18f159cf5431b1772",
+      "event_id": 30,
+      "event_sequence": 30,
+      "branch": "main",
+      "file_id": 4,
+      "path": "repair-fixture\\totals.py",
+      "file_version": "v2",
+      "content_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f",
+      "offset": 0,
+      "length": 129,
+      "file_size": 129,
+      "observation_level": "winfsp_callback",
+      "tool": "aider",
+      "pid": 45264,
+      "evidence": "opening_process",
+      "utc_time_ns": 1796393533381764200
+    },
+    {
+      "read_id": 16,
+      "session": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+      "task_id": "repair-a91e1fa644a941c18f159cf5431b1772",
+      "event_id": 40,
+      "event_sequence": 40,
+      "branch": "main",
+      "file_id": 4,
+      "path": "repair-fixture\\totals.py",
+      "file_version": "v4",
+      "content_sha256": "052b8f8e8f469b36a154ea87fdd18c7ef704f209b065bca6cb3c3c090e1c3332",
+      "offset": 0,
+      "length": 119,
+      "file_size": 119,
+      "observation_level": "winfsp_callback",
+      "tool": "python-test",
+      "pid": 41544,
+      "evidence": "opening_process",
+      "utc_time_ns": 1796393533734440700
+    }
+  ],
+  "knowledge_record": {
+    "knowledge_id": "repair-result",
+    "kind": "test_report",
+    "session": "repair-session-a91e1fa644a941c18f159cf5431b1772",
+    "task_id": "repair-a91e1fa644a941c18f159cf5431b1772",
+    "branch": "main",
+    "created_revision": 24,
+    "watermark_event_id": 47,
+    "command": "python -B test_totals.py",
+    "tool_version": "",
+    "exit_code": 0,
+    "summary": "",
+    "coverage_complete": false,
+    "coverage_note": "observed via non-exact level (winfsp_callback) for repair-fixture\\totals.py",
+    "utc_time_ns": 1796393534868765400,
+    "dependencies": [
+      {
+        "file_id": 4,
+        "path": "repair-fixture\\totals.py",
+        "file_version": "v4",
+        "content_sha256": "052b8f8e8f469b36a154ea87fdd18c7ef704f209b065bca6cb3c3c090e1c3332",
+        "observed_bytes": 119,
+        "file_size": 119,
+        "observation_level": "winfsp_callback",
+        "mixed_versions": true,
+        "observed_versions": [
+          "v2@48cabc188499",
+          "v4@052b8f8e8f46"
+        ],
+        "version_byte_traces": [
+          {
+            "version": "v2@48cabc188499",
+            "observed_bytes": 129
+          },
+          {
+            "version": "v4@052b8f8e8f46",
+            "observed_bytes": 119
+          }
+        ]
+      },
+      {
+        "file_id": 5,
+        "path": "repair-fixture\\test_totals.py",
+        "file_version": "v2",
+        "content_sha256": "eab55ce61838e811691315fe70eb3c89f4aa2e0dc189d87e25c167cc34bd47ee",
+        "observed_bytes": 406,
+        "file_size": 406,
+        "observation_level": "winfsp_callback",
+        "mixed_versions": false,
+        "observed_versions": [
+          "v2@eab55ce61838"
+        ],
+        "version_byte_traces": [
+          {
+            "version": "v2@eab55ce61838",
+            "observed_bytes": 406
+          }
+        ]
+      }
+    ]
+  },
+  "knowledge_before_restore": "mixed_versions",
+  "knowledge_after_restore": "stale",
+  "knowledge_after_remount": "stale",
+  "checkpoint": {
+    "status": "ok",
+    "committed": true,
+    "idempotent_replay": false,
+    "checkpoint": {
+      "name": "before-repair",
+      "branch": "main",
+      "target_revision": 6,
+      "sequence": 12,
+      "utc_time_ns": 1796393522317365900,
+      "durable": true,
+      "wal_checkpointed": true,
+      "durability_level": "wal_full_checkpointed",
+      "request_id": "fd5d7210cc73448e81d3860a90b69711",
+      "git_head": null
+    },
+    "protocol_version": 1
+  },
+  "restore": {
+    "status": "ok",
+    "committed": true,
+    "idempotent_replay": false,
+    "branch": "main",
+    "previous_revision": 24,
+    "target_revision": 6,
+    "new_revision": 25,
+    "sequence": 49,
+    "event_id": 49,
+    "durable": true,
+    "wal_checkpointed": true,
+    "durability_level": "wal_full_checkpointed",
+    "file_transitions": [
+      {
+        "file_id": 4,
+        "path": "repair-fixture\\totals.py",
+        "before_version": "v4",
+        "after_version": "v5",
+        "after_sha256": "48cabc188499d854292b8a533faf1d94a7185bb1bc093a203b2641f32f40dd0f"
+      }
+    ]
+  },
+  "integrity": {
+    "ok": true,
+    "sqlite_integrity_ok": true,
+    "foreign_keys_ok": true,
+    "branch_trees_consistent": true,
+    "branches_checked": 1,
+    "revisions_checked": 25,
+    "checkpoints_checked": 1,
+    "objects_checked": 18,
+    "readset_checked": 27,
+    "knowledge_checked": 2,
+    "missing_objects": 0,
+    "corrupt_objects": 0,
+    "broken_references": 0,
+    "quarantined_temp_ops": 0,
+    "duration_ns": 767500,
+    "errors": [],
+    "status": "ok",
+    "protocol_version": 1
+  }
+}

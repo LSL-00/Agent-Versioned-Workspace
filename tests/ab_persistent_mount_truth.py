@@ -73,7 +73,7 @@ def discover_winfsp_bin(explicit: str | None = None) -> str:
 class MountedService:
     def __init__(self, mount_exe: Path, cli_exe: Path, drive: str, log_path: Path,
                  db_path: Path, branch: str, pipe_name: str, seed_sample: bool = False,
-                 winfsp_bin: str = ""):
+                 winfsp_bin: str = "", network_prefix: str = ""):
         self.mount_exe = mount_exe
         self.cli_exe = cli_exe
         self.drive = drive.rstrip("\\")
@@ -84,6 +84,7 @@ class MountedService:
         self.pipe_name = pipe_name
         self.seed_sample = seed_sample
         self.winfsp_bin = winfsp_bin or discover_winfsp_bin()
+        self.network_prefix = network_prefix
         self.proc = None
 
     def start(self) -> None:
@@ -93,6 +94,8 @@ class MountedService:
             str(self.mount_exe), self.drive, str(self.log_path),
             "--db", str(self.db_path), "--branch", self.branch, "--pipe", self.pipe_name,
         ]
+        if self.network_prefix:
+            cmd.extend(["--network-prefix", self.network_prefix])
         if self.seed_sample:
             cmd.append("--seed-sample")
         env = os.environ.copy()

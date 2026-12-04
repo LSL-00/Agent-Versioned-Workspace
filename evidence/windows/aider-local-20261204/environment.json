@@ -1,0 +1,6 @@
+{
+  "python": "3.12.12 (main, Feb 12 2026, 00:40:26) [MSC v.1944 64 bit (AMD64)]",
+  "agent": "aider",
+  "aider_model": "ollama_chat/qwen2.5:1.5b",
+  "network_prefix": "\\proj62\\repair-a91e1fa644a941c18f159cf5431b1772"
+}

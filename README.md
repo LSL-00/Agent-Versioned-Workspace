@@ -184,3 +184,7 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
 ## 2026 年 12 月 4 日提交版
 
 本轮集成回归六步通过，新增自定义 WinFsp 安装目录的运行库发现。构建、验收与证据说明见 [提交版运行说明](docs/提交版运行说明.md)，设计文档位于 release/proj62设计与实验报告.docx。
+
+## Aider 本地模型补充验收
+
+2026 年 12 月 4 日，Aider 0.86.2 配合本机 Ollama qwen2.5:1.5b 完成直接文件访问的修复、主体登记、ReadSet、知识失效、恢复及重挂载验收。复现命令和覆盖边界见 [Aider 接入说明](docs/第二种智能体Aider接入与验收.md)，原始结果位于 evidence/windows/aider-local-20261204。
