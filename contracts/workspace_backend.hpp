@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Agent-Versioned-Workspace (proj62, BJTU ZHXZ Team)
 #pragma once
 
 #include "workspace_io.hpp"

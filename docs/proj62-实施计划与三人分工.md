@@ -48,7 +48,7 @@ flowchart TB
 ~~~
 
 - **Windows 文件接入。** 刘松凌用 C++ 和 WinFsp 原生 API 实现用户态文件系统。第一天用官方示例摸清挂载和工具兼容性；产品阶段把回调接到朱思思的版本核心。WinFsp 示例透传到普通目录，示例仅用于验证，正式设计由版本核心决定返回哪些内容。[WinFsp 官方教程](https://winfsp.dev/doc/WinFsp-Tutorial/)
-- **版本核心。** 朱思思使用 C++ 模块与 SQLite 宋嘉桐 API，与挂载适配层在同一服务进程内调用。内容对象、目录映射变更、审计事件、分支头在同一个本地数据库事务中发布，减小“记录已经提交、内容还没写好”的风险。建议 SQLite 开启外键、WAL 和 FULL 同步，并将实际配置写入评测环境。[SQLite WAL](https://www.sqlite.org/wal.html) · [SQLite 同步设置](https://sqlite.org/pragma.html#pragma_synchronous)
+- **版本核心。** 朱思思使用 C++ 模块与 SQLite C API，与挂载适配层在同一服务进程内调用。内容对象、目录映射变更、审计事件、分支头在同一个本地数据库事务中发布，减小“记录已经提交、内容还没写好”的风险。建议 SQLite 开启外键、WAL 和 FULL 同步，并将实际配置写入评测环境。[SQLite WAL](https://www.sqlite.org/wal.html) · [SQLite 同步设置](https://sqlite.org/pragma.html#pragma_synchronous)
 - **管理与工具。** 宋嘉桐实现轻量命令行及会话启动器，管理命令经限制为本机当前用户访问的命名管道发给服务。构建与演示用 PowerShell，真值驱动和报告计算用 Python 标准库。首选本机已有的 Windows 原生编码 Agent 做候选，先验证其实际进程、沙箱和路径能访问挂载点。
 - **数据位置。** 演示盘可取 `W:\`，状态库放在用户指定的本地 NTFS 目录，运行证据另存。盘符可配置。工作区以外的日志、数据库、工具缓存和密钥目录由采集策略排除；登记进程时只存归因所需字段。发布实验选自建的测试仓库，公开原始数据前核对文件及参数内容。
 - **共用组件与自研增量。** WinFsp 提供挂载与回调，SQLite 提供事务，Git for Windows 与真实 Agent 是兼容性测试对象。本队交付会话与工具证据关联、版本与读依赖的一致性、恢复语义、知识有效性判断及独立实验。AgentFS 可作为相关工作对照。每个实际使用的组件记录版本或提交、许可证、复用文件、是否改动及本队提交。[WinFsp](https://github.com/winfsp/winfsp) · [AgentFS](https://github.com/tursodatabase/agentfs)

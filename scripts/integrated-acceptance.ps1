@@ -24,7 +24,11 @@ try {
     Run-Step 'dashboard' { & $Python -B tests/dashboard_truth.py }
     Run-Step 'persistent' { & $Python -B tests/ab_persistent_mount_truth.py --mount-exe build/windows-fs/proj62_mount.exe --core-cli build/core-mingw/proj62_core.exe --output (Join-Path $folder 'persistent.json') }
     Run-Step 'fault' { & $Python -B tests/b_fault_recovery_truth.py --cli (Join-Path $root 'build/core-mingw/proj62_core.exe') --output (Join-Path $folder 'fault.json') }
-    Run-Step 'git-integrity' { & git fsck --full --no-dangling }
+    if (Test-Path -LiteralPath (Join-Path $root '.git')) {
+        Run-Step 'git-integrity' { & git fsck --full --no-dangling }
+    } else {
+        Run-Step 'archive-integrity' { & $Python -B tests/check_release_manifest.py }
+    }
 } finally {
     $rows | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $folder 'summary.json') -Encoding utf8
     Write-Host "Evidence: $folder"

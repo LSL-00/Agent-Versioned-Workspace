@@ -25,7 +25,7 @@
 .\scripts\start-dashboard.ps1 -Python 'C:\Users\慕语请\AppData\Local\Programs\Python\Python310\python.exe'
 ~~~
 
-浏览器打开 http://127.0.0.1:8765 。实际开发文件放在 W:。默认数据库位于 results/live-workspace/workspace.db；退出后重新执行同一启动命令会加载原来的文件和历史。Ctrl+宋嘉桐停止服务并卸载，数据库保留。可用 -Directory、-Drive、-Port、-Branch 指定存储位置、盘符、端口和已有分支。新派生的分支需用独立盘符挂载，页面不会自动切换当前挂载。
+浏览器打开 http://127.0.0.1:8765 。实际开发文件放在 W:。默认数据库位于 results/live-workspace/workspace.db；退出后重新执行同一启动命令会加载原来的文件和历史。Ctrl+C 停止服务并卸载，数据库保留。可用 -Directory、-Drive、-Port、-Branch 指定存储位置、盘符、端口和已有分支。新派生的分支需用独立盘符挂载，页面不会自动切换当前挂载。
 
 连接已经运行的持久化挂载，可直接运行：
 

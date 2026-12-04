@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Agent-Versioned-Workspace (proj62, BJTU ZHXZ Team)
 """Serve the local dashboard and proxy a fixed set of existing workspace RPCs."""
 from __future__ import annotations
 
