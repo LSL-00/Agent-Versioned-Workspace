@@ -6,6 +6,29 @@
 
 **团队约定在 Windows 原生环境完成开发、联调、评测和演示。** 下文的命令从普通 Windows 终端（PowerShell）运行，检出仓库和测试基线放在本地 NTFS 目录。环境约定与设计见[实施计划与三人分工](docs/proj62-实施计划与三人分工.md)。
 
+## 初赛评审材料
+
+- [系统设计与实验报告（PDF）](release/proj62设计与实验报告.pdf)
+- [汇报与答辩 PPT](release/proj62汇报与答辩PPT.pptx)
+- [成果演示视频（百度网盘）](https://pan.baidu.com/s/1B3vDpshG2iHcTASK3oWocA?pwd=vifv)，提取码 vifv，文件名《面向智能体的版本化工作区.mp4》。
+- [Windows 源码提交包](release/proj62-ZHXZ-Windows-20261204.zip) · [SHA-256](release/proj62-ZHXZ-Windows-20261204.zip.sha256)
+- [构建与复现说明](docs/提交版运行说明.md) · [第三方组件与 AI 使用声明](THIRD_PARTY_NOTICES.md)
+
+### 验收证据索引
+
+| 赛题要求 | 实现与证据 |
+| --- | --- |
+| 真实工作区兼容 | Windows + WinFsp 实际挂载，兼容 Git 与 Python 测试。[Codex 实测](evidence/windows/c-registered-repair-20261129/summary.json) · [Aider 实测](evidence/windows/aider-local-20261204/summary.json) |
+| 多主体归因 | 用户与两个会话交叉操作，按独立真值报告准确率、漏报和误报。[三主体对照](evidence/windows/cross-session/) |
+| 自动版本与时间旅行 | 自动历史、差异、检查点、恢复审计及派生分支。[控制台说明](docs/proj62-持久化可视化控制台.md) |
+| 共享访问与并发一致性 | 文件共享模式、命名空间冲突、恢复门控与双分支挂载。[Windows 实施与实验](docs/proj62-A-Windows工作区实施手册.md) · [持久化验收](evidence/windows/final-review-20261209/persistent.json) |
+| 异常恢复与完整性 | 强制终止、重新挂载、逐对象核验和事务重试。[故障实验](evidence/windows/final-review-20261209/fault.json) |
+| 读取依赖与派生知识 | ReadSet 记录版本与哈希，恢复及重挂载后可识别失效结论。[真实任务结果](evidence/windows/aider-local-20261204/summary.json) |
+| Git 共存 | 挂载卷内执行提交、切换、变基、重置及完整性检查。[Git 工作流](evidence/windows/final-audit-20261126/git/application-truth.json) |
+| 量化评测与交付 | [NTFS 与持久化挂载三轮基准](evidence/windows/dashboard-20261125/persistent-benchmark.json) · [存储与核心层扩展性](evidence/windows/b-mingw-and-ab-mount/mingw_benchmark.json) · [12 月 9 日回归](evidence/windows/final-review-20261209/summary.json) |
+
+12 月 9 日复跑覆盖核心 8 组、CLI 3 项、控制台 8 组、持久化挂载 5 组、故障恢复 6 项和 Git 完整性检查。真实模型部分使用上表的独立实测记录。归因结论以真值样本及可观测回调为范围，知识失效通过查询呈现。
+
 ## 项目成员
 
 | 成员 | 主要工作 |
@@ -183,12 +206,12 @@ pwsh -NoProfile -File .\tests\run_a_acceptance.ps1 -Drive W: -AgentExecutable $a
 
 ## 2026 年 12 月 4 日提交版
 
-本轮集成回归六步通过，新增自定义 WinFsp 安装目录的运行库发现。构建、验收与证据说明见 [提交版运行说明](docs/提交版运行说明.md)，设计文档位于 release/proj62设计与实验报告.docx。
+本轮集成回归六步通过，新增自定义 WinFsp 安装目录的运行库发现。构建、验收与证据说明见 [提交版运行说明](docs/提交版运行说明.md)。
 
 ## Aider 本地模型补充验收
 
 2026 年 12 月 4 日，Aider 0.86.2 配合本机 Ollama qwen2.5:1.5b 完成直接文件访问的修复、主体登记、ReadSet、知识失效、恢复及重挂载验收。复现命令和覆盖边界见 [Aider 接入说明](docs/第二种智能体Aider接入与验收.md)，原始结果位于 evidence/windows/aider-local-20261204。
-本轮集成回归六步通过，新增自定义 WinFsp 安装目录的运行库发现。构建、验收与证据说明见 [提交版运行说明](docs/提交版运行说明.md)，设计文档位于 `release/proj62设计与实验报告.docx`。
+本轮集成回归六步通过，新增自定义 WinFsp 安装目录的运行库发现。构建、验收与证据说明见 [提交版运行说明](docs/提交版运行说明.md)。
 
 - **无 Codex CLI 评委核查入口**：在 Windows 11 + WinFsp 环境编译后，可直接运行 `.\scripts\integrated-acceptance.ps1` 与 `python -B .\tests\c_registered_repair_truth.py --scripted` 完成无模型全链路验证。集成验收在 ZIP 解压目录校验 `FILES.sha256`，在 Git 检出目录运行 `git fsck`。真实 Codex 实测原始记录保存在 `evidence/windows/c-registered-repair-20261129/`。
 - **开源协议、第三方组件与 AI 披露**：项目代码遵循 **GPL-3.0-or-later**（见 [LICENSE](LICENSE)），文档与视频遵循 **CC-BY-SA 4.0**；第三方组件声明（SQLite 3.54.1 Amalgamation、WinFsp 2.1 等）与 AI 辅助工具使用说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

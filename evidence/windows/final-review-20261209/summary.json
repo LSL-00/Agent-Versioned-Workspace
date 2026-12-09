@@ -1,0 +1,26 @@
+[
+  {
+    "name": "core",
+    "exit_code": 0
+  },
+  {
+    "name": "cli",
+    "exit_code": 0
+  },
+  {
+    "name": "dashboard",
+    "exit_code": 0
+  },
+  {
+    "name": "persistent",
+    "exit_code": 0
+  },
+  {
+    "name": "fault",
+    "exit_code": 0
+  },
+  {
+    "name": "git-integrity",
+    "exit_code": 0
+  }
+]

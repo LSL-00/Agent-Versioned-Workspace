@@ -28,6 +28,8 @@
    - 使用工具：**OpenAI Codex CLI**（实测版本 `0.170.0` 与 `0.171.0-alpha.13` / `0.171.0-alpha.13.2`，模型采用 CLI 默认配置）。
    - 用途与记录：作为赛题要求的真实编码智能体，在 WinFsp 挂载工作区中执行代码故障诊断、MCP 工具调用、文件改写与测试子进程执行；完整交互输出、命令参数、源码 diff 与审计回调已归档于 [`evidence/windows/`](evidence/windows/)（如 [`c-registered-repair-20261129/`](evidence/windows/c-registered-repair-20261129/)、[`agent-repair/`](evidence/windows/agent-repair/)）。
 
+   - 补充验收使用 Aider 0.86.2 与本机 Ollama 提供的 Qwen2.5 1.5B Q4_K_M（模型标识 65ec06548149）。Aider 和该模型采用 Apache-2.0 许可，由复现环境另行安装。团队适配实际执行进程登记、WinFsp 网络卷访问及独立复测。[复现与证据说明](docs/第二种智能体Aider接入与验收.md)
+
 2. **作为开发辅助工具（Development Assistant）**：
    - 使用工具：**OpenAI Codex CLI**（开发期用于辅助原型代码片段起草、编译报错与兼容性边界排查、测试脚本及文档结构梳理）。
    - 原创性与质量控制：系统总体架构（三层解耦与三条联调契约）、WinFsp 内核回调与恢复门控语义、SQLite 17 表事务模型与强杀故障边界、`ReadSet`/知识失效判定逻辑、独立真值验证方法及全套 Windows 原生实测均由三位队员自主设计与决策；所有辅助生成的内容均经过队员人工审查、逐行核对与修正，并在 Windows 11 原生环境中通过编译零告警（`/W4 /WX`、`-Wall -Wextra -Werror`）及全套自动化验收，团队对提交作品的正确性、完整性与原创性负全部责任。
